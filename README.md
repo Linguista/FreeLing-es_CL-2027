@@ -154,7 +154,7 @@ Each point gives the section where it is described in full.
 
 ### A defect of FreeLing 4.2 fixed: multiwords marked ambiguous were always joined
 
-**If you have ever marked a multiword `A` in a FreeLing multiword file, FreeLing ignored it.** Every line of `locucions.dat` ends in `I` (always join the words) or `A` (ambiguous: let the tagger decide). FreeLing 4.2 reads the flag, stores it, and never uses it: nothing in the library looks at it again. So every multiword in the file is joined into one token every time its words meet, whatever the sentence says. This is true of FreeLing 4.2 in every language.
+**If you have ever marked a multiword `A` in a FreeLing multiword file, FreeLing ignored that flag.** Every line of `locucions.dat` ends in `I` (always join the words) or `A` (ambiguous: let the tagger decide). FreeLing 4.2 reads the flag, stores it, and never uses it: nothing in the library looks at it again. So every multiword in the file is joined into one token every time its words meet, whatever the sentence says. This is true of FreeLing 4.2 in every language.
 
 | Text | FreeLing 4.2, whatever the flag | FreeLing es-CL 2027 |
 |---|---|---|
