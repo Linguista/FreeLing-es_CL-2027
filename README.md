@@ -148,13 +148,13 @@ The packages install Spanish only: FreeLing's English and Portuguese data, the c
 
 Every option, the output columns, and the tools for tagging a corpus in stages are in [How to use it](#how-to-use-it).
 
-## What is new: the linguistic innovations
+## What's new: the linguistic innovations
 
-Each point gives the section where it is described in full.
+Each point gives the section where it's described in full.
 
 ### A defect of FreeLing 4.2 fixed: multiwords marked ambiguous were always joined
 
-**If you have ever marked a multiword `A` in a FreeLing multiword file, FreeLing ignored that flag.** Every line of `locucions.dat` ends in `I` (always join the words) or `A` (ambiguous: let the tagger decide). FreeLing 4.2 reads the flag, stores it, and never uses it: nothing in the library looks at it again. So every multiword in the file is joined into one token every time its words meet, whatever the sentence says. This is true of FreeLing 4.2 in every language.
+**If you have ever marked a multiword `A` in a FreeLing multiword file, FreeLing ignored that flag.** Every line of `locucions.dat` ends in `I` (always join the words) or `A` (ambiguous: let the tagger decide). FreeLing 4.2 reads the flag, stores it, and never uses it: as far as I can tell, nothing in the library looks at it again. So every multiword in the file is joined into one token every time its words meet, whatever the sentence says. This appears to be true of FreeLing 4.2 in every language.
 
 | Text | FreeLing 4.2, whatever the flag | FreeLing es-CL 2027 |
 |---|---|---|
@@ -168,7 +168,7 @@ Each point gives the section where it is described in full.
 
 (Real output of `es-cl-speech.cfg`. The five multiwords are among the 85 this release marks `A`.) With the fix, the tagger tags the sentence both ways, with the multiword and with its words apart, and keeps the way that reads better. It also adds a weight to the flag (`A:0.9`), to tune an entry. The tagger's judgment is good for multiwords like those above and weak for others ("es que", "o sea"): section 9.3 has the measurements, and they are the reason "o sea" is still always joined. The change is `software/patches/freeling-4.2-ambiguous-multiwords.patch`, with its README.
 
-**Two new CoNLL columns: `LEX_PROB` and `TAG_PROB`.** FreeLing could say which tag it chose but not how sure it was. `TAG_PROB` is the probability the tagger gives the chosen tag in its sentence; `LEX_PROB` is the probability of the chosen reading among the readings of the word, out of context. Words with a low `TAG_PROB` are where to look for tagging errors first (section 9.4). Since 261120 every text tagged with this release's configs has both columns.
+**Two new CoNLL columns: `LEX_PROB` and `TAG_PROB`.** FreeLing could say which tag it chose but not how sure it was. `TAG_PROB` is the probability the tagger gives the chosen tag in its sentence; `LEX_PROB` is the probability of the chosen reading among the readings of the word, out of context. Words with a low `TAG_PROB` are where to look for tagging errors first (section 9.4). Since 261120 every text tagged with this release's configs has both columns. Why throw out potentially useful information?
 
 ### FreeLing es-CL 2027
 
