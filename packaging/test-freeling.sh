@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VERSION 1.9.0
+# VERSION 1.9.1
 #
 # test-freeling.sh -- checks an installed FreeLing es-CL 2027 package: the
 # library has the name-class change, the probability columns and the
@@ -237,7 +237,7 @@ echo "ok    --numlemma form gives diez and veintitrés as lemmas, and --numlemma
 if [ "$windows" = no ]; then
     lv="$(mktemp -d)"
     sed 's/^OutputLevel=.*/OutputLevel=morfo/; s/^OutputFormat=.*/OutputFormat=freeling/' "$share/config/es-cl.cfg" > "$lv/es-cl-morfo.cfg"
-    out="$(echo "Vino de Santiago." | "$prefix/bin/analyze" -f "$lv/es-cl-morfo.cfg" --nonec --sense none 2>&1)" || { echo "$out"; echo "FAIL  analyze with a config at OutputLevel=morfo"; exit 1; }
+    out="$(echo "vino de la casa ." | "$prefix/bin/analyze" -f "$lv/es-cl-morfo.cfg" --nonec --sense none 2>&1)" || { echo "$out"; echo "FAIL  analyze with a config at OutputLevel=morfo"; exit 1; }
     \rm -f "$lv/es-cl-morfo.cfg"; rmdir "$lv"
     echo "$out"
     echo "$out" | awk '$1 == "de" && NF > 4 {f=1} END {exit !f}' \
