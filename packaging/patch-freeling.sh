@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VERSION 1.6.0
+# VERSION 1.7.0
 #
 # patch-freeling.sh -- applies to an unpacked FreeLing 4.2 source tree the
 # changes FreeLing es-CL 2027 is built with:
@@ -71,10 +71,27 @@
 #        FreeLing 4.2 has and es.cfg names, es/chunker/grammar-chunk.dat
 #        and es/dep_txala/dependences.dat. Nothing else in FreeLing Old is
 #        changed.
+#  14    the lemma of a number (software/patches/freeling-4.2-numbers-lemma.patch,
+#        decided 261203): a new option, NumbersLemma in a config and
+#        --numlemma on the command line, value (FreeLing's numeric lemma,
+#        the default) or form (the word itself, lowercased: diez,
+#        veintitrés). The dates and quantities modules still read the
+#        numeric value.
+#  15    the analysis levels of a config are used: the command-line options
+#        --inplv and --outlv no longer carry defaults of their own, which
+#        overrode InputLevel and OutputLevel set in a config file (a level
+#        given on the command line still wins);
+#  16    64-bit ARM: dynet's aligned memory with posix_memalign where
+#        mm_malloc.h (x86 only) does not exist, and analyzer::safe_getline
+#        keeps each character in the stream buffer's int_type, so that it
+#        compiles where wchar_t is unsigned;
+#  17    packages that run on other machines: a CMake option PORTABLE (off
+#        by default) leaves out dynet's -march=native, and dynet asks for
+#        CMake 3.5, which CMake 4 accepts, instead of 2.8.
 # Every change must apply exactly as expected, or the script stops.
 #
 # Usage: patch-freeling.sh FREELING_SOURCE_DIR NP_CLASSES_PATCH KNOWN_ROOTS_PATCH \
-#            TAG_PROBABILITIES_PATCH AMBIGUOUS_MULTIWORDS_PATCH
+#            TAG_PROBABILITIES_PATCH AMBIGUOUS_MULTIWORDS_PATCH NUMBERS_LEMMA_PATCH
 
 set -euo pipefail
 src="${1:?the FreeLing 4.2 source folder}"
@@ -82,6 +99,7 @@ np_patch="$(realpath "${2:?the name-class patch}")"
 kr_patch="$(realpath "${3:?the known-roots patch}")"
 tp_patch="$(realpath "${4:?the tag-probabilities patch}")"
 am_patch="$(realpath "${5:?the ambiguous-multiwords patch}")"
+nl_patch="$(realpath "${6:?the numbers-lemma patch}")"
 cd "$src"
 
 fail() { echo "patch-freeling.sh: $*" >&2; exit 1; }
@@ -112,6 +130,20 @@ fa599770eda1a36b56edbb995985fe6c4717725c36e6d54322d7840cd15b71bf  src/libfreelin
 06e654f6d7c8582e7a3603bc378f9db8a11c9c03d46e9d0ad785d8a4a9395002  src/libfreeling/output/output_conll.cc
 7923f95f77ee956ec7f9866d96bbde83bbebf6ece4b018e273446fbe0a9bce92  src/libfreeling/probabilities.cc
 659ac7e2ac65e43ce4763d314726e6dcfdaffa74fb425a98f4156c0f3b7d6d44  src/libfreeling/tagger.cc
+EOF
+
+# The seven files the numbers-lemma patch changes, and the three that the
+# ARM and portability changes edit, must be FreeLing 4.2's.
+sha256sum -c --quiet - <<'EOF' || fail "not FreeLing 4.2's analyzer, maco, dynet and CMake files"
+6d91cf0bafbd6a2e6ba8e18a0aec13467134c5e97cf6016d7faa2483e9bc6c82  src/include/freeling/morfo/analyzer_config.h
+b2e9c3a25bb62351491195408c8f969813494e94a1ee827d83952699fdb05c5a  src/include/freeling/morfo/maco.h
+e3e0d3ef1d515f16edf0dbaa7539fcefc7ec12d58acdb58c68ed244827e99f14  src/include/freeling/morfo/maco_options.h
+d2b31c1813b6dac9be6a5c2a3c7f8c45cb8f6c2dff54f0b99222672fd845c355  src/libfreeling/analyzer.cc
+82228d8686c0eb1bef0e2320fddf07720da08c2ccb1f9513b9b65900c86b2240  src/libfreeling/analyzer_config.cc
+7cd022fbdb9a91635f37d27b01d417b28ce1889d8c5242b1a6348527232568a1  src/libfreeling/maco.cc
+d2ebb116a5fed3ba437c58539a270914e9fddf42f13e0cef1cb31d2d4c631e95  src/libfreeling/maco_options.cc
+ba113feccde1855393be958d090841ad0280618833e73b2509823c6ee276373d  src/libdynet/dynet/mem.cc
+aea3ccc53a7c2c3c5ae3dcbd39eaa94e5a0f9b4651000d3a4fc662daa01142fe  src/libdynet/CMakeLists.txt
 EOF
 
 # 4: C++17 (ICU 77's headers need it; a plain set() overrides the cache).
@@ -248,5 +280,47 @@ c4f4233b9eb74c59772108829906b90c7934e710604243ce86f19aae460cb269  src/include/fr
 aa0ebeb97a329cf9dd7ad9b26a698cff287f51144fc65ce7f720b98edb5177ab  src/libfreeling/probabilities.cc
 ce27745a27d280f2c6995397f7d308963d45c11e9b1ae1a28675d343747e753d  src/libfreeling/tagger.cc
 EOF
+
+# 14: the lemma of a number.
+patch -p1 --forward --batch < "$nl_patch"
+sha256sum -c --quiet - <<'EOF' || fail "the analyzer and maco files are not as the numbers-lemma patch makes them"
+89f7161e5f4e6e77fe4c6e0a275f2f2949b42957555c096c1562c0e9deafe765  src/include/freeling/morfo/analyzer_config.h
+4a0875d828ae476f13476ef67197d6edab8d47c66730c2511afd62658228b705  src/include/freeling/morfo/maco.h
+ed2a3d0e6ec3f3d46e821aee1452d6e7368928e693373bf1e65601e97e5fd2de  src/include/freeling/morfo/maco_options.h
+a20c2d00fa0b40a764580626e257f6cfdbc4d6950c01a4370b5aa485ffaa5c7f  src/libfreeling/analyzer.cc
+d5d6fc38473525714bd7970bfada90071a7700587de590aaf7b5af12b250c127  src/libfreeling/analyzer_config.cc
+ea1262f4af1d00a3161fc3892d4d1b9a3524689c386f1da28eee46bd6722b490  src/libfreeling/maco.cc
+e5a8e28dc90213883c295751aed07b4d76d184679a71838c69ba504c2f14651e  src/libfreeling/maco_options.cc
+EOF
+
+# 15: the analysis levels of a config are used.
+c=src/libfreeling/analyzer_config.cc
+[ "$(grep -c '("inplv",po::wvalue<freeling::AnalysisLevel>(&invoke_opt.InputLevel)->default_value(freeling::TEXT),' "$c")" -eq 1 ] || fail "$c: the inplv option is not there once"
+[ "$(grep -c '("outlv",po::wvalue<freeling::AnalysisLevel>(&invoke_opt.OutputLevel)->default_value(freeling::TAGGED),' "$c")" -eq 1 ] || fail "$c: the outlv option is not there once"
+sed -i 's/("inplv",po::wvalue<freeling::AnalysisLevel>(&invoke_opt.InputLevel)->default_value(freeling::TEXT),/("inplv",po::wvalue<freeling::AnalysisLevel>(\&invoke_opt.InputLevel),/;
+        s/("outlv",po::wvalue<freeling::AnalysisLevel>(&invoke_opt.OutputLevel)->default_value(freeling::TAGGED),/("outlv",po::wvalue<freeling::AnalysisLevel>(\&invoke_opt.OutputLevel),/' "$c"
+[ "$(grep -c 'default_value(freeling::TEXT)' "$c")" -eq 1 ] && [ "$(grep -c 'default_value(freeling::TAGGED)' "$c")" -eq 1 ] \
+    || fail "$c: the levels change did not apply (the config keys keep their defaults)"
+
+# 16: 64-bit ARM.
+c=src/libdynet/dynet/mem.cc
+sed -i -z 's|#if !_WINDOWS\n#include <mm_malloc.h>\n#endif|#if !_WINDOWS\n#if defined(__x86_64__) \|\| defined(__i386__)\n#include <mm_malloc.h>\n#else\n#define DYNET_POSIX_MEMALIGN 1\n#endif\n#endif|' "$c"
+sed -i 's|^  void\* ptr = _mm_malloc(n, align);$|#if DYNET_POSIX_MEMALIGN\n  void* ptr = nullptr;\n  if (posix_memalign(\&ptr, align, n) != 0) ptr = nullptr;\n#else\n  void* ptr = _mm_malloc(n, align);\n#endif|;
+        s|^  _mm_free(mem);$|#if DYNET_POSIX_MEMALIGN\n  std::free(mem);\n#else\n  _mm_free(mem);\n#endif|' "$c"
+[ "$(grep -c 'DYNET_POSIX_MEMALIGN' "$c")" -eq 3 ] || fail "$c: the ARM memory change did not apply"
+c=src/libfreeling/analyzer.cc
+sed -i -z 's|    wchar_t c = sb->sbumpc();\n    switch (c) {\n    case L'"'"'\\n'"'"':\n      return is;\n    case L'"'"'\\r'"'"':\n      if(sb->sgetc() == '"'"'\\n'"'"') sb->sbumpc();\n      return is;\n    case L'"'"'\\uFFFF'"'"':\n    case EOF:\n      // Also handle the case when the last line has no line ending\n      if (t.empty()) is.setstate(std::ios::eofbit);\n      return is;\n    default:\n      t += (wchar_t) c;\n    }|    std::wstreambuf::int_type c = sb->sbumpc();\n    if (c == std::wstreambuf::traits_type::eof() or c == (std::wstreambuf::int_type) 0xFFFF) {\n      // Also handle the case when the last line has no line ending\n      if (t.empty()) is.setstate(std::ios::eofbit);\n      return is;\n    }\n    else if (c == (std::wstreambuf::int_type) L'"'"'\\n'"'"') {\n      return is;\n    }\n    else if (c == (std::wstreambuf::int_type) L'"'"'\\r'"'"') {\n      if (sb->sgetc() == (std::wstreambuf::int_type) L'"'"'\\n'"'"') sb->sbumpc();\n      return is;\n    }\n    else {\n      t += (wchar_t) c;\n    }|' "$c"
+grep -q 'std::wstreambuf::int_type c = sb->sbumpc();' "$c" && ! grep -q 'case EOF:' "$c" || fail "$c: the safe_getline change did not apply"
+
+# 17: portable packages, and CMake 4.
+c=src/libdynet/CMakeLists.txt
+grep -qx 'cmake_minimum_required(VERSION 2.8 FATAL_ERROR)' "$c" || fail "$c: no cmake_minimum_required(VERSION 2.8 FATAL_ERROR)"
+grep -qx '  set(CMAKE_CXX_FLAGS_RELEASE "-funroll-loops -Ofast -march=native")' "$c" || fail "$c: the -march=native line is not there"
+sed -i 's/^cmake_minimum_required(VERSION 2.8 FATAL_ERROR)$/cmake_minimum_required(VERSION 3.5 FATAL_ERROR)/;
+        s/^  set(CMAKE_CXX_FLAGS_RELEASE "-funroll-loops -Ofast -march=native")$/  if(PORTABLE)\n    set(CMAKE_CXX_FLAGS_RELEASE "-funroll-loops -Ofast")\n  else()\n    set(CMAKE_CXX_FLAGS_RELEASE "-funroll-loops -Ofast -march=native")\n  endif()/' "$c"
+[ "$(grep -c 'if(PORTABLE)' "$c")" -eq 1 ] || fail "$c: the PORTABLE change did not apply"
+[ "$(grep -cx 'project(FreeLing)' CMakeLists.txt)" -eq 1 ] || fail "CMakeLists.txt: no project(FreeLing)"
+sed -i 's/^project(FreeLing)$/project(FreeLing)\noption(PORTABLE "Build without -march=native, for packages meant for other machines" OFF)/' CMakeLists.txt
+grep -q '^option(PORTABLE ' CMakeLists.txt || fail "CMakeLists.txt: the PORTABLE option was not added"
 
 echo "patch-freeling.sh: every change applied"

@@ -102,42 +102,74 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # id: the name of its artifact; image: the distribution's container;
-        # family: how its tools are installed (dnf, apt, zypper, pacman, or
-        # generic: the generic Linux tarball, built on AlmaLinux 9, whose C
-        # library is old enough for most current systems); packager: nfpm's
-        # package format; suffix: the distribution's part of the package
-        # release; extra: the package of the en_US.UTF-8 locale, FreeLing's
-        # default.
+        # id: the distribution's part of the artifact's name; arch and
+        # debarch: the machine, as uname and as nfpm and Debian name it;
+        # runner: GitHub's machine of that kind; image: the distribution's
+        # container; family: how its tools are installed (dnf; el, the Red
+        # Hat family, built on AlmaLinux, with EPEL and CodeReady Builder;
+        # apt, zypper, pacman; or generic: the generic Linux tarball, built
+        # on AlmaLinux 9, whose C library is old enough for most current
+        # systems); packager: nfpm's package format; suffix: the
+        # distribution's part of the package release; extra: the package of
+        # the en_US.UTF-8 locale, FreeLing's default. el9 and el10 serve Red
+        # Hat Enterprise Linux, AlmaLinux, Rocky Linux and Oracle Linux; the
+        # Ubuntu packages serve Linux Mint, Pop!_OS and the other systems
+        # built on Ubuntu. Arch Linux has no official container for ARM.
         include:
-          - {image: "fedora:45", id: fedora45, family: dnf, packager: rpm, suffix: .fc45, extra: glibc-langpack-en}
-          - {image: "fedora:44", id: fedora44, family: dnf, packager: rpm, suffix: .fc44, extra: glibc-langpack-en}
-          - {image: "fedora:43", id: fedora43, family: dnf, packager: rpm, suffix: .fc43, extra: glibc-langpack-en}
-          - {image: "opensuse/tumbleweed", id: opensuse-tumbleweed, family: zypper, packager: rpm, suffix: .tw, extra: glibc-locale}
-          - {image: "debian:13", id: debian13, family: apt, packager: deb, suffix: "~debian13", extra: locales}
-          - {image: "ubuntu:24.04", id: ubuntu2404, family: apt, packager: deb, suffix: "~ubuntu24.04", extra: locales}
-          - {image: "ubuntu:26.04", id: ubuntu2604, family: apt, packager: deb, suffix: "~ubuntu26.04", extra: locales}
-          - {image: "archlinux:latest", id: archlinux, family: pacman, packager: archlinux, suffix: "", extra: ""}
-          - {image: "almalinux:9", id: linux-generic, family: generic, packager: "", suffix: "", extra: ""}
-    runs-on: ubuntu-latest
+          - {image: "fedora:45", id: fedora45, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: dnf, packager: "rpm", suffix: ".fc45", extra: "glibc-langpack-en"}
+          - {image: "fedora:45", id: fedora45, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: dnf, packager: "rpm", suffix: ".fc45", extra: "glibc-langpack-en"}
+          - {image: "fedora:44", id: fedora44, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: dnf, packager: "rpm", suffix: ".fc44", extra: "glibc-langpack-en"}
+          - {image: "fedora:44", id: fedora44, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: dnf, packager: "rpm", suffix: ".fc44", extra: "glibc-langpack-en"}
+          - {image: "fedora:43", id: fedora43, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: dnf, packager: "rpm", suffix: ".fc43", extra: "glibc-langpack-en"}
+          - {image: "fedora:43", id: fedora43, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: dnf, packager: "rpm", suffix: ".fc43", extra: "glibc-langpack-en"}
+          - {image: "almalinux:10", id: el10, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: el, packager: "rpm", suffix: ".el10", extra: "glibc-langpack-en"}
+          - {image: "almalinux:10", id: el10, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: el, packager: "rpm", suffix: ".el10", extra: "glibc-langpack-en"}
+          - {image: "almalinux:9", id: el9, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: el, packager: "rpm", suffix: ".el9", extra: "glibc-langpack-en"}
+          - {image: "almalinux:9", id: el9, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: el, packager: "rpm", suffix: ".el9", extra: "glibc-langpack-en"}
+          - {image: "opensuse/tumbleweed", id: opensuse-tumbleweed, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: zypper, packager: "rpm", suffix: ".tw", extra: "glibc-locale"}
+          - {image: "opensuse/tumbleweed", id: opensuse-tumbleweed, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: zypper, packager: "rpm", suffix: ".tw", extra: "glibc-locale"}
+          - {image: "opensuse/leap:16.0", id: opensuse-leap16, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: zypper, packager: "rpm", suffix: ".leap16", extra: "glibc-locale"}
+          - {image: "opensuse/leap:16.0", id: opensuse-leap16, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: zypper, packager: "rpm", suffix: ".leap16", extra: "glibc-locale"}
+          - {image: "debian:13", id: debian13, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: apt, packager: "deb", suffix: "~debian13", extra: "locales"}
+          - {image: "debian:13", id: debian13, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: apt, packager: "deb", suffix: "~debian13", extra: "locales"}
+          - {image: "debian:12", id: debian12, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: apt, packager: "deb", suffix: "~debian12", extra: "locales"}
+          - {image: "debian:12", id: debian12, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: apt, packager: "deb", suffix: "~debian12", extra: "locales"}
+          - {image: "ubuntu:26.04", id: ubuntu2604, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: apt, packager: "deb", suffix: "~ubuntu26.04", extra: "locales"}
+          - {image: "ubuntu:26.04", id: ubuntu2604, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: apt, packager: "deb", suffix: "~ubuntu26.04", extra: "locales"}
+          - {image: "ubuntu:24.04", id: ubuntu2404, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: apt, packager: "deb", suffix: "~ubuntu24.04", extra: "locales"}
+          - {image: "ubuntu:24.04", id: ubuntu2404, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: apt, packager: "deb", suffix: "~ubuntu24.04", extra: "locales"}
+          - {image: "ubuntu:22.04", id: ubuntu2204, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: apt, packager: "deb", suffix: "~ubuntu22.04", extra: "locales"}
+          - {image: "ubuntu:22.04", id: ubuntu2204, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: apt, packager: "deb", suffix: "~ubuntu22.04", extra: "locales"}
+          - {image: "archlinux:latest", id: archlinux, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: pacman, packager: "archlinux", suffix: "", extra: ""}
+          - {image: "almalinux:9", id: linux-generic, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: generic, packager: "", suffix: "", extra: ""}
+          - {image: "almalinux:9", id: linux-generic, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: generic, packager: "", suffix: "", extra: ""}
+    runs-on: ${{ matrix.runner }}
     container: ${{ matrix.image }}
     steps:
       - name: Install the build tools
         run: |
           case "${{ matrix.family }}" in
-            dnf|generic)
-              # AlmaLinux 9: patchelf is in EPEL, and its curl-minimal gives way to curl
+            dnf|el|generic)
+              # AlmaLinux: patchelf is in EPEL, some headers in CodeReady
+              # Builder, and its curl-minimal gives way to curl
               allow=""
-              if [ "${{ matrix.family }}" = generic ]; then dnf -y -q install epel-release; allow=--allowerasing; fi
+              if [ "${{ matrix.family }}" != dnf ]; then
+                dnf -y -q install epel-release dnf-plugins-core
+                dnf config-manager --set-enabled crb
+                allow=--allowerasing
+              fi
               dnf -y -q install $allow git gcc-c++ make cmake zlib-devel libicu-devel boost-devel \
                 patch patchelf file binutils findutils curl tar gzip which diffutils python3 rpm \
                 glibc-langpack-en glibc-langpack-es glibc-langpack-pt ;;
             zypper)
               zypper -n refresh
+              # Tumbleweed names Python by its version
+              for py in python3 python314 python313 python312; do zypper -n install "$py" > /dev/null 2>&1 && break; done
+              command -v python3 > /dev/null || { echo "no Python 3 package found"; exit 1; }
               zypper -n install git gcc-c++ make cmake zlib-devel libicu-devel \
                 libboost_regex-devel libboost_filesystem-devel libboost_thread-devel \
                 libboost_program_options-devel patch patchelf file binutils findutils curl tar gzip \
-                which diffutils python3 rpm glibc-locale ;;
+                which diffutils rpm glibc-locale ;;
             apt)
               export DEBIAN_FRONTEND=noninteractive
               apt-get -qq update
@@ -180,15 +212,15 @@ jobs:
           fi
           mkdir -p dist
           if [ "${{ matrix.family }}" = generic ]; then
-            tar -C pkgroot/opt -czf "dist/freeling-es-cl-2027-$rel-linux-x86_64.tar.gz" freeling-es-cl-2027
+            tar -C pkgroot/opt -czf "dist/freeling-es-cl-2027-$rel-linux-${{ matrix.arch }}.tar.gz" freeling-es-cl-2027
           else
             base=https://github.com/goreleaser/nfpm/releases/download/v2.47.0
-            tarball=nfpm_2.47.0_Linux_x86_64.tar.gz
+            tarball=nfpm_2.47.0_Linux_$([ "${{ matrix.arch }}" = aarch64 ] && echo arm64 || echo x86_64).tar.gz
             curl -fsSL -o "$tarball" "$base/$tarball"
             curl -fsSL -o nfpm-checksums.txt "$base/checksums.txt" || curl -fsSL -o nfpm-checksums.txt "$base/nfpm_2.47.0_checksums.txt"
             grep " $tarball\$" nfpm-checksums.txt | sha256sum -c
             tar xzf "$tarball" nfpm
-            EXTRA_DEPENDS="${{ matrix.extra }}" packaging/make-nfpm-config.py "$rel${{ matrix.suffix }}" > nfpm-run.yaml
+            NFPM_ARCH="${{ matrix.debarch }}" EXTRA_DEPENDS="${{ matrix.extra }}" packaging/make-nfpm-config.py "$rel${{ matrix.suffix }}" > nfpm-run.yaml
             ./nfpm package --config nfpm-run.yaml --packager ${{ matrix.packager }} --target dist/
           fi
           rm -rf pkgroot
@@ -196,7 +228,7 @@ jobs:
 
       - uses: actions/upload-artifact@v6
         with:
-          name: package-${{ matrix.id }}
+          name: package-${{ matrix.id }}-${{ matrix.arch }}
           path: dist/*
           compression-level: 0
 
@@ -209,26 +241,44 @@ jobs:
       matrix:
         # stable: the name the file is also attached under, the same in every
         # release, so that .../releases/latest/download/NAME always gives the
-        # latest one. The generic tarball is tested on Ubuntu 22.04, an older
-        # system than the one it was built for is not needed: its C library
-        # (2.35) is the oldest it is meant for after AlmaLinux 9's (2.34).
+        # latest one. The generic tarball is tested on Ubuntu 22.04: its C
+        # library (2.35) is the oldest it is meant for after AlmaLinux 9's
+        # (2.34).
         include:
-          - {image: "fedora:45", id: fedora45, family: dnf, stable: freeling-es-cl.fc45.x86_64.rpm}
-          - {image: "fedora:44", id: fedora44, family: dnf, stable: freeling-es-cl.fc44.x86_64.rpm}
-          - {image: "fedora:43", id: fedora43, family: dnf, stable: freeling-es-cl.fc43.x86_64.rpm}
-          - {image: "opensuse/tumbleweed", id: opensuse-tumbleweed, family: zypper, stable: freeling-es-cl.opensuse-tumbleweed.x86_64.rpm}
-          - {image: "debian:13", id: debian13, family: apt, stable: freeling-es-cl_debian13_amd64.deb}
-          - {image: "ubuntu:24.04", id: ubuntu2404, family: apt, stable: freeling-es-cl_ubuntu24.04_amd64.deb}
-          - {image: "ubuntu:26.04", id: ubuntu2604, family: apt, stable: freeling-es-cl_ubuntu26.04_amd64.deb}
-          - {image: "archlinux:latest", id: archlinux, family: pacman, stable: freeling-es-cl-x86_64.pkg.tar.zst}
-          - {image: "ubuntu:22.04", id: linux-generic, family: generic, stable: freeling-es-cl-2027-linux-x86_64.tar.gz}
-    runs-on: ubuntu-latest
+          - {image: "fedora:45", id: fedora45, arch: x86_64, runner: ubuntu-latest, family: dnf, stable: freeling-es-cl.fc45.x86_64.rpm}
+          - {image: "fedora:45", id: fedora45, arch: aarch64, runner: ubuntu-24.04-arm, family: dnf, stable: freeling-es-cl.fc45.aarch64.rpm}
+          - {image: "fedora:44", id: fedora44, arch: x86_64, runner: ubuntu-latest, family: dnf, stable: freeling-es-cl.fc44.x86_64.rpm}
+          - {image: "fedora:44", id: fedora44, arch: aarch64, runner: ubuntu-24.04-arm, family: dnf, stable: freeling-es-cl.fc44.aarch64.rpm}
+          - {image: "fedora:43", id: fedora43, arch: x86_64, runner: ubuntu-latest, family: dnf, stable: freeling-es-cl.fc43.x86_64.rpm}
+          - {image: "fedora:43", id: fedora43, arch: aarch64, runner: ubuntu-24.04-arm, family: dnf, stable: freeling-es-cl.fc43.aarch64.rpm}
+          - {image: "almalinux:10", id: el10, arch: x86_64, runner: ubuntu-latest, family: el, stable: freeling-es-cl.el10.x86_64.rpm}
+          - {image: "almalinux:10", id: el10, arch: aarch64, runner: ubuntu-24.04-arm, family: el, stable: freeling-es-cl.el10.aarch64.rpm}
+          - {image: "almalinux:9", id: el9, arch: x86_64, runner: ubuntu-latest, family: el, stable: freeling-es-cl.el9.x86_64.rpm}
+          - {image: "almalinux:9", id: el9, arch: aarch64, runner: ubuntu-24.04-arm, family: el, stable: freeling-es-cl.el9.aarch64.rpm}
+          - {image: "opensuse/tumbleweed", id: opensuse-tumbleweed, arch: x86_64, runner: ubuntu-latest, family: zypper, stable: freeling-es-cl.opensuse-tumbleweed.x86_64.rpm}
+          - {image: "opensuse/tumbleweed", id: opensuse-tumbleweed, arch: aarch64, runner: ubuntu-24.04-arm, family: zypper, stable: freeling-es-cl.opensuse-tumbleweed.aarch64.rpm}
+          - {image: "opensuse/leap:16.0", id: opensuse-leap16, arch: x86_64, runner: ubuntu-latest, family: zypper, stable: freeling-es-cl.opensuse-leap16.x86_64.rpm}
+          - {image: "opensuse/leap:16.0", id: opensuse-leap16, arch: aarch64, runner: ubuntu-24.04-arm, family: zypper, stable: freeling-es-cl.opensuse-leap16.aarch64.rpm}
+          - {image: "debian:13", id: debian13, arch: x86_64, runner: ubuntu-latest, family: apt, stable: freeling-es-cl_debian13_amd64.deb}
+          - {image: "debian:13", id: debian13, arch: aarch64, runner: ubuntu-24.04-arm, family: apt, stable: freeling-es-cl_debian13_arm64.deb}
+          - {image: "debian:12", id: debian12, arch: x86_64, runner: ubuntu-latest, family: apt, stable: freeling-es-cl_debian12_amd64.deb}
+          - {image: "debian:12", id: debian12, arch: aarch64, runner: ubuntu-24.04-arm, family: apt, stable: freeling-es-cl_debian12_arm64.deb}
+          - {image: "ubuntu:26.04", id: ubuntu2604, arch: x86_64, runner: ubuntu-latest, family: apt, stable: freeling-es-cl_ubuntu26.04_amd64.deb}
+          - {image: "ubuntu:26.04", id: ubuntu2604, arch: aarch64, runner: ubuntu-24.04-arm, family: apt, stable: freeling-es-cl_ubuntu26.04_arm64.deb}
+          - {image: "ubuntu:24.04", id: ubuntu2404, arch: x86_64, runner: ubuntu-latest, family: apt, stable: freeling-es-cl_ubuntu24.04_amd64.deb}
+          - {image: "ubuntu:24.04", id: ubuntu2404, arch: aarch64, runner: ubuntu-24.04-arm, family: apt, stable: freeling-es-cl_ubuntu24.04_arm64.deb}
+          - {image: "ubuntu:22.04", id: ubuntu2204, arch: x86_64, runner: ubuntu-latest, family: apt, stable: freeling-es-cl_ubuntu22.04_amd64.deb}
+          - {image: "ubuntu:22.04", id: ubuntu2204, arch: aarch64, runner: ubuntu-24.04-arm, family: apt, stable: freeling-es-cl_ubuntu22.04_arm64.deb}
+          - {image: "archlinux:latest", id: archlinux, arch: x86_64, runner: ubuntu-latest, family: pacman, stable: freeling-es-cl-x86_64.pkg.tar.zst}
+          - {image: "ubuntu:22.04", id: linux-generic, arch: x86_64, runner: ubuntu-latest, family: generic, stable: freeling-es-cl-2027-linux-x86_64.tar.gz}
+          - {image: "ubuntu:22.04", id: linux-generic, arch: aarch64, runner: ubuntu-24.04-arm, family: generic, stable: freeling-es-cl-2027-linux-aarch64.tar.gz}
+    runs-on: ${{ matrix.runner }}
     container: ${{ matrix.image }}
     steps:
       - name: Install git
         run: |
           case "${{ matrix.family }}" in
-            dnf) dnf -y -q install git binutils ;;
+            dnf|el) dnf -y -q install git binutils ;;
             zypper) zypper -n install git binutils ;;
             pacman) pacman -Sy --noconfirm --needed git binutils ;;
             apt|generic)
@@ -240,7 +290,7 @@ jobs:
 
       - uses: actions/download-artifact@v6
         with:
-          name: package-${{ matrix.id }}
+          name: package-${{ matrix.id }}-${{ matrix.arch }}
           path: dist
           run-id: ${{ inputs.test_only || github.run_id }}
           github-token: ${{ github.token }}
@@ -249,7 +299,7 @@ jobs:
         run: |
           ls -l dist
           case "${{ matrix.family }}" in
-            dnf) dnf -y -q install ./dist/*.rpm ;;
+            dnf|el) dnf -y -q install ./dist/*.rpm ;;
             zypper) zypper -n --no-gpg-checks install --allow-unsigned-rpm ./dist/*.rpm ;;
             apt) apt-get -y -qq install ./dist/*.deb > /dev/null ;;
             pacman) pacman -U --noconfirm ./dist/*.pkg.tar.zst ;;
@@ -264,7 +314,7 @@ jobs:
       - name: Remove the system's ICU and Boost (FreeLing must use its own)
         run: |
           case "${{ matrix.family }}" in
-            dnf|zypper)
+            dnf|el|zypper)
               pkgs="$(rpm -qa --qf '%{NAME}\n' | grep -E '^(libicu|libboost|boost)' || true)"
               [ -z "$pkgs" ] || rpm -e --nodeps $pkgs ;;
             apt|generic)
@@ -330,7 +380,7 @@ jobs:
           tar -xzf "$RUNNER_TEMP/FreeLing-src-4.2.tar.gz" -C "$RUNNER_TEMP"
 
       - name: The changes of FreeLing es-CL 2027
-        run: packaging/patch-freeling.sh "$RUNNER_TEMP/FreeLing-4.2" "$GITHUB_WORKSPACE/software/patches/freeling-4.2-np-classes.patch" "$GITHUB_WORKSPACE/software/patches/freeling-4.2-known-roots.patch" "$GITHUB_WORKSPACE/software/patches/freeling-4.2-tag-probabilities.patch" "$GITHUB_WORKSPACE/software/patches/freeling-4.2-ambiguous-multiwords.patch"
+        run: packaging/patch-freeling.sh "$RUNNER_TEMP/FreeLing-4.2" "$GITHUB_WORKSPACE/software/patches/freeling-4.2-np-classes.patch" "$GITHUB_WORKSPACE/software/patches/freeling-4.2-known-roots.patch" "$GITHUB_WORKSPACE/software/patches/freeling-4.2-tag-probabilities.patch" "$GITHUB_WORKSPACE/software/patches/freeling-4.2-ambiguous-multiwords.patch" "$GITHUB_WORKSPACE/software/patches/freeling-4.2-numbers-lemma.patch"
 
       - name: Build and install FreeLing 4.2
         run: |
@@ -340,6 +390,7 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_INSTALL_PREFIX="$PREFIX" \
             -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -DPORTABLE=ON \
             -DICU_ROOT="$(brew --prefix icu4c)" \
             -DBOOST_ROOT="$(brew --prefix boost)" \
             -DCMAKE_CXX_FLAGS="-Wno-unknown-warning-option -Wno-template-body" \
@@ -431,7 +482,7 @@ jobs:
           tar -xzf FreeLing-src-4.2.tar.gz -C src
 
       - name: The changes of FreeLing es-CL 2027
-        run: packaging/patch-freeling.sh "$PWD/src/FreeLing-4.2" "$PWD/software/patches/freeling-4.2-np-classes.patch" "$PWD/software/patches/freeling-4.2-known-roots.patch" "$PWD/software/patches/freeling-4.2-tag-probabilities.patch" "$PWD/software/patches/freeling-4.2-ambiguous-multiwords.patch"
+        run: packaging/patch-freeling.sh "$PWD/src/FreeLing-4.2" "$PWD/software/patches/freeling-4.2-np-classes.patch" "$PWD/software/patches/freeling-4.2-known-roots.patch" "$PWD/software/patches/freeling-4.2-tag-probabilities.patch" "$PWD/software/patches/freeling-4.2-ambiguous-multiwords.patch" "$PWD/software/patches/freeling-4.2-numbers-lemma.patch"
 
       - name: Build and install FreeLing 4.2
         run: |
@@ -439,6 +490,7 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_INSTALL_PREFIX="$PWD/stage/freeling-es-cl-2027" \
             -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -DPORTABLE=ON \
             -DBoost_USE_STATIC_LIBS=OFF \
             -DCMAKE_SHARED_LINKER_FLAGS="-Wl,--export-all-symbols" \
             -DCMAKE_CXX_FLAGS="-Wno-template-body" \

@@ -1,6 +1,6 @@
 # freeling_escl_build_README.md
 
-Documents `freeling_escl_build.py` 2.22.0.
+Documents `freeling_escl_build.py` 2.23.0.
 
 Real file: `/path/to/project/derived-software/FreeLing_es-CL_2027/tools/freeling_escl_build.py`
 
@@ -50,7 +50,7 @@ FreeLing 4.2's sha256.
 | copies | into the release's `software/` folder: this script, `freeling_escl_deploy.py`, `freeling_escl_configs.py`, their READMEs and the release README (all from this script's folder), and the explode scripts `explode-{ADJECTIVES,ADVERBS,INTERJECTIONS,NOUNS-ALL-GENDERS,NOUNS-ONLY-PLURALIZE,VERBS}-4-FreeLing.pl` with `explode-VERBS-4-FreeLing_README.md`, from `--explode-dir` or, when that folder lacks them, from this script's folder |
 | calls | `freeling_escl_configs.py`, beside this script, to write the configs, their user maps and the CoNLL columns file (see "The configs and user maps") |
 | copies | into `sources/escl-sources/`: every `escl-sources` file read, and `escl-sources/README.md`, so the release can be rebuilt from itself |
-| copies | into `software/patches/`: the changes to FreeLing's code, from `/path/to/project/derived-software/FreeLing_es-CL_2027/third-party/patches/`: the name classes of the name recognizer and classifier (`freeling-4.2-np-classes.patch`, its README, `np.cc`, `np.h`, `nec.cc`) and, since 2.10.0, the known-roots change of the affix analysis (`freeling-4.2-known-roots.patch` and its README) and, since 2.18.0, the probability columns (`freeling-4.2-tag-probabilities.patch` and its README) and the ambiguous multiwords (`freeling-4.2-ambiguous-multiwords.patch` and its README) |
+| copies | into `software/patches/`: the changes to FreeLing's code, from `/path/to/project/derived-software/FreeLing_es-CL_2027/third-party/patches/`: the name classes of the name recognizer and classifier (`freeling-4.2-np-classes.patch`, its README, `np.cc`, `np.h`, `nec.cc`) and, since 2.10.0, the known-roots change of the affix analysis (`freeling-4.2-known-roots.patch` and its README) and, since 2.18.0, the probability columns (`freeling-4.2-tag-probabilities.patch` and its README) and the ambiguous multiwords (`freeling-4.2-ambiguous-multiwords.patch` and its README), and, since 2.23.0, the lemma of a number (`freeling-4.2-numbers-lemma.patch` and its README) |
 | reads | `/path/to/project/derived-software/FreeLing_es-CL_2027/config/freeling-release-privacy.tsv` (the privacy file: private, never copied into the release; see "The release is public") |
 | copies | `agpl-3.0.txt`, next to this script (the GNU AGPL 3.0, checked by sha256), into the release as `LICENSE` |
 | copies | the packaging of FreeLing 4.2 with this release for Fedora, openSUSE, Debian, Ubuntu, Arch Linux, any Linux (the generic tarball), macOS and Windows, from `/path/to/project/derived-software/FreeLing_es-CL_2027/packaging/`: the eight scripts and their READMEs into the release's `packaging/` folder, and `packages.yml`, the GitHub workflow that builds and checks the packages, into `.github/workflows/` (see "The packaging") |
@@ -671,6 +671,7 @@ Linux (the FreeLing paths are Linux paths). Standard library only.
 
 ## Changelog
 
+- 2.23.0 (261203): copies the numbers-lemma patch (`freeling-4.2-numbers-lemma.patch`, the option `NumbersLemma`) and its README into `software/patches/`. With `freeling_escl_configs.py` 2.2.0, the four configs have dates and quantities off (`DatesDetection=no`, `QuantitiesDetection=no`, decided 261203). The data built is otherwise unchanged.
 - 2.22.0 (261126): copies `freeling_old_parse.py` and its README into `software/` (Old Spanish parsed through a temporary modernization) and `bundle-libraries.sh` and its README into `packaging/` (the packages carry their own ICU and Boost). The data built is unchanged.
 - 2.21.1 (261126): an attested 19th-century spelling loses a reading that a `reading-removals` file takes out. The attested spellings took their readings from the modern word before the removals ran, so ménos still carried the noun reading meno NCMP000 that menos had lost, and the build refused (the 19th-century dictionary would not have matched FreeLing's own build-dict).
 - 2.21.0 (261126): a new kind of decision file, `contemporary-reading-removals`: a reading taken out of the default and informal dictionaries and kept in the 19th-century one, for the old spellings FreeLing's Spanish dictionary lists as modern (carácteres, cánon; decided 261126). The first round of `reading-removals` of the same day takes out the misspellings that dictionary lists as words (alemána, alemánes, inmediaciónes, remuneraciónes, varónes, mísiles, póstula, cópec, hólding, súpera), réclama, and the noun meno with the false plural reading it gave menos and ménos.

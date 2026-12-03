@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# VERSION 2.22.0
+# VERSION 2.23.0
 #
 # freeling_escl_build.py -- build FreeLing es-CL 2027, the Chilean Spanish
 # data for FreeLing 4.2, from FreeLing's own Spanish source files, the
@@ -246,7 +246,7 @@ import unicodedata
 import zipfile
 from pathlib import Path
 
-VERSION = "2.22.0"
+VERSION = "2.23.0"
 RELEASE = "FreeLing es-CL 2027"
 
 # The product folder (the folder above this script's tools/ folder),
@@ -540,8 +540,9 @@ GITIGNORE = "corpora\n"
 STANDINS_NAME = "stand-ins.tsv"
 # The changes to FreeLing's code, in ../patches/ beside this script's
 # folder, copied into software/patches/: the name recognizer's name classes
-# (decided 261110d) and the known-roots change of the affix analysis
-# (decided 261116).
+# (decided 261110d), the known-roots change of the affix analysis
+# (decided 261116), the probability columns and the ambiguous multiwords
+# (decided 261119), and the lemma of a number (decided 261203).
 # The packaging of FreeLing 4.2 with this release (decided 261112): Fedora,
 # openSUSE, Debian, Ubuntu, Arch Linux, any Linux (the generic tarball),
 # macOS and Windows, in ../packaging/ beside this script's folder:
@@ -568,7 +569,10 @@ PATCH_FILES = ["freeling-4.2-np-classes.patch",
                "freeling-4.2-tag-probabilities.patch",
                "freeling-4.2-tag-probabilities_README.md",
                "freeling-4.2-ambiguous-multiwords.patch",
-               "freeling-4.2-ambiguous-multiwords_README.md"]
+               "freeling-4.2-ambiguous-multiwords_README.md",
+               # the lemma of a number: NumbersLemma (decided 261203)
+               "freeling-4.2-numbers-lemma.patch",
+               "freeling-4.2-numbers-lemma_README.md"]
 # The explode scripts are beside this script (copied there 261121).
 EXPLODE_DIR = Path(__file__).resolve().parent
 EXPLODE_FILES = ["explode-ADJECTIVES-4-FreeLing.pl",

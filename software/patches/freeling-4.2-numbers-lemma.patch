@@ -1,0 +1,194 @@
+diff --git a/src/include/freeling/morfo/analyzer_config.h b/src/include/freeling/morfo/analyzer_config.h
+index 44a5dd8..ba9a482 100644
+--- a/src/include/freeling/morfo/analyzer_config.h
++++ b/src/include/freeling/morfo/analyzer_config.h
+@@ -99,6 +99,9 @@ class WINDLL analyzer_config {
+        std::wstring SPLIT_SplitterFile;
+        /// Morphological analyzer options
+        std::wstring MACO_Decimal, MACO_Thousand;
++       /// Lemma of a word the numbers module reads: "value" (its numeric
++       /// value, the default) or "form" (the word itself, lowercased)
++       std::wstring MACO_NumbersLemma;
+        std::wstring MACO_UserMapFile, MACO_LocutionsFile,   MACO_QuantitiesFile,
+          MACO_AffixFile,   MACO_ProbabilityFile, MACO_DictionaryFile, 
+          MACO_NPDataFile,  MACO_PunctuationFile, MACO_CompoundFile;
+diff --git a/src/include/freeling/morfo/maco.h b/src/include/freeling/morfo/maco.h
+index 951d5b1..62ed300 100644
+--- a/src/include/freeling/morfo/maco.h
++++ b/src/include/freeling/morfo/maco.h
+@@ -56,6 +56,8 @@ namespace freeling {
+   private:
+ 
+     /// Morhpological analyzer active modules.
++    /// NumbersLemma=form: a number keeps its own form as lemma
++    bool NumbersAsForm;
+     bool MultiwordsDetection, NumbersDetection, PunctuationDetection, 
+       DatesDetection, QuantitiesDetection, DictionarySearch,
+       ProbabilityAssignment, UserMap, NERecognition;
+diff --git a/src/include/freeling/morfo/maco_options.h b/src/include/freeling/morfo/maco_options.h
+index e0ba458..33330a0 100644
+--- a/src/include/freeling/morfo/maco_options.h
++++ b/src/include/freeling/morfo/maco_options.h
+@@ -54,6 +54,9 @@ namespace freeling {
+ 
+     /// module-specific parameters for number recognition
+     std::wstring Decimal, Thousand;
++    /// lemma of a number: value (its numeric value, the default) or form
++    /// (the word itself, lowercased)
++    std::wstring NumbersLemma;
+     /// module-specific parameters for probabilities
+     double ProbabilityThreshold;
+     /// module-specific parameters for dictionary
+@@ -73,6 +76,7 @@ namespace freeling {
+                         const std::wstring &qty, const std::wstring &prb);
+ 
+     void set_nummerical_points(const std::wstring &dec,const std::wstring &tho);
++    void set_numbers_lemma(const std::wstring &);
+     void set_threshold(double);
+     void set_inverse_dict(bool);
+     void set_retok_contractions(bool);
+diff --git a/src/libfreeling/analyzer.cc b/src/libfreeling/analyzer.cc
+index 3fba4fe..6e32802 100755
+--- a/src/libfreeling/analyzer.cc
++++ b/src/libfreeling/analyzer.cc
+@@ -80,6 +80,8 @@ analyzer::analyzer(const analyzer_config::config_options &cfg) {
+     maco_options mopt(cfg.Lang);
+     // decimal/thousand separators used by number detection
+     mopt.set_nummerical_points (cfg.MACO_Decimal, cfg.MACO_Thousand);
++    // lemma of a number: its numeric value or its form (NumbersLemma)
++    mopt.set_numbers_lemma (cfg.MACO_NumbersLemma);
+     // Minimum probability for a tag for an unkown word
+     mopt.set_threshold (cfg.MACO_ProbabilityThreshold);
+     // Whether the dictionary offers inverse acces (lemma#pos -> form). 
+diff --git a/src/libfreeling/analyzer_config.cc b/src/libfreeling/analyzer_config.cc
+index c5f22dc..3004b8d 100755
+--- a/src/libfreeling/analyzer_config.cc
++++ b/src/libfreeling/analyzer_config.cc
+@@ -145,6 +145,7 @@ namespace freeling {
+   
+   analyzer_config::analyzer_config_options::analyzer_config_options() {
+     MACO_ProbabilityThreshold = 0.001;
++    MACO_NumbersLemma = L"value";
+     TAGGER_RelaxMaxIter = 500;
+     TAGGER_RelaxScaleFactor = 67;
+     TAGGER_RelaxEpsilon = 0.001;
+@@ -166,6 +167,7 @@ namespace freeling {
+     sout << L"SPLIT_SplitterFile: " << SPLIT_SplitterFile << endl;
+     sout << L"MACO_Decimal: " << MACO_Decimal << endl;
+     sout << L"MACO_Thousand: " << MACO_Thousand << endl;
++    sout << L"MACO_NumbersLemma: " << MACO_NumbersLemma << endl;
+     sout << L"MACO_UserMapFile: " << MACO_UserMapFile << endl;
+     sout << L"MACO_LocutionsFile: " << MACO_LocutionsFile  << endl;
+     sout << L"MACO_QuantitiesFile: " << MACO_QuantitiesFile << endl;
+@@ -288,6 +290,7 @@ namespace freeling {
+       ("noner","Do not perform NE recognition")
+       ("dec",po::wvalue<std::wstring>(&config_opt.MACO_Decimal),"Decimal point character")
+       ("thou",po::wvalue<std::wstring>(&config_opt.MACO_Thousand),"Thousand point character")
++      ("numlemma",po::wvalue<std::wstring>(&config_opt.MACO_NumbersLemma),"Lemma of a number: value (its numeric value, the default) or form (the word itself, lowercased)")
+       ("fmap,M",po::wvalue<std::wstring>(&config_opt.MACO_UserMapFile),"User-map file")
+       ("floc,L",po::wvalue<std::wstring>(&config_opt.MACO_LocutionsFile),"Multiwords file")
+       ("fqty,Q",po::wvalue<std::wstring>(&config_opt.MACO_QuantitiesFile),"Quantities file")
+@@ -347,6 +350,7 @@ namespace freeling {
+       ("NERecognition",po::wvalue<bool>(&invoke_opt.MACO_NERecognition)->default_value(false),"Perform NE recognition")
+       ("DecimalPoint",po::wvalue<std::wstring>(&config_opt.MACO_Decimal),"Decimal point character")
+       ("ThousandPoint",po::wvalue<std::wstring>(&config_opt.MACO_Thousand),"Thousand point character")
++      ("NumbersLemma",po::wvalue<std::wstring>(&config_opt.MACO_NumbersLemma),"Lemma of a number: value (its numeric value) or form (the word itself, lowercased)")
+       ("UserMapFile",po::wvalue<std::wstring>(&config_opt.MACO_UserMapFile),"User mapping file")
+       ("LocutionsFile",po::wvalue<std::wstring>(&config_opt.MACO_LocutionsFile),"Multiwords file")
+       ("QuantitiesFile",po::wvalue<std::wstring>(&config_opt.MACO_QuantitiesFile),"Quantities file")
+diff --git a/src/libfreeling/maco.cc b/src/libfreeling/maco.cc
+index 501d94e..fa1cd87 100755
+--- a/src/libfreeling/maco.cc
++++ b/src/libfreeling/maco.cc
+@@ -26,6 +26,8 @@
+ //
+ ////////////////////////////////////////////////////////////////
+ 
++#include <map>
++#include <set>
+ #include "freeling/morfo/traces.h"
+ #include "freeling/morfo/maco.h"
+ 
+@@ -57,6 +59,10 @@ namespace freeling {
+       UserMap = true;
+     }
+ 
++    if (opts.NumbersLemma!=L"value" and opts.NumbersLemma!=L"form")
++      ERROR_CRASH(L"NumbersLemma must be value or form, not '"+opts.NumbersLemma+L"'");
++    NumbersAsForm = (opts.NumbersLemma==L"form");
++
+     numb = new numbers(opts.Lang,opts.Decimal,opts.Thousand);
+     NumbersDetection = true;
+ 
+@@ -172,10 +178,28 @@ namespace freeling {
+       TRACE(2,L"Sentence annotated by the user-map module.");
+     }
+ 
++    // With NumbersLemma=form, the words the numbers module reads keep their
++    // own form, lowercased, as lemma instead of their numeric value. The
++    // numeric value is still what the dates and quantities modules read: it
++    // is replaced only after they have run (below). Here, the words the
++    // numbers module reads are noted, as the pair of their lowercased form
++    // and the numeric lemma it gives them.
++    map<wstring,wstring> number_lemmas;
++
+     if (NumbersDetection and numb!=NULL) { 
++      set<const word*> analyzed_before;
++      if (NumbersAsForm) {
++        for (sentence::const_iterator w=s.begin(); w!=s.end(); w++)
++          if (w->get_n_analysis()>0) analyzed_before.insert(&(*w));
++      }
+       // (Skipping number detection will affect dates and quantities modules)
+       numb->analyze(s);    
+       TRACE(2,L"Sentence annotated by the numbers module.");
++      if (NumbersAsForm) {
++        for (sentence::const_iterator w=s.begin(); w!=s.end(); w++)
++          if (w->get_n_analysis()>0 and analyzed_before.find(&(*w))==analyzed_before.end())
++            number_lemmas[w->get_lc_form()] = w->get_lemma();
++      }
+     }
+ 
+     if (PunctuationDetection and punt!=NULL) { 
+@@ -210,6 +234,20 @@ namespace freeling {
+       TRACE(2,L"Sentence annotated by the quantities module.");
+     }
+ 
++    // NumbersLemma=form: every word the numbers module read, and that no
++    // later module has made part of something else, gets its lowercased form
++    // as lemma (diez, veinte_y_tres) in place of its numeric value (10, 23).
++    // Its tag is unchanged.
++    if (NumbersAsForm and not number_lemmas.empty()) {
++      for (sentence::iterator w=s.begin(); w!=s.end(); w++) {
++        map<wstring,wstring>::const_iterator nl=number_lemmas.find(w->get_lc_form());
++        if (nl==number_lemmas.end()) continue;
++        for (word::iterator a=w->analysis_begin(); a!=w->analysis_end(); a++)
++          if (a->get_lemma()==nl->second) a->set_lemma(w->get_lc_form());
++      }
++      TRACE(2,L"Number lemmas replaced by their forms.");
++    }
++
+     if (ProbabilityAssignment and prob!=NULL) {
+       prob->analyze(s);    
+       TRACE(2,L"Sentences annotated by the probabilities module.");
+diff --git a/src/libfreeling/maco_options.cc b/src/libfreeling/maco_options.cc
+index 8033e64..f4342f0 100755
+--- a/src/libfreeling/maco_options.cc
++++ b/src/libfreeling/maco_options.cc
+@@ -50,6 +50,7 @@ namespace freeling {
+     NPdataFile=L"";  PunctuationFile=L""; CompoundFile=L"";
+   
+     Decimal=L",";  Thousand=L".";
++    NumbersLemma=L"value";
+     ProbabilityThreshold=0.001;
+     InverseDict=false;
+     RetokContractions=true;
+@@ -71,6 +72,9 @@ namespace freeling {
+     Decimal=dec;  
+     Thousand=tho;
+   }
++  void maco_options::set_numbers_lemma(const std::wstring &nl) {
++    NumbersLemma=nl;
++  }
+   void maco_options::set_threshold(double t) {
+     ProbabilityThreshold=t;
+   }

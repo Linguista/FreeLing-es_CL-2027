@@ -9,8 +9,10 @@ steps of `freeling.py` share, so that every one of them tags a text the
 same way:
 
 - where FreeLing is: its programs (`analyze`, `analyzer_client`), its data
-  folder and its library, found from `analyze` on the PATH or given with
-  `--freeling-bin`, `--share` and `--lib`;
+  folder and its library: given with `--freeling-bin`, `--share` and
+  `--lib`; otherwise the release's own FreeLing in `third-party/freeling/`;
+  and only when the release has none, the `analyze` found on the PATH (see
+  below);
 - the kinds of text and the config of each, and the checks of a config
   before any work (its dictionary, name recognizer and user map exist; no
   non-ASCII character; compound analysis off; the LSTM parser's model);
@@ -33,6 +35,13 @@ same way:
 - the files a run rewrites that cannot be replaced, found before anything
   is written, and the command that clears the flag on exactly those files;
 - `columns.tsv` and the README of every folder made.
+
+## Why the PATH is still a last resort
+
+On the project's own machine the release's own FreeLing is always found first, so the PATH
+is never consulted. The fallback stays for people who use the release with
+the FreeLing of their distribution, installed as a system package: for them
+the PATH is where FreeLing is.
 
 ## Usage
 

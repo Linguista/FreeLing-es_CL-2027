@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# VERSION 1.1.0
+# VERSION 1.2.0
 #
 # make-nfpm-config.py -- writes the nfpm configuration of the FreeLing
 # es-CL 2027 package from what build-freeling.sh left in the repository
@@ -13,6 +13,8 @@
 # have names of their own. EXTRA_DEPENDS (space-separated) adds packages
 # that no library dependency shows: the en_US.UTF-8 locale, in which
 # FreeLing's "default" locale runs (glibc-langpack-en, locales).
+# NFPM_ARCH names the machine as nfpm does (amd64, the default, or arm64);
+# nfpm turns it into each format's own name (x86_64, aarch64).
 #
 # Every file and folder FreeLing installs is listed under the folders it
 # goes into (/usr/local/bin, /usr/local/lib ...), so the package owns its
@@ -23,7 +25,7 @@ import os
 import sys
 from pathlib import Path
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 PREFIX = "usr/local"
 # Standard folders that other packages also put files in: the package owns
 # only what it puts inside them.
@@ -59,7 +61,7 @@ def main():
                      "type": "config", "file_info": {"mode": 0o644}})
     conf = {
         "name": "freeling-es-cl",
-        "arch": "amd64",
+        "arch": os.environ.get("NFPM_ARCH", "amd64"),
         "platform": "linux",
         "version": "4.2",
         "release": release,

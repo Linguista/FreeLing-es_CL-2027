@@ -1,6 +1,6 @@
 # freeling_escl_configs_README.md
 
-Documents `freeling_escl_configs.py` 2.0.0.
+Documents `freeling_escl_configs.py` 2.2.0.
 
 ## Purpose
 
@@ -43,8 +43,10 @@ It is not written here.
 | `TagsetFile` | `es/es-cl/tagset.dat` | the Chilean tagset: FreeLing's, plus a final V for voseo |
 | `QuantitiesFile` | `es/es-cl/quantities.dat` | the peso is the Chilean peso; UF and UTM added |
 | `CompoundAnalysis` | `no` (and `CompoundFile` commented out) | FreeLing's compound module splits a word missing from the dictionary into two that are in it. On real corpora nearly everything it built was wrong: pentecostal as pente + costal (the lemma repente_costal), veinti as ver + inti, noso as no + so, fami as fa + mi, toballa as toba + ll, docientos as do + ciento, down as do + huevón, face as fa + ce, resort as re + sor, fashion as flash + ion |
+| `DatesDetection` | `no` | FreeLing's date recognizer joins expressions such as el diez de diciembre, a las tres y media or el lunes pasado into one token whose lemma is a date code (`[??:10/12/??:??.??:??]`), hiding the words themselves. Off, every word is a word of its own: el diez de diciembre is diez (lemma 10, tag Z), de (SP) and diciembre (NCMS000); a las tres y media is tres (3, Z), y (CC) and media (medio, AQ0FS00); el 10 de diciembre de 1985 is 10 (Z), de, diciembre, de, 1985 (Z); el lunes pasado is lunes (NCMN000) and pasado (pasar, VMP00SM). Decided 261203 |
+| `QuantitiesDetection` | `no` | FreeLing's quantities module joins an amount and its unit into one token (mil quinientos pesos is `mil_quinientos_pesos`, lemma `$_CLP:1500`, tag Zm), hiding the unit. Off, mil quinientos pesos is mil_quinientos (lemma 1500, tag Z) and pesos (peso, NCMP000). Decided 261203 |
 | `AlwaysFlush` | `yes` | every line end ends a sentence: give the text one sentence or utterance per line |
-| `OutputLevel`, `OutputFormat`, `OutputConllConfig` | `dep`, `conll`, `config/es-cl-conll-columns.cfg` | dependency parses, as CoNLL with twelve columns (the ten of the parse and the two probability columns, `LEX_PROB` and `TAG_PROB`). FreeLing 4.2's analyzer ignores `OutputLevel`: pass `--outlv dep`. For FreeLing's own format, pass `--output freeling` |
+| `OutputLevel`, `OutputFormat`, `OutputConllConfig` | `dep`, `conll`, `config/es-cl-conll-columns.cfg` | dependency parses, as CoNLL with twelve columns (the ten of the parse and the two probability columns, `LEX_PROB` and `TAG_PROB`). A FreeLing 4.2 built with change 15 of `patch-freeling.sh` (every FreeLing es-CL 2027 package) uses `OutputLevel`; an unpatched one ignores it and needs `--outlv dep`. For FreeLing's own format, pass `--output freeling` |
 | `NEClassification` | `yes` | names are classed as person, place, organisation or other |
 | `SenseAnnotation` | `ukb` | word senses ranked by UKB over the Spanish WordNet |
 | `TaggerForceSelect` | `retok` | the tagger may retokenize |
@@ -138,6 +140,8 @@ refuses).
 
 ## Tested
 
+261203, version 2.2.0, run on its own (`--release` the published release of 261126, `--out` a scratch folder): the four configs differ from the release's in exactly two lines each, `DatesDetection=no` and `QuantitiesDetection=no`; the columns file and the four user maps are byte for byte the release's. The four configs, with FreeLing 4.2 built with the six changes of `patch-freeling.sh` 1.7.0 and the Chilean data, give the defaults that `test-freeling.sh` 1.9.0 checks.
+
 261119, version 2.0.0, on FreeLing 4.2's es-cl config as the build carries
 it, the `stand-ins.tsv` of 261119 and the chat readings of the informal user
 map in use: four configs, the columns file and four user maps written with no
@@ -156,5 +160,6 @@ Linux, macOS and Windows. Python 3.9 or later, standard library only.
 
 ## Changelog
 
+- 2.2.0 (261203): every config has `DatesDetection=no` and `QuantitiesDetection=no` (decided 261203): no date, time or amount is joined into one token, so every word keeps its own lemma (diez is 10, Z; diciembre a noun; mil quinientos pesos is mil_quinientos and pesos). The lemma of a number stays its numeric value, FreeLing's default; no `NumbersLemma` line is written, so the configs still work with a FreeLing 4.2 without the numbers-lemma patch.
 - 2.1.0 (261120): the columns file names `LEX_PROB` and `TAG_PROB` after its ten earlier columns, so every text tagged with the release's configs has the probability of the selected reading and the probability the tagger gives the selected tag. The ten earlier columns are unchanged. Tested with FreeLing 4.2 built with the tag-probabilities change, on the four kinds of text.
 - 2.0.0 (261119): first version under this name, replacing `the former config writer` 1.6.0: one config per kind of text for everyone (the release, the packages, the corpora), written by the build; the speech config is new in the release; the user maps tag the stand-in tokens of `stand-ins.tsv` (new: XXXURLXXX and XXXEMAILADDRXXX); the 19th-century files in `es/es-cl/19th-century/`.

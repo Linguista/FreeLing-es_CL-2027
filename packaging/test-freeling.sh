@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VERSION 1.8.0
+# VERSION 1.9.0
 #
 # test-freeling.sh -- checks an installed FreeLing es-CL 2027 package: the
 # library has the name-class change, the probability columns and the
@@ -22,7 +22,15 @@
 # hold a probability for every token (the tag-probabilities change); and a
 # multiword marked ambiguous is decided by the tagger (the
 # ambiguous-multiwords change): a ver is a + ver in "voy a ver la película"
-# and one token in "a ver, dime qué pasó". Every other
+# and one token in "a ver, dime qué pasó"; the library has the option
+# NumbersLemma; every es-cl config has dates and quantities off, and their
+# defaults give el diez de diciembre as diez (10, Z), de, diciembre (a noun),
+# a las tres y media as tres (3, Z), y, media, mil quinientos pesos as
+# mil_quinientos (1500, Z) and pesos, el 10 de diciembre de 1985 as five
+# tokens, and el lunes pasado as lunes and pasado; --numlemma form gives a
+# number its word as lemma (diez), and any other value is refused; and an
+# OutputLevel set in a config is used (patch-freeling.sh, change 15). Every
+# other
 # analysis asks for FreeLing's own output format (--output freeling): the
 # configs write CoNLL.
 #
@@ -61,6 +69,8 @@ n=$(strings -e "$wide" "$lib" | grep -c -x -E "LEX_PROB|TAG_PROB" || true)
 n=$(strings -e "$wide" "$lib" | grep -c "Invalid weight in ambiguous locution entry" || true)
 [ "$n" -ge 1 ] || { echo "FAIL  $lib: multiwords marked ambiguous are not decided by the tagger (the ambiguous-multiwords change)"; exit 1; }
 echo "ok    $(basename "$lib") has the probability columns and the ambiguous-multiwords change"
+[ "$(strings "$lib" | grep -c -x "NumbersLemma" || true)" -ge 1 ] || { echo "FAIL  $lib: no option NumbersLemma (the numbers-lemma patch)"; exit 1; }
+echo "ok    $(basename "$lib") has the option NumbersLemma"
 
 for f in es/es-cl/dicc.src es/es-cl/informal/dicc.src es/es-cl/19th-century/dicc.src es/es-cl/19th-century/probabilitats.dat \
          es/es-cl/19th-century/locucions.dat es/es-cl/probabilitats.dat \
@@ -172,7 +182,7 @@ colsarg="$cols"
 [ "$windows" = yes ] && colsarg="$(cygpath -m "$cols")"
 status=0
 out="$(echo "Bueno, yo creo que es bueno." | analyze es-cl.cfg --outlv tagged --output conll --oconll "$colsarg" --nonec --sense none 2>&1)" || status=$?
-rm -f "$cols"
+\rm -f "$cols"
 echo "$out"
 [ "$status" -eq 0 ] || { echo "FAIL  analyze with es-cl.cfg and the probability columns"; exit 1; }
 lines=$(echo "$out" | awk 'NF > 0 {n++} END {print n + 0}')
@@ -200,4 +210,38 @@ for c in es-cl es-cl-informal es-cl-speech es-cl-19th-century; do
         || { echo "FAIL  $c.cfg does not have compound analysis off"; exit 1; }
 done
 echo "ok    compound analysis is off in every config, FreeLing Old's included"
+
+for c in es-cl es-cl-informal es-cl-speech es-cl-19th-century; do
+    grep -qx "DatesDetection=no" "$share/config/$c.cfg" && grep -qx "QuantitiesDetection=no" "$share/config/$c.cfg" \
+        || { echo "FAIL  $c.cfg does not have dates and quantities off"; exit 1; }
+done
+echo "ok    dates and quantities are off in every es-cl config"
+for c in es-cl es-cl-speech; do
+    out="$(printf 'el diez de diciembre llegaron veintitrés personas a las tres y media\npagó mil quinientos pesos\nnací el 10 de diciembre de 1985 y el lunes pasado cumplí cuarenta\n' | analyze $c.cfg --outlv tagged --output freeling --nonec --sense none 2>&1)" || { echo "$out"; echo "FAIL  analyze with $c.cfg"; exit 1; }
+    echo "$out"
+    for want in "^diez 10 Z" "^de de SP" "^diciembre diciembre NCMS000" "^tres 3 Z" "^y y CC" "^media medio AQ0FS00" \
+                "^mil_quinientos 1500 Z" "^pesos peso NCMP000" "^10 10 Z" "^1985 1985 Z" "^lunes lunes NCMN000" \
+                "^pasado pasar VMP00SM" "^cuarenta 40 Z"; do
+        echo "$out" | grep -q "$want" || { echo "FAIL  $c.cfg's defaults: no line matching $want"; exit 1; }
+    done
+done
+echo "ok    the defaults: diez (10, Z) de diciembre, tres (3, Z) y media, mil_quinientos (1500, Z) pesos, 10 de diciembre de 1985, lunes pasado"
+out="$(echo "el diez de diciembre llegaron veintitrés personas" | analyze es-cl.cfg --numlemma form --outlv tagged --output freeling --nonec --sense none 2>&1)" || { echo "$out"; echo "FAIL  analyze with --numlemma form"; exit 1; }
+echo "$out"
+echo "$out" | grep -q "^diez diez Z" && echo "$out" | grep -q "^veintitrés veintitrés Z" \
+    || { echo "FAIL  with --numlemma form, diez and veintitrés did not keep their words as lemma"; exit 1; }
+status=0
+out="$(echo "diez" | analyze es-cl.cfg --numlemma words --outlv tagged --output freeling 2>&1)" || status=$?
+[ "$status" -ne 0 ] || { echo "$out"; echo "FAIL  --numlemma words was accepted (only value and form are)"; exit 1; }
+echo "ok    --numlemma form gives diez and veintitrés as lemmas, and --numlemma words is refused"
+if [ "$windows" = no ]; then
+    lv="$(mktemp -d)"
+    sed 's/^OutputLevel=.*/OutputLevel=morfo/; s/^OutputFormat=.*/OutputFormat=freeling/' "$share/config/es-cl.cfg" > "$lv/es-cl-morfo.cfg"
+    out="$(echo "Vino de Santiago." | "$prefix/bin/analyze" -f "$lv/es-cl-morfo.cfg" --nonec --sense none 2>&1)" || { echo "$out"; echo "FAIL  analyze with a config at OutputLevel=morfo"; exit 1; }
+    \rm -f "$lv/es-cl-morfo.cfg"; rmdir "$lv"
+    echo "$out"
+    echo "$out" | awk '$1 == "de" && NF > 4 {f=1} END {exit !f}' \
+        || { echo "FAIL  OutputLevel=morfo in a config was not used (de should keep all its readings)"; exit 1; }
+    echo "ok    an OutputLevel set in a config is used"
+fi
 echo "ALL CHECKS PASSED"

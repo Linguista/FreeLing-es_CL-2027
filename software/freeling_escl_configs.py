@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# VERSION 2.1.0
+# VERSION 2.2.0
 #
 # freeling_escl_configs.py -- the FreeLing configs of FreeLing es-CL 2027,
 # one per kind of text, with their user maps and their CoNLL columns file.
@@ -38,11 +38,24 @@
 #                                 commented out.
 #   AlwaysFlush=yes               every line end ends a sentence: give the
 #                                 text one sentence or utterance per line
+#   DatesDetection=no             no date or time is joined into one token
+#                                 with a code as lemma: el diez de diciembre
+#                                 is diez (10, Z), de and diciembre, a las
+#                                 tres y media is tres (3, Z), y and media,
+#                                 el lunes pasado is lunes and pasado
+#                                 (decided 261203)
+#   QuantitiesDetection=no        no amount is joined with its unit: mil
+#                                 quinientos pesos is mil_quinientos (1500, Z)
+#                                 and pesos (decided 261203)
 #   OutputLevel=dep, OutputFormat=conll, OutputConllConfig
 #                                 dependency parses, as CoNLL with the
-#                                 columns of es-cl-conll-columns.cfg (FreeLing
-#                                 4.2's analyzer ignores OutputLevel; pass
-#                                 --outlv dep)
+#                                 columns of es-cl-conll-columns.cfg (used
+#                                 since change 15 of patch-freeling.sh; an
+#                                 unpatched FreeLing 4.2 ignores OutputLevel
+#                                 and needs --outlv dep)
+# The lemma of a number written in words stays its numeric value (diez is
+# 10), FreeLing's default; no NumbersLemma line is written, so the configs
+# also work with a FreeLing 4.2 without the numbers-lemma patch.
 #   NEClassification=yes          names classed as person, place,
 #                                 organisation or other
 #   SenseAnnotation=ukb           word senses ranked by UKB over the Spanish
@@ -75,7 +88,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 
 COLUMNS_NAME = "es-cl-conll-columns.cfg"
 COLUMNS_TEXT = ("<Columns>\n"
@@ -185,6 +198,8 @@ def make_config(stock: str, name: str, problems) -> str:
            ("LocutionsFile", "%s/%s/locucions.dat" % (SHARE, probloc)),
            ("NPDataFile", "%s/%s" % (SHARE, npdata)),
            ("CompoundAnalysis", "no"),
+           ("DatesDetection", "no"),
+           ("QuantitiesDetection", "no"),
            ("AlwaysFlush", "yes"),
            ("OutputLevel", "dep"),
            ("NEClassification", "yes"),

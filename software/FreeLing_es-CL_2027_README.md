@@ -4,17 +4,17 @@
 [![package build](https://github.com/Linguista/FreeLing-es_CL-2027/actions/workflows/packages.yml/badge.svg)](https://github.com/Linguista/FreeLing-es_CL-2027/actions/workflows/packages.yml)
 ![license](https://img.shields.io/badge/license-AGPL--3.0-2ea44f)
 ![FreeLing](https://img.shields.io/badge/FreeLing-4.2%2C%20bundled-8250df)
-![packages](https://img.shields.io/badge/packages-Fedora%2043%20%7C%2044%20%7C%2045%20%7C%20openSUSE%20%7C%20Debian%2013%20%7C%20Ubuntu%2024.04%20%7C%2026.04%20%7C%20Arch%20%7C%20any%20Linux-8250df)
+![packages](https://img.shields.io/badge/packages-Fedora%2043%20%7C%2044%20%7C%2045%20%7C%20RHEL%209%20%7C%2010%20%7C%20openSUSE%20%7C%20Debian%2012%20%7C%2013%20%7C%20Ubuntu%2022.04%20%7C%2024.04%20%7C%2026.04%20%7C%20Arch%20%7C%20any%20Linux-8250df)
 ![macOS](https://img.shields.io/badge/macOS-15%2C%20Apple%20silicon%20%7C%20Intel-8250df)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011%2C%20x86--64-8250df)
-![processors](https://img.shields.io/badge/processors-x86--64%20%7C%20arm64%20(macOS)-1f6feb)
+![processors](https://img.shields.io/badge/processors-x86--64%20%7C%20arm64-1f6feb)
 ![data](https://img.shields.io/badge/data-UTF--8%20NFC-d29922)
 ![languages](https://img.shields.io/badge/languages-Spanish%20only-d29922)
 ![configs](https://img.shields.io/badge/configs-contemporary%20%7C%20spoken%20%7C%20informal%20%7C%2019th%20century%20%7C%20old-1f6feb)
 
 This is the Chilean Spanish version of FreeLing 4.2. It contains Chilean versions of the dictionaries, probabilities, multiword expressions, tagset, name recognizer rules, currencies and units, as well as a name recognizer and classifier that tags every Chilean locality as a place (section 8). It is self-contained, meaning it requires nothing from the original FreeLing project. The releases section holds binaries or installers for most common platforms, including the brutally difficult to compile Windows version.
 
-Why this new version? The short of it is as follows: The 2016 version of FreeLing for Chilean Spanish was incorporated into the master version of FreeLing, but it excluded the custom tags for _voseo_ paradigm verbs ("V" in the last verb tag slot, which was unused except for marking gender in participles, which _voseo_ forms don't have). This made them indistinguishable from _tuteo_ forms, thereby closing a whole avenue of potential linguistic inquiry. Furthermore, since FreeLing rebuilds its dictionary and various other files from scratch each time you run it, it ended up clobbering a good deal of Chileanization work that I had done (that was on me, for not thoroughly understanding FreeLing's architecture). At the same time, nasty Spainisms crept in everywhere, from proper names to units, leading to many tagging errors. In addition, this new version gave me a chance to iterate it over a [speech corpus](https://corpora.pro) several times and add many new lemmas that aren't in the 2016 version. Finally, I took the opportunity to create three different versions of FreeLing 4.2 for Chilean Spanish, depending on the era of the texts to be tagged (see below). 
+Why this new version? The short of it is as follows: The 2016 version of FreeLing for Chilean Spanish was incorporated into the master version of FreeLing, but it excluded the custom tags for _voseo_ paradigm verbs ("V" in the last verb tag slot, which was unused except for marking gender in participles, which _voseo_ forms don't have). This made them indistinguishable from _tuteo_ forms, thereby closing a whole avenue of potential linguistic inquiry. Furthermore, since FreeLing rebuilds its dictionary and various other files from scratch each time you run it, it ended up clobbering a good deal of Chileanization work that I had done (that was on me, for not thoroughly understanding FreeLing's architecture). At the same time, Spainisms somehow crept in everywhere, from proper names to units, leading to many tagging errors. In addition, this new version gave me a chance to iterate it over a [speech corpus](https://corpora.pro) several times and add many new lemmas that aren't in the 2016 version. Finally, I took the opportunity to create four different versions of FreeLing 4.2 for Chilean Spanish, plus a slightly modified version for older Spanish, depending on the era of the texts to be tagged (see below). 
 
 *So consider the 2016 version, which is the same as the one in FreeLing's Chilean Spanish version today, to be thoroughly deprecated.*
 
@@ -23,8 +23,8 @@ Why this new version? The short of it is as follows: The 2016 version of FreeLin
 | Config | What it reads | For |
 |---|---|---|
 | `es-cl.cfg` | FreeLing es-CL 2027: contemporary Chilean Spanish, with modern voseo. The default. | contemporary texts |
-| `es-cl-speech.cfg` | FreeLing es-CL 2027 for transcribed speech, one utterance per line: the 2027 dictionary, with a name recognizer that reads a capital at the start of a line as a name (section 8.4), and "nn" and "nnn" read as hesitations. | interviews and other transcriptions |
-| `es-cl-informal.cfg` | FreeLing es-CL 2027 with the spoken forms of informal writing: "cansá", "pescao", "la cagá", "he comío", "ha sío", each with the readings of its full form (section 6.8). | chat, forums, social media |
+| `es-cl-speech.cfg` | FreeLing es-CL 2027 for transcribed speech, one utterance per line: the 2027 dictionary, with a name recognizer that reads a capital at the start of a line as a name (section 8.4), and many backchannels and similar are included ("mm", "umhm", "eh", etc.). | interviews and other transcriptions |
+| `es-cl-informal.cfg` | FreeLing es-CL 2027 with additional dictionary entries that cover writing that mimics the spoken forms of words: "cansá", "pescao", "la cagá", "he comío", "ha sío", each lemmatized to their canonical headword (e.g. "pegao" and "pegado" are both lemmatized to "pegar" (section 6.8). | chat, forums, social media |
 | `es-cl-19th-century.cfg` | FreeLing es-CL 19th Century: everything in 2027 plus **wordforms written with the various alternative orthographies used in Chile from the mid-19th century to 1927: Andrés Bello's orthography of 1844 ("jente", "jeneral", "mui", "hoi", "rei", "i", "esplicar"), Sarmiento's (little-used) proposal ("ombre", "bino", "sapato", "sielo", "Enrrique") and the Chilean neographers' _ortografía rrazional_ ("qasa", "kasa", "soziedad", "elektrizidad")**, each with the lemma and tags of the modern word; the pre-1952 accents ("fué", "dió", "á", "ménos", "ántes", "órden"); and the vosotros readings. | 19th-century corpora |
 | `es-old.cfg` | FreeLing Old: FreeLing's own Old Spanish dictionary, tagger and rules ("dixo", "muger", "fermosa"), with its config repaired so that it parses (section 2.2). One day I hope to Chileanize this, but that will take time.| medieval and Golden Age texts |
 
@@ -148,13 +148,13 @@ The packages install Spanish only: FreeLing's English and Portuguese data, the c
 
 Every option, the output columns, and the tools for tagging a corpus in stages are in [How to use it](#how-to-use-it).
 
-## What is new: the linguistic innovations
+## What's new: the linguistic innovations
 
-Each point gives the section where it is described in full.
+Each point gives the section where it's described in full.
 
 ### A defect of FreeLing 4.2 fixed: multiwords marked ambiguous were always joined
 
-**If you have ever marked a multiword `A` in a FreeLing multiword file, FreeLing ignored it.** Every line of `locucions.dat` ends in `I` (always join the words) or `A` (ambiguous: let the tagger decide). FreeLing 4.2 reads the flag, stores it, and never uses it: nothing in the library looks at it again. So every multiword in the file is joined into one token every time its words meet, whatever the sentence says. This is true of FreeLing 4.2 in every language.
+**If you have ever marked a multiword `A` in a FreeLing multiword file, FreeLing ignored that flag.** Every line of `locucions.dat` ends in `I` (always join the words) or `A` (ambiguous: let the tagger decide). FreeLing 4.2 reads the flag, stores it, and never uses it: as far as I can tell, nothing in the library looks at it again. So every multiword in the file is joined into one token every time its words meet, whatever the sentence says. This appears to be true of FreeLing 4.2 in every language.
 
 | Text | FreeLing 4.2, whatever the flag | FreeLing es-CL 2027 |
 |---|---|---|
@@ -168,7 +168,7 @@ Each point gives the section where it is described in full.
 
 (Real output of `es-cl-speech.cfg`. The five multiwords are among the 85 this release marks `A`.) With the fix, the tagger tags the sentence both ways, with the multiword and with its words apart, and keeps the way that reads better. It also adds a weight to the flag (`A:0.9`), to tune an entry. The tagger's judgment is good for multiwords like those above and weak for others ("es que", "o sea"): section 9.3 has the measurements, and they are the reason "o sea" is still always joined. The change is `software/patches/freeling-4.2-ambiguous-multiwords.patch`, with its README.
 
-**Two new CoNLL columns: `LEX_PROB` and `TAG_PROB`.** FreeLing could say which tag it chose but not how sure it was. `TAG_PROB` is the probability the tagger gives the chosen tag in its sentence; `LEX_PROB` is the probability of the chosen reading among the readings of the word, out of context. Words with a low `TAG_PROB` are where to look for tagging errors first (section 9.4). Since 261120 every text tagged with this release's configs has both columns.
+**Two new CoNLL columns: `LEX_PROB` and `TAG_PROB`.** FreeLing could say which tag it chose but not how sure it was. `TAG_PROB` is the probability the tagger gives the chosen tag in its sentence; `LEX_PROB` is the probability of the chosen reading among the readings of the word, out of context. Words with a low `TAG_PROB` are where to look for tagging errors first (section 9.4). Since 261120 every text tagged with this release's configs has both columns. Why throw out potentially useful information?
 
 ### FreeLing es-CL 2027
 
@@ -272,6 +272,23 @@ Everything in 2027, plus:
 **Notice: FreeLing uses its own ICU and Boost, which may be older than your system's.** Do not put the system's versions in their place (by replacing or deleting the files in `lib/freeling-es-cl/`, or by pointing `LD_LIBRARY_PATH` or `DYLD_LIBRARY_PATH` at the system's): that may break your FreeLing install. Fixes to ICU and Boost reach FreeLing's copies with a new release of FreeLing es-CL 2027.
 
 Packages before the first release after 261126c do not carry these copies, and an upgrade of the system can stop them from loading ("error while loading shared libraries: libicuuc.so.77"); install the newer system's package, or a newer release, over them.
+
+## 64-bit ARM, and the other Linux systems
+
+Since the release of 261203, every Linux package is built for both x86-64 and 64-bit ARM (aarch64), and there are packages for more systems. In the names, ARCH is `x86_64` or `aarch64` for the RPM packages and the tarball, and `amd64` or `arm64` for the Debian and Ubuntu packages; the files under names that never change follow the same pattern (`freeling-es-cl.fc45.aarch64.rpm`, `freeling-es-cl_debian13_arm64.deb`, `freeling-es-cl-2027-linux-aarch64.tar.gz`).
+
+| System | File |
+|---|---|
+| Fedora 43, 44, 45 | `freeling-es-cl.fcNN.ARCH.rpm` |
+| Red Hat Enterprise Linux 9 and 10, and AlmaLinux, Rocky Linux and Oracle Linux 9 and 10 | `freeling-es-cl.el9.ARCH.rpm`, `freeling-es-cl.el10.ARCH.rpm` (install with `sudo dnf install ./FILE`) |
+| openSUSE Tumbleweed | `freeling-es-cl.opensuse-tumbleweed.ARCH.rpm` |
+| openSUSE Leap 16 | `freeling-es-cl.opensuse-leap16.ARCH.rpm` (install as on Tumbleweed) |
+| Debian 12, 13 | `freeling-es-cl_debianNN_ARCH.deb` |
+| Ubuntu 22.04, 24.04, 26.04, and the systems built on them | `freeling-es-cl_ubuntuNN.04_ARCH.deb` |
+| Arch Linux (x86-64) | `freeling-es-cl-x86_64.pkg.tar.zst` (Arch Linux has no official container for ARM) |
+| Any other Linux | `freeling-es-cl-2027-linux-ARCH.tar.gz` |
+
+Every one is built by GitHub in a container of its system, on a machine of its architecture, and installed and checked on a fresh one, as the sections below describe for x86-64.
 
 ## Fedora
 
@@ -409,12 +426,26 @@ FreeLing reads and writes UTF-8: the two first lines make PowerShell send and sh
 | Config | For | Dictionary | Name recognizer | What its user map adds |
 |---|---|---|---|---|
 | `es-cl.cfg` | contemporary writing | 2027 | `es/es-cl/np.dat`, for written texts (section 8.4) | the stand-in tokens (below) |
-| `es-cl-speech.cfg` | transcribed speech, one utterance per line | 2027 | `es/es-cl/np-speech.dat`: a capital at the start of a line is a name (section 8.4) | the stand-in tokens; "nn" and "nnn" as hesitations |
+| `es-cl-speech.cfg` | transcribed speech, one utterance per line | 2027 | `es/es-cl/np-speech.dat`: a capital at the start of a line is a name (section 8.4) | the stand-in tokens; a large number of backchannels and similar ("mm", "nnn", "mmhm", "umhm", etc.) |
 | `es-cl-informal.cfg` | informal writing: chat, forums, social media, email | informal: 2027 with the spoken "-ao", "-á" and "-ío" forms (section 6.8) | `es/es-cl/np.dat` | the stand-in tokens; the chat readings: "q" as "que", "x" as "por", "tas" as "estás" ... (section 6.7) |
 | `es-cl-19th-century.cfg` | 19th-century texts | 19th century, with its own probabilities and multiwords (section 2.1) | FreeLing's statistical recognizer | the stand-in tokens |
 | `es-old.cfg` | medieval and Golden Age texts | FreeLing Old (section 2.2) | none, as FreeLing ships it | none |
 
 All five are in FreeLing's `config` folder (`/usr/local/share/freeling/config` from the Linux packages, `/usr/local/freeling-es-cl-2027/share/freeling/config` on macOS, `share\freeling\config` in the Windows zip), and `analyze` finds them by name. The stand-in tokens are what a text may hold in place of what was taken out of it: `xxxredactedxxx`, `xxxunintelligiblexxx`, `xxxnonspeechxxx`, `xxxurlxxx` and `xxxemailaddrxxx` are each read as one token, never guessed at.
+
+### Dates, numbers and amounts
+
+The four Chilean configs keep every word a word of its own (decided 261203): FreeLing's date recognizer (`DatesDetection=no`) and its quantity recognizer (`QuantitiesDetection=no`) are off, and a number written in words has its numeric value as lemma, FreeLing's default. So, with no option but the config:
+
+| Text | Tokens: lemma and tag |
+|---|---|
+| el diez de diciembre | diez: 10, Z; de: de, SP; diciembre: diciembre, NCMS000 |
+| a las tres y media | tres: 3, Z; y: y, CC; media: medio, AQ0FS00 |
+| mil quinientos pesos | mil_quinientos: 1500, Z; pesos: peso, NCMP000 |
+| el 10 de diciembre de 1985 | 10: 10, Z; de; diciembre: diciembre, NCMS000; de; 1985: 1985, Z |
+| el lunes pasado | lunes: lunes, NCMN000; pasado: pasar, VMP00SM |
+
+With the recognizers on (`--date --quant`), as FreeLing ships them, el diez de diciembre is one token, `diez_de_diciembre`, with the date code `[??:10/12/??:??.??:??]` as lemma; a las tres y media `tres_y_media`, `[??:??/??/??:3.30:??]`; el lunes pasado `lunes_pasado`, `[L:??/??/??:??.??:??]`; and mil quinientos pesos `mil_quinientos_pesos`, `$_CLP:1500`, tag Zm. With `--numlemma form`, diez is diez and mil_quinientos is mil_quinientos (change 14). `packaging/test-freeling.sh` checks every line of the table above on every package.
 
 ### The options of analyze
 
@@ -424,7 +455,9 @@ FreeLing reads UTF-8 plain text on its standard input and writes on its standard
 |---|---|
 | `-f CONFIG` | the config, by name or as a path |
 | `--outlv tagged` | lemma and tag |
-| `--outlv dep` | lemma, tag and dependency parse: the four Chilean configs with FreeLing's LSTM parser, `es-old.cfg` with its rule-based parser (txala; section 2.2). Give the level every time: FreeLing 4.2's analyzer does not take it from the config |
+| `--outlv dep` | lemma, tag and dependency parse: the four Chilean configs with FreeLing's LSTM parser, `es-old.cfg` with its rule-based parser (txala; section 2.2). The four Chilean configs already ask for it (`OutputLevel=dep`), and since the release of 261203 FreeLing uses the level a config sets (change 15); a level given on the command line still wins |
+| `--numlemma form` | a number written in words keeps its own word, lowercased, as lemma: "diez" is diez, "veintitrés" veintitrés (change 14). The default, `--numlemma value`, gives its numeric value: "diez" is 10. In a config: `NumbersLemma=form` |
+| `--date`, `--quant` | turn back on FreeLing's date and quantity recognizers, which the four Chilean configs turn off (below) |
 | `--flush` | every line end ends a sentence: for transcribed speech, one utterance per line |
 | `--nonec` | no name classification: faster, and every name is "proper noun, unclassified" |
 | `--sense none` | no word senses: faster, and the two sense columns are `-` |
@@ -545,6 +578,11 @@ Applied in this order by `packaging/patch-freeling.sh`, which checks every file 
 | 12 | `hmm_tagger.cc`, `hmm_tagger.h`, `language.cc`, `language.h`, `locutions.cc`, `locutions.h`, `probabilities.cc` | a multiword marked ambiguous (`A`) in the multiword file is joined only when the tagger finds the sentence reads better with it; the flag may carry a weight (`A:0.9`) | a defect of FreeLing 4.2: it reads the `A` flag and never uses it, so every multiword was always joined ("voy a ver la película" had the interjection "a_ver"; section 9.3) |
 | 13 | `data/config/es-old.cfg` | FreeLing Old's parser files named where FreeLing 4.2 has them: `es/chunker/grammar-chunk.dat` and `es/dep_txala/dependences.dat`, as `es.cfg` names them | FreeLing 4.2's config named `es/grammar-dep.dat` and `es/dep/dependences.dat`, which FreeLing 4.2 does not have, so FreeLing Old stopped as soon as it was asked to parse (section 2.2) |
 
+| 14 | `analyzer_config.cc`, `analyzer_config.h`, `analyzer.cc`, `maco.cc`, `maco.h`, `maco_options.cc`, `maco_options.h` | a new option, `NumbersLemma` (`--numlemma`): `value`, the default, gives a number written in words its numeric value as lemma, as FreeLing always has; `form` gives it the word itself, lowercased; the dates and quantities modules still read the numeric value | FreeLing 4.2 could only give "diez" the lemma 10, or, with the numbers module off, read it as a feminine noun; `software/patches/freeling-4.2-numbers-lemma.patch` |
+| 15 | `analyzer_config.cc` | the command-line options `--inplv` and `--outlv` no longer carry defaults of their own | they overrode the `InputLevel` and `OutputLevel` a config sets, so FreeLing 4.2 never used a config's level and every Chilean config needed `--outlv dep` |
+| 16 | `src/libdynet/dynet/mem.cc`, `analyzer.cc` | aligned memory through `posix_memalign` where `mm_malloc.h` (x86 only) does not exist; `safe_getline` keeps each character in the stream buffer's `int_type` | FreeLing 4.2 did not build on 64-bit ARM (Linux on ARM; `wchar_t` is unsigned there) |
+| 17 | `CMakeLists.txt`, `src/libdynet/CMakeLists.txt` | a CMake option `PORTABLE` (off by default) leaves out dynet's `-march=native`; dynet asks for CMake 3.5 | a package built with `-march=native` may stop with an illegal instruction on an older processor than the machine that built it; CMake 4 refuses 2.8 |
+
 Changes 9a to 9f take effect only on Windows with GCC; on Linux and macOS a tree with them builds exactly as one without them. Each patch in `software/patches/` has a README with the code, the sha256 of every file it changes, how to apply it, and how to check an installed library for it.
 
 ### Build options
@@ -554,6 +592,7 @@ Changes 9a to 9f take effect only on Windows with GCC; on Linux and macOS a tree
 | `-DCMAKE_CXX_FLAGS=-Wno-template-body` | GCC 15 and later report the two template errors of change 2a; the flag silences them where change 2a is not needed |
 | `-DCMAKE_C_FLAGS=-std=gnu17` | foma's C code does not compile as C23, GCC 15's default |
 | `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` | CMake 4 refuses FreeLing's `cmake_minimum_required(2.8)` |
+| `-DPORTABLE=ON` | no `-march=native` (change 17): the packages run on any processor of their architecture |
 | `-DBoost_USE_STATIC_LIBS=OFF` | Windows only: CMake's default there is static Boost, but FreeLing asks for the dynamic libraries, and Boost refuses to mix the two |
 | `-Wl,--export-all-symbols` | Windows only: dynet marks a few symbols for export, and GNU's linker then exports nothing else |
 
@@ -1285,6 +1324,7 @@ The release is public. The build writes every file of it that is not data (this 
 
 ## 16. Changelog
 
+- 2027 (rebuilt 261203, freeling_escl_build.py 2.23.0): **dates, times and amounts are no longer joined into one token by default** (decided 261203): every Chilean config has `DatesDetection=no` and `QuantitiesDetection=no`, so el diez de diciembre is diez (10, Z), de and diciembre, a las tres y media tres (3, Z), y and media, mil quinientos pesos mil_quinientos (1500, Z) and pesos, and el lunes pasado lunes and pasado (section "Dates, numbers and amounts"; `--date --quant` turn the recognizers back on). **The lemma of a number can be its word** (change 14, `software/patches/freeling-4.2-numbers-lemma.patch`): `NumbersLemma=form` or `--numlemma form` gives "diez" the lemma diez; the default, `value`, keeps 10. **FreeLing uses the analysis level a config sets** (change 15): the configs' `OutputLevel=dep` now takes effect without `--outlv dep`. **Packages for 64-bit ARM and for more systems**: every Linux package also for aarch64 (changes 16 and 17), and packages for Red Hat Enterprise Linux 9 and 10 (and AlmaLinux, Rocky Linux and Oracle Linux), openSUSE Leap 16, Debian 12 and Ubuntu 22.04 (section "64-bit ARM, and the other Linux systems"). The packages are built without `-march=native` (change 17), so they run on any processor of their architecture. The dictionaries are unchanged.
 - 2027 (rebuilt 261126, freeling_escl_build.py 2.22.0): **misspellings that FreeLing's Spanish dictionary lists as words taken out of every dictionary**: "alemána", "alemánes", "inmediaciónes", "remuneraciónes", "varónes", "mísiles" (the Academy rejects "mísil"), "póstula", "cópec", "hólding", "súpera"; the generated feminine "réclama"; and the noun "meno", which gave "menos" and the 19th-century "ménos" a false plural reading (`reading-removals--261126.tsv`, section 6.7). **Two old spellings that dictionary lists as modern, "carácteres" and "cánon", taken out of the default and informal dictionaries and kept in the 19th-century one**, by a new kind of decision, `contemporary-reading-removals` (section 6.7). **No Argentine voseo in any dictionary**: the imperatives "andá", "caminá", "cantá", "mirá" and "poné" and the present "cachá" (as "cachar") taken out, with their 19th-century spellings (`reading-removals--261126b.tsv`, section 6.7). 939,596 forms in the default dictionary, 976,544 in the informal one, 2,148,403 in the 19th-century one. **Every package carries its own ICU and Boost** (`packaging/bundle-libraries.sh`), so an upgrade of the system cannot break FreeLing; the Linux packages no longer depend on the distribution's ICU and Boost, the macOS tarballs no longer need Homebrew's, and the package checks run with the system's removed (section "Builds", with the notice that these copies may be older than the system's). **FreeLing Old parses**: FreeLing 4.2's own `es-old.cfg` named its parser's files where FreeLing has none (change 13, section 2.2); this README no longer says FreeLing Old reads the Chilean multiwords, which it never did. Packages for Fedora 45 (GCC 16.2.1, Boost 1.90.0, ICU 78.3). A Quick start (install, try it, choose the config, tag a whole folder of texts on Linux, macOS and Windows, stop a FreeLing server left running) and a section "How to use it" (the five configs, the options of `analyze`, the twelve output columns, the tools for a corpus); `es-cl-speech.cfg` in the tables beside the other configs, and the badge "configs". The release of 261126c has no Windows zip: its last check still expected FreeLing's own output format, which the configs no longer write unless asked; the check now asks for it, and also runs the Quick start's folder loop on Windows. Packages for openSUSE Tumbleweed and Arch Linux, and a generic tarball for any other Linux on x86-64 (built on AlmaLinux 9, unpacked anywhere); every release's files also under names that never change, so the Quick start's commands always fetch the newest release; `software/freeling_old_parse.py`, Old Spanish parsed through a temporary modernization, with `--tags old` or `--tags modern` and an optional sidecar (section 2.2). Every word this README mentions as a word is in quotation marks. The download links of each system's section give the newest release, under the names that never change.
 - 2027 (rebuilt 261120, freeling_escl_build.py 2.18.0): **every tagged corpus has the probability columns.** `es-cl-conll-columns.cfg` names `LEX_PROB` and `TAG_PROB` after its ten earlier columns, which are unchanged (section 9.4); `freeling.py` 1.1.0 documents them in `columns.tsv` and refuses a FreeLing library without the change; `freeling_parquet.py` 1.1.0 stores them as numbers. **The shares of the commonest discourse words and the weights of the ambiguous multiwords are measured ones** (section 9.5): 49,209 tokens of 109 words and multiwords of a corpus of Chilean speech were judged in context. "bueno" is an interjection 74% of the time (was 30%); "ok", "okey" and "okay" 99% (was 20%); "como" and "super" have an adverb reading; "sí poh" and "no poh" are adverbs or interjections; "puede ser" is an adverb; "y todo", "y todo eso" and "o sea que" are no longer multiwords; "la verdad", "es que", "ahí no más", "a ver" and "puede ser" carry weights. "vas" is no longer a noun; "mamá" is no longer an adjective and "sí" no longer a noun; "haciendo" as "hacendar" and "van" as a noun are 1%, "gente" as an adjective 5% (section 6.7). **Participles used as adjectives** (section 9.6): 21 participle forms gained the adjective reading they lacked ("embarazada", "entretenido", "metido", "preparado", "muerto" ...) and 44 forms have measured shares of adjective, participle and noun; "empanadas", "comidas" and "huevadas" are nouns.
 - 2027 (rebuilt 261119, freeling_escl_build.py 2.18.0): **a defect of FreeLing 4.2 fixed: multiwords marked ambiguous (`A`) were always joined, because FreeLing reads the flag and never uses it.** The tagger now decides: "voy a ver la película" is "a" + "ver", "a ver, dime qué pasó" keeps "a_ver" (section 9.3, `freeling-4.2-ambiguous-multiwords.patch`). The 85 multiwords this release marks `A` ("a ver", "es que", "por eso", "puede ser", "está bien", "la verdad", "y todo", "al final" ...) are therefore decided sentence by sentence for the first time; "o sea" stays always joined, because the tagger decides it no better than chance. The flag may carry a weight (`A:0.9`). Two new CoNLL columns, `LEX_PROB` and `TAG_PROB`, the second the probability the tagger gives the chosen tag in its sentence (section 9.4, `freeling-4.2-tag-probabilities.patch`). "bueno", "listo", "exacto", "vamos", "ok", "okey" and "okay" are no longer RARE interjections: "bueno" is an interjection 30% of the time; "ok", "okey" and "okay" an adjective 50%, an adverb 30%, an interjection 20% (section 6.2). Because FreeLing's class `word` grew, the library and the programs are built and installed together.

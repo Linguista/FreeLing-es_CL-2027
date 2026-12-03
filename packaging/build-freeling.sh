@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VERSION 1.4.0
+# VERSION 1.5.0
 #
 # build-freeling.sh -- builds FreeLing 4.2 with the changes of
 # FreeLing es-CL 2027, installs it into /usr/local together with the
@@ -13,7 +13,11 @@
 # run paths relative to each file ($ORIGIN), so that folder can be moved
 # anywhere (bundle-libraries.sh). The packages the libraries come from are
 # found with rpm (Fedora, openSUSE, the Red Hat family), dpkg (Debian,
-# Ubuntu) or pacman (Arch Linux).
+# Ubuntu) or pacman (Arch Linux), under every name a library has (on
+# merged-/usr systems such as Debian 12 a package may record /lib/... while
+# the file's real path is /usr/lib/...). FreeLing is built with PORTABLE=ON
+# (patch-freeling.sh, change 17), so the packages run on any processor of
+# their architecture.
 #
 # Meant for a fresh, disposable machine or container (the GitHub build):
 # it runs FreeLing's own "make install", which writes into /usr/local and
@@ -52,7 +56,8 @@ src="$work/FreeLing-4.2"
 "$here/patch-freeling.sh" "$src" "$repo/software/patches/freeling-4.2-np-classes.patch" \
     "$repo/software/patches/freeling-4.2-known-roots.patch" \
     "$repo/software/patches/freeling-4.2-tag-probabilities.patch" \
-    "$repo/software/patches/freeling-4.2-ambiguous-multiwords.patch"
+    "$repo/software/patches/freeling-4.2-ambiguous-multiwords.patch" \
+    "$repo/software/patches/freeling-4.2-numbers-lemma.patch"
 
 # What is in the prefix before the install: none of it is packaged.
 mkdir -p "$prefix"
@@ -66,6 +71,7 @@ cmake -S "$src" -B "$work/build" \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX="$prefix" \
     -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DPORTABLE=ON \
     -DCMAKE_CXX_FLAGS="-Wno-template-body" \
     -DCMAKE_C_FLAGS="-std=gnu17"
 make -C "$work/build" -j"$jobs"
@@ -80,6 +86,8 @@ rm -rf "$work/build" "$src"
 # The library must hold the name-class change.
 n=$(strings -e L "$prefix/lib/libfreeling.so" | grep -c -x -E "DictionaryClasses|FixedClasses|ClassesAtSentenceStart|SentenceStartClasses|ClassShares|keep:" || true)
 [ "$n" -eq 6 ] || { echo "libfreeling.so lacks the name-class change ($n of 6 marks)" >&2; exit 1; }
+# and the numbers-lemma option.
+[ "$(strings "$prefix/lib/libfreeling.so" | grep -c -x "NumbersLemma" || true)" -ge 1 ] || { echo "libfreeling.so lacks the option NumbersLemma" >&2; exit 1; }
 
 # FreeLing's own copies of the ICU and Boost libraries it was built against,
 # in /usr/local/lib/freeling-es-cl/, found first by every program and
@@ -95,19 +103,34 @@ own="$(grep -E '/lib/(freeling-es-cl/)?[^/]*\.so' "$work/new.txt" | xargs -r -n1
 needed="$(grep -v '/share/' "$work/new.txt" | while read -r f; do
         [ -f "$f" ] && [ ! -L "$f" ] && file -b "$f" | grep -q '^ELF' && readelf -d "$f"
     done | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | sort -u)"
+# The package that holds a library, tried under the path ldconfig gives,
+# its real path, and each with /usr added or taken away.
+owner_of() {
+    local p cands=()
+    for p in "$1" "$(realpath "$1")"; do
+        cands+=("$p")
+        case "$p" in
+            /usr/*) cands+=("${p#/usr}") ;;
+            *) cands+=("/usr$p") ;;
+        esac
+    done
+    for p in "${cands[@]}"; do
+        if command -v pacman >/dev/null 2>&1 && pacman -Qoq "$p" >/dev/null 2>&1; then
+            pacman -Qoq "$p"; return 0
+        elif command -v rpm >/dev/null 2>&1 && rpm -qf "$p" >/dev/null 2>&1; then
+            rpm -qf --qf '%{NAME}\n' "$p" | head -1; return 0
+        elif command -v dpkg >/dev/null 2>&1 && dpkg -S "$p" >/dev/null 2>&1; then
+            dpkg -S "$p" | head -1 | cut -d: -f1; return 0
+        fi
+    done
+    return 1
+}
 : > "$repo/pkgdeps.txt"
 for lib in $needed; do
     grep -qx "$lib" <<<"$own" && continue
     path="$(ldconfig -p | awk -v l="$lib" '$1 == l {print $NF; exit}')"
     [ -n "$path" ] || { echo "no system library for $lib" >&2; exit 1; }
-    path="$(realpath "$path")"
-    if command -v pacman >/dev/null 2>&1; then
-        pacman -Qoq "$path"
-    elif command -v rpm >/dev/null 2>&1 && rpm -qf "$path" >/dev/null 2>&1; then
-        rpm -qf --qf '%{NAME}\n' "$path"
-    else
-        dpkg -S "$path" 2>/dev/null | head -1 | cut -d: -f1
-    fi
+    owner_of "$path" || { echo "no package holds $path" >&2; exit 1; }
 done | sort -u >> "$repo/pkgdeps.txt"
 echo "dependencies:"
 sed 's/^/  /' "$repo/pkgdeps.txt"

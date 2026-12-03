@@ -1,6 +1,6 @@
 # FreeLing es-CL 2027 -- build report
 
-Built by freeling_escl_build.py 2.22.0 on 261126.
+Built by freeling_escl_build.py 2.23.0 on 261203.
 
 | item | count |
 |---|---|
@@ -177,6 +177,8 @@ Built by freeling_escl_build.py 2.22.0 on 261126.
 - `/path/to/project/derived-software/FreeLing_es-CL_2027/third-party/patches/freeling-4.2-tag-probabilities_README.md` 95571a9f945ded371c942d152b8e2c60d51745112f8043042d513c9d5c589eba
 - `/path/to/project/derived-software/FreeLing_es-CL_2027/third-party/patches/freeling-4.2-ambiguous-multiwords.patch` 7aac61cb5290d29f3ab2bdd0531fbabd8be99acd8f03dbda36aad7f2b2b624c0
 - `/path/to/project/derived-software/FreeLing_es-CL_2027/third-party/patches/freeling-4.2-ambiguous-multiwords_README.md` 253a51e24a878c277f86dff7fa737ce383121a114ff5b94accfbf4a8c2472d20
+- `/path/to/project/derived-software/FreeLing_es-CL_2027/third-party/patches/freeling-4.2-numbers-lemma.patch` f3870ed85e5ff079f70a6847f1a2c629f80c088a7dd066faff3cd0ccdfc8a4f9
+- `/path/to/project/derived-software/FreeLing_es-CL_2027/third-party/patches/freeling-4.2-numbers-lemma_README.md` 979f955fd9f396e5a64fb9822f075e0cbcdc33c231110e896afd422cc0c9270e
 - `/path/to/project/derived-software/FreeLing_es-CL_2027/data/grammatical-lists/freeling-cl/CL.adj.GRAM.txt` 07e0eae150f9f75248dd31ea06c7eb0fb9dc3017c46807e0c1b1a2512bb5d876
 - `/path/to/project/derived-software/FreeLing_es-CL_2027/data/grammatical-lists/freeling-cl/CL.adv.GRAM.txt` 61d6eaa70b98d5bbcfd7b4b26b4ad82df97d95c744ec0911abb505ebe4275e90
 - `/path/to/project/derived-software/FreeLing_es-CL_2027/data/grammatical-lists/freeling-cl/CL.demonyms.GRAM.txt` e5b3694abe625beacae9f9873af480f8cc618603fb07b0b70c2558bfff7dcda6
