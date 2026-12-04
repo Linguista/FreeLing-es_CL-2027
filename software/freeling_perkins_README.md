@@ -1,6 +1,6 @@
 # freeling_perkins_README.md
 
-Documents `freeling_perkins.py` 1.1.0, step 080 of `freeling.py`.
+Documents `freeling_perkins.py` 1.2.0, step 080 of `freeling.py`.
 
 ## Purpose
 
@@ -82,6 +82,19 @@ options and the Perkins version are in `columns.tsv`.
   token. A sentence for which it does not is sent again alone, then token
   by token; a token that still fails gets `?`. Every fallback is listed.
 
+## What each token gets
+
+Each token keeps the sounds of its own letters, syllabified within the
+word; the next or previous word changes only how a sound is said. In
+*los hombres salieron* (`-oa`) the tokens get `los`, `'om.bɾes` and
+`sa.'lje.ɾon`: the s of *los* stays on *los*, although it is said at the
+start of the next syllable (`lo.'som.bɾes.sa.'lje.ɾon`, which is what the
+utterance or line file holds). What crosses the boundary in a token column
+is the quality of a sound: *un beso* `ũɱ 've.so`, *la boca* `la 'ʋo.ka`,
+*con ganas* `kõŋ 'ɡã.nãs` (`-nt -oa`); the same words alone give `ũn`,
+`'be.so`, `'bo.ka`. A column with every word on its own (`_WORD`) has
+none of this.
+
 ## The utterance and line files
 
 Beside each `NAME.conll`, with a header and one row per utterance or line:
@@ -91,7 +104,7 @@ Beside each `NAME.conll`, with a header and one row per utterance or line:
 - otherwise `NAME.lines.tsv`: one row per non-empty line of the text, read
   from the corpus root, numbered by its line.
 
-Each holds every in-context set that is not a feature set (`-f=`) as running
+Each holds every in-context set, the feature sets (`-f=`) too, as running
 text, so that syllables run across words (del año `d̪e.'la.ɲo`). The text of
 a row is rebuilt from the tokens whose span begins inside it.
 
@@ -130,6 +143,7 @@ Linux and macOS. Python 3.9 or later and the `perkins` program.
 
 ## Changelog
 
+- 1.2.0 (261204): the utterance and line files hold the feature sets (`-f=MANNER`, `-f=PLACE`, `-f=V` and the others) too; what each token gets is documented.
 - 1.1.0 (261204): a set may name its column, `NAME:OPTIONS` (ControlMage's custom Perkins columns); NSYL and STRESS are taken from the `-oa` column whatever it is named.
 - 1.0.0 (261119): first version, from the per-corpus Perkins script
   2.0.6: the columns chosen on the command line and named after their

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# VERSION 1.1.0
+# VERSION 1.2.0
 #
 # freeling_perkins.py -- step 080 of freeling.py (FreeLing es-CL 2027): the
 # phonological transcriptions of Perkins for every token, one column per
@@ -21,7 +21,12 @@
 #
 # In context: each sentence goes to perkins -tok as one line, so the rules
 # that apply across words do, and a pause (punctuation, a stand-in) blocks
-# them. A FreeLing multiword stays one row, its words separated by single
+# them. Each token keeps the sounds of its own letters, syllabified within
+# the word: in los hombres salieron the tokens get los, 'om.bɾes and
+# sa.'lje.ɾon, never lo / 'som.bɾes; what the next or previous word changes
+# is how a sound is said (un beso: ũɱ 've.so; la boca: la 'ʋo.ka). The
+# syllables across words (lo.'som.bɾes.sa.'lje.ɾon) are in the utterance or
+# line file. A FreeLing multiword stays one row, its words separated by single
 # spaces. A stand-in token is sent as a full stop, a pause in every column.
 # del, al and pal, which FreeLing splits into de + el, a + el and
 # para + el, are read as one word on de, a or para; el has "_". A false
@@ -32,8 +37,8 @@
 #
 # Beside each NAME.conll: NAME.utterances.tsv, one row per row of
 # NAME.times.tsv (speech), or NAME.lines.tsv, one row per line of the text
-# (read from the corpus root), with every set of options that is not a
-# feature set (-f=) as running text.
+# (read from the corpus root), with every in-context set of options,
+# feature sets (-f=) too, as running text.
 #
 # Every Perkins run is "perkins -nocfg -b ...", so no perkins.ini changes the
 # result; Perkins older than 2.0.41 is refused. Perkins:
@@ -56,7 +61,7 @@ from pathlib import Path
 
 import freeling_common as fc
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 __version__ = VERSION
 
 MIN_PERKINS = (2, 0, 41)
@@ -508,7 +513,7 @@ def convert(src, source_text, ncols, cols_layout, perkins, tmp, notes):
                     fields.append(ns_st[0] if ck == "nsyl" else ns_st[1])
             out_lines.append("\t".join(tok + fields))
         out_lines.append("")
-    sets = [(n, o) for n, k, o in cols_layout if k == "context" and "-f=" not in o]
+    sets = [(n, o) for n, k, o in cols_layout if k == "context"]
     unit = None
     side = src.with_name(src.name[:-len(".conll")] + fc.SIDECAR)
     if side.is_file():
@@ -561,7 +566,10 @@ listed, with its options, in `columns.tsv`:
 {columns}
 
 - In context: each sentence is transcribed whole, so the rules that apply
-  across words do, and a pause (punctuation, a stand-in) blocks them. A
+  across words do, and a pause (punctuation, a stand-in) blocks them. Each
+  token keeps the sounds of its own letters, syllabified within the word
+  (los hombres: `los`, `'om.bɾes`); the syllables across words are in the
+  utterance or line file. A
   column ending in `_WORD` has each word transcribed on its own.
 - A FreeLing multiword stays one row, its words separated by single spaces
   in every Perkins column; `_` only ever means an empty field. del, al and
@@ -573,7 +581,8 @@ listed, with its options, in `columns.tsv`:
 - Beside each `NAME.conll`: `NAME.utterances.tsv` (one row per row of
   `NAME.times.tsv`, numbered by its interval) or `NAME.lines.tsv` (one row
   per line of the text, numbered by its line), with the transcriptions of
-  the whole utterance or line as running text. `NAME.times.tsv` is copied
+  the whole utterance or line as running text (every in-context column,
+  the feature sets too). `NAME.times.tsv` is copied
   from 070.
 
 ## How it was made
