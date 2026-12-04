@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VERSION 1.7.0
+# VERSION 1.8.0
 #
 # patch-freeling.sh -- applies to an unpacked FreeLing 4.2 source tree the
 # changes FreeLing es-CL 2027 is built with:
@@ -87,7 +87,15 @@
 #        compiles where wchar_t is unsigned;
 #  17    packages that run on other machines: a CMake option PORTABLE (off
 #        by default) leaves out dynet's -march=native, and dynet asks for
-#        CMake 3.5, which CMake 4 accepts, instead of 2.8.
+#        CMake 3.5, which CMake 4 accepts, instead of 2.8;
+#  18    the musl C library (Alpine Linux), as FreeLing Multilingual does it:
+#        the locale (util.cc: musl's C++ library knows no named locales and
+#        its classic locale reads bytes, so the C library is set to C.UTF-8
+#        and the streams get a UTF-8 converter, as on macOS), and zstr's
+#        strerror_r chosen by the C library, not by _GNU_SOURCE, which g++
+#        always defines (software/patches/freeling-4.2-musl-zstr.patch,
+#        found beside this script). Each takes effect only on musl, or
+#        chooses by the C library, so nothing changes elsewhere.
 # Every change must apply exactly as expected, or the script stops.
 #
 # Usage: patch-freeling.sh FREELING_SOURCE_DIR NP_CLASSES_PATCH KNOWN_ROOTS_PATCH \
@@ -100,6 +108,8 @@ kr_patch="$(realpath "${3:?the known-roots patch}")"
 tp_patch="$(realpath "${4:?the tag-probabilities patch}")"
 am_patch="$(realpath "${5:?the ambiguous-multiwords patch}")"
 nl_patch="$(realpath "${6:?the numbers-lemma patch}")"
+musl_patch="$(cd "$(dirname "$0")/.." && pwd)/software/patches/freeling-4.2-musl-zstr.patch"
+[ -f "$musl_patch" ] || { echo "patch-freeling.sh: $musl_patch is not there" >&2; exit 1; }
 cd "$src"
 
 fail() { echo "patch-freeling.sh: $*" >&2; exit 1; }
@@ -322,5 +332,19 @@ sed -i 's/^cmake_minimum_required(VERSION 2.8 FATAL_ERROR)$/cmake_minimum_requir
 [ "$(grep -cx 'project(FreeLing)' CMakeLists.txt)" -eq 1 ] || fail "CMakeLists.txt: no project(FreeLing)"
 sed -i 's/^project(FreeLing)$/project(FreeLing)\noption(PORTABLE "Build without -march=native, for packages meant for other machines" OFF)/' CMakeLists.txt
 grep -q '^option(PORTABLE ' CMakeLists.txt || fail "CMakeLists.txt: the PORTABLE option was not added"
+
+# 18: the musl C library (Alpine Linux). Each change takes effect only
+# there (__linux__ without __GLIBC__), or chooses by the C library, so the
+# GNU C library, macOS and Windows build exactly as before.
+c=src/libfreeling/util.cc
+grep -q '^#if defined MACOSX$' "$c" || fail "$c: the macOS #include <codecvt> is not there"
+sed -i 's/^#if defined MACOSX$/#if defined MACOSX || (defined __linux__ \&\& !defined __GLIBC__)\n#include <clocale>/' "$c"
+sed -i -z 's/\n#else\n        current_locale = locale(locale::classic(), lname.c_str(), locale::ctype);\n#endif/\n#elif defined __linux__ \&\& !defined __GLIBC__\n        \/\/ musl: the C++ library knows no named locales, and its classic\n        \/\/ locale reads bytes, not UTF-8; the C library is set to UTF-8 for\n        \/\/ its own wide-character functions, and the streams get a UTF-8\n        \/\/ converter below, as on macOS.\n        ::setlocale(LC_ALL, "C.UTF-8");\n        current_locale = locale::classic();\n#else\n        current_locale = locale(locale::classic(), lname.c_str(), locale::ctype);\n#endif/' "$c"
+sed -i 's/^        #if defined MACOSX || defined __MINGW32__$/        #if defined MACOSX || defined __MINGW32__ || (defined __linux__ \&\& !defined __GLIBC__)/' "$c"
+[ "$(grep -c '!defined __GLIBC__' "$c")" -eq 3 ] || fail "$c: the musl changes did not all apply"
+c=src/zstr/strict_fstream.hpp
+echo "7506386f84873f6e10af8dec58a148b94b24778a9a08ad35cc74cae2553aab0a  $c" | sha256sum -c --quiet - || fail "$c: not FreeLing 4.2's"
+patch -p1 --forward --batch < "$musl_patch"
+echo "a1e691a36e476807dff043abfde342c446162fee435e142f64bb23f500efcfdd  $c" | sha256sum -c --quiet - || fail "$c: the strerror_r change did not apply"
 
 echo "patch-freeling.sh: every change applied"

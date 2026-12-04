@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VERSION 1.5.0
+# VERSION 1.6.0
 #
 # build-freeling.sh -- builds FreeLing 4.2 with the changes of
 # FreeLing es-CL 2027, installs it into /usr/local together with the
@@ -13,7 +13,9 @@
 # run paths relative to each file ($ORIGIN), so that folder can be moved
 # anywhere (bundle-libraries.sh). The packages the libraries come from are
 # found with rpm (Fedora, openSUSE, the Red Hat family), dpkg (Debian,
-# Ubuntu) or pacman (Arch Linux), under every name a library has (on
+# Ubuntu), pacman (Arch Linux) or apk (Alpine Linux, whose musl C library
+# has no ldconfig cache: the libraries are looked for in /lib, /usr/lib and
+# the like), under every name a library has (on
 # merged-/usr systems such as Debian 12 a package may record /lib/... while
 # the file's real path is /usr/lib/...). FreeLing is built with PORTABLE=ON
 # (patch-freeling.sh, change 17), so the packages run on any processor of
@@ -105,6 +107,20 @@ needed="$(grep -v '/share/' "$work/new.txt" | while read -r f; do
     done | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | sort -u)"
 # The package that holds a library, tried under the path ldconfig gives,
 # its real path, and each with /usr added or taken away.
+apk_owner() {   # Alpine Linux: the package that holds a file, and its version
+    apk info -W "$1" 2>/dev/null | sed -n 's/.* is owned by //p' | head -1
+}
+system_library() {   # where the system keeps a library, by its soname
+    local p
+    p="$(ldconfig -p 2>/dev/null | awk -v l="$1" '$1 == l {print $NF; exit}')"
+    if [ -z "$p" ]; then
+        # The musl C library (Alpine Linux) has no ldconfig cache
+        for d in /lib /usr/lib /usr/local/lib /lib64 /usr/lib64; do
+            [ -e "$d/$1" ] && { p="$d/$1"; break; }
+        done
+    fi
+    printf '%s' "$p"
+}
 owner_of() {
     local p cands=()
     for p in "$1" "$(realpath "$1")"; do
@@ -121,6 +137,8 @@ owner_of() {
             rpm -qf --qf '%{NAME}\n' "$p" | head -1; return 0
         elif command -v dpkg >/dev/null 2>&1 && dpkg -S "$p" >/dev/null 2>&1; then
             dpkg -S "$p" | head -1 | cut -d: -f1; return 0
+        elif command -v apk >/dev/null 2>&1 && [ -n "$(apk_owner "$p")" ]; then
+            apk_owner "$p" | sed -E 's/-[0-9][^-]*-r[0-9]+$//'; return 0
         fi
     done
     return 1
@@ -128,7 +146,7 @@ owner_of() {
 : > "$repo/pkgdeps.txt"
 for lib in $needed; do
     grep -qx "$lib" <<<"$own" && continue
-    path="$(ldconfig -p | awk -v l="$lib" '$1 == l {print $NF; exit}')"
+    path="$(system_library "$lib")"
     [ -n "$path" ] || { echo "no system library for $lib" >&2; exit 1; }
     owner_of "$path" || { echo "no package holds $path" >&2; exit 1; }
 done | sort -u >> "$repo/pkgdeps.txt"

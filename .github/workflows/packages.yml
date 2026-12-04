@@ -17,7 +17,11 @@ name: Build FreeLing es-CL packages
 # removed, and attached to the release. Windows (x86-64) gets a zip:
 # FreeLing built with MSYS2's UCRT64 toolchain, with the libraries it needs
 # beside its programs, checked where it was built and again unpacked
-# elsewhere through analyze.bat. Run by hand with
+# elsewhere through analyze.bat. Alpine Linux (x86-64 and 64-bit ARM) gets
+# an apk package made with Alpine's own abuild (packaging/make-apk.sh):
+# FreeLing in /opt/freeling-es-cl-2027 with its own ICU and Boost, checked
+# in a fresh Alpine container. Run by hand with "only" set to alpine, only
+# the Alpine package is built. Run by hand with
 # "test only" set to the number of an earlier run, only the checks are run,
 # on that run's packages.
 
@@ -28,6 +32,10 @@ on:
     inputs:
       test_only:
         description: "Test only: the run whose packages to check (empty: build them)"
+        required: false
+        default: ""
+      only:
+        description: "Build only these (empty: everything; alpine: Alpine Linux alone)"
         required: false
         default: ""
 
@@ -98,7 +106,7 @@ jobs:
 
   build:
     needs: privacy
-    if: inputs.test_only == ''
+    if: inputs.test_only == '' && inputs.only == ''
     strategy:
       fail-fast: false
       matrix:
@@ -235,7 +243,7 @@ jobs:
   test:
     needs: build
     # Every package that was built is tested, even when another one failed.
-    if: always() && (needs.build.result == 'success' || needs.build.result == 'failure' || (needs.build.result == 'skipped' && inputs.test_only != ''))
+    if: always() && inputs.only == '' && (needs.build.result == 'success' || needs.build.result == 'failure' || (needs.build.result == 'skipped' && inputs.test_only != ''))
     strategy:
       fail-fast: false
       matrix:
@@ -341,6 +349,114 @@ jobs:
         with:
           files: dist/*
 
+  # Alpine Linux, built on the musl C library, for x86-64 and 64-bit ARM: an
+  # apk package made with Alpine's own abuild (packaging/make-apk.sh), of
+  # FreeLing built with PREFIX=/opt/freeling-es-cl-2027 and RELOCATABLE=yes
+  # (its own ICU and Boost found relative to each file: musl has no ldconfig
+  # cache). FreeLing 4.2 builds and runs on musl with change 18 of
+  # patch-freeling.sh. GitHub's JavaScript actions cannot run inside an
+  # Alpine container on ARM, so the build and its check run in Alpine
+  # containers started from the runner: the build in one, the check in a
+  # fresh one with nothing but the package installed and no system ICU or
+  # Boost. apk's package release is a number, so the release tag becomes one:
+  # 261203 is 2612030, 261203b 2612032; a run started by hand uses the run's
+  # number. Signed with the repository secret APK_PRIVATE_KEY when it is set,
+  # otherwise with a key made for the build.
+  alpine:
+    needs: privacy
+    if: inputs.test_only == '' && (inputs.only == '' || inputs.only == 'alpine')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {arch: x86_64, runner: ubuntu-latest, stable: freeling-es-cl-alpine-x86_64.apk}
+          - {arch: aarch64, runner: ubuntu-24.04-arm, stable: freeling-es-cl-alpine-aarch64.apk}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: The package release
+        id: rel
+        run: |
+          tag="${{ github.event.release.tag_name }}"
+          if [ -z "$tag" ]; then
+            rel="${{ github.run_number }}"
+          elif printf '%s' "$tag" | grep -qE '^[0-9]{6}[a-z]?$'; then
+            letter="${tag:6:1}"
+            n=0; [ -n "$letter" ] && n=$(( $(printf '%d' "'$letter") - 96 ))
+            rel="${tag:0:6}$n"
+          else
+            echo "The release tag must be a date, YYMMDD, with an optional letter (261203, 261203b): $tag"
+            exit 1
+          fi
+          echo "rel=$rel" >> "$GITHUB_OUTPUT"
+          echo "apk release: $rel"
+
+      - name: Get FreeLing 4.2's source
+        run: |
+          sudo mkdir -p /mnt/alpine && sudo chown "$(id -u):$(id -g)" /mnt/alpine
+          curl -fsSL -o /mnt/alpine/FreeLing-src-4.2.tar.gz https://github.com/TALP-UPC/FreeLing/releases/download/4.2/FreeLing-src-4.2.tar.gz
+
+      - name: Build FreeLing 4.2 with FreeLing es-CL 2027, and its package, on Alpine
+        env:
+          APK_PRIVATE_KEY: ${{ secrets.APK_PRIVATE_KEY }}
+        run: |
+          docker run --rm -v "$PWD:/src" -v /mnt/alpine:/mnt -w /src \
+            -e REL="${{ steps.rel.outputs.rel }}" -e ARCH="${{ matrix.arch }}" -e APK_PRIVATE_KEY \
+            alpine:3.22 sh -euc '
+              apk add -q bash git build-base cmake zlib-dev icu-dev boost-dev patch patchelf file binutils \
+                coreutils findutils grep sed tar gzip curl python3 diffutils perl
+              git config --global --add safe.directory /src
+              PREFIX=/opt/freeling-es-cl-2027 RELOCATABLE=yes WORK=/mnt/freeling-build REMOVE_TARBALL=yes \
+                bash packaging/build-freeling.sh /mnt/FreeLing-src-4.2.tar.gz
+              APK_WORK=/mnt bash packaging/make-apk.sh "$REL" "$ARCH" /mnt/apk
+              mkdir -p /mnt/dist
+              mv /mnt/apk/freeling-es-cl-alpine-*.apk /mnt/apk/*.rsa.pub /mnt/dist/
+              rm -rf pkgroot pkgetc pkgdeps.txt
+              ls -l /mnt/dist
+            '
+
+      - name: Check it in a fresh Alpine container
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -v /mnt/alpine:/mnt -w /src alpine:3.22 sh -euc '
+            apk add -q bash binutils file coreutils
+            cp /mnt/dist/*.rsa.pub /etc/apk/keys/
+            apk add -q /mnt/dist/freeling-es-cl-alpine-*.apk
+            # FreeLing must use its own ICU and Boost: none may be on the system
+            if apk info -e icu-libs >/dev/null 2>&1 || apk info 2>/dev/null | grep -q "^boost"; then
+              echo "the system has ICU or Boost installed"; exit 1
+            fi
+            PREFIX=/opt/freeling-es-cl-2027 bash packaging/test-freeling.sh
+          '
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: package-alpine-${{ matrix.arch }}
+          path: /mnt/alpine/dist/*
+          compression-level: 0
+
+      - name: The stable name
+        if: github.event_name == 'release'
+        run: |
+          mkdir -p dist
+          cp /mnt/alpine/dist/freeling-es-cl-alpine-*.apk dist/
+          cp /mnt/alpine/dist/freeling-es-cl-alpine-*.apk "dist/${{ matrix.stable }}"
+          # the public key: the permanent one is the same in both jobs, so one attaches it
+          for k in /mnt/alpine/dist/*.rsa.pub; do
+            case "$(basename "$k")" in
+              builder-*) cp "$k" dist/ ;;                    # a key made for this build: its own name, which apk looks for
+              *) [ "${{ matrix.arch }}" = x86_64 ] && cp "$k" dist/ || true ;;
+            esac
+          done
+
+      - name: Attach it to the release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+
   # macOS: FreeLing 4.2 with FreeLing es-CL 2027, built on GitHub's macOS 15
   # machines (Apple silicon and Intel) against Homebrew's Boost and ICU,
   # installed in /usr/local/freeling-es-cl-2027 with its own copies of them
@@ -349,7 +465,7 @@ jobs:
   # needs nothing from Homebrew.
   macos:
     needs: privacy
-    if: inputs.test_only == ''
+    if: inputs.test_only == '' && inputs.only == ''
     strategy:
       fail-fast: false
       matrix:
@@ -447,7 +563,7 @@ jobs:
   # path, before it is attached to the release.
   windows:
     needs: privacy
-    if: inputs.test_only == ''
+    if: inputs.test_only == '' && inputs.only == ''
     runs-on: windows-latest
     defaults:
       run:
