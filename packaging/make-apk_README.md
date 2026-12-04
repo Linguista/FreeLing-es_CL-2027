@@ -1,10 +1,10 @@
 # make-apk_README.md
 
-Documents `make-apk.sh` 1.0.0, which makes the Alpine Linux package of FreeLing es-CL 2027.
+Documents `make-apk.sh` 1.1.0, which makes the Alpine Linux package of FreeLing es-CL 2027.
 
 ## Purpose
 
-Packages made by nfpm are refused by Alpine's apk ("package file format error"), so the Alpine package is made by Alpine's own packager, abuild, from what `build-freeling.sh` left in the repository: `pkgroot/` (everything installed, in `/opt/freeling-es-cl-2027`) and `pkgdeps.txt` (the Alpine packages of the system libraries FreeLing still needs: the C++ runtime, zlib). FreeLing is built with `PREFIX=/opt/freeling-es-cl-2027 RELOCATABLE=yes`, so its own ICU and Boost are found relative to each file and nothing is registered with the system (musl has no ldconfig cache).
+Packages made by nfpm are refused by Alpine's apk ("package file format error"), so the Alpine package is made by Alpine's own packager, abuild, from what `build-freeling.sh` left in the repository: `pkgroot/` (everything installed, in `/opt/freeling-es-cl-2027`) and `pkgdeps.txt` (the Alpine packages of the system libraries FreeLing still needs: the C++ runtime, zlib). FreeLing is built with `PREFIX=/opt/freeling-es-cl-2027 RELOCATABLE=yes`, so its own ICU and Boost are found relative to each file and nothing is registered with the system (musl has no ldconfig cache). Each program also gets a two-line script in `/usr/local/bin`, which is on every shell's PATH on Alpine, that runs it in `/opt` by its full path (a symbolic link would not do: FreeLing's `analyze` finds its data from the folder it is run from), so `analyze` works from anywhere, as with the other Linux packages, whose programs are in `/usr/local/bin` themselves.
 
 ## Usage
 
@@ -36,4 +36,5 @@ Alpine Linux (in a container), as root; bash.
 
 ## Changelog
 
+- 1.1.0 (261204): a script in `/usr/local/bin` for each program, which runs it in `/opt/freeling-es-cl-2027` by its full path, so the programs are on every shell's PATH (a symbolic link would not do: `analyze` finds its data from the folder it is run from).
 - 1.0.0 (261204): first version, from FreeLing Multilingual's `make-apk.sh` 1.1.1: one package, FreeLing in `/opt/freeling-es-cl-2027`.

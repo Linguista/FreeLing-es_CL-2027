@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# VERSION 2.24.0
+# VERSION 2.25.0
 #
 # freeling_escl_build.py -- build FreeLing es-CL 2027, the Chilean Spanish
 # data for FreeLing 4.2, from FreeLing's own Spanish source files, the
@@ -246,7 +246,7 @@ import unicodedata
 import zipfile
 from pathlib import Path
 
-VERSION = "2.24.0"
+VERSION = "2.25.0"
 RELEASE = "FreeLing es-CL 2027"
 
 # The product folder (the folder above this script's tools/ folder),
@@ -4660,9 +4660,10 @@ def main(argv=None):
     hist = {f: an for f, an in merged.items() if an}
     cont, cont_removed = contemporary(hist, changes)
     # The 19th-century spellings (decided 261112, 261113): generated from
-    # every correctly spelled form of the 19th-century dictionary but the
-    # proper nouns and the reduced forms (cansá, pescao: spoken forms,
-    # not spellings), into its own entries file.
+    # every correctly spelled form of the 19th-century dictionary, the
+    # proper nouns included (decided 261204: Jerónimo, Balparaíso, Rrosa),
+    # but not the reduced forms (cansá, pescao: spoken forms, not
+    # spellings), into its own entries file.
     wrong = set(src["common-misspellings"]) | set(src["nonstandard"]) | \
         set(src["reduced-forms"])
     h_new = collections.defaultdict(list)     # new spelling -> readings
@@ -4671,8 +4672,7 @@ def main(argv=None):
     for f, an in list(hist.items()):
         if "_" in f:
             continue
-        ok = [(l, g) for l, g in an if (f, l, g) not in wrong
-              and not g.startswith("NP")]
+        ok = [(l, g) for l, g in an if (f, l, g) not in wrong]
         if not ok:
             continue
         allv = hist_variants(f, HIST_RULES)

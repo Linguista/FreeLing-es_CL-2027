@@ -429,6 +429,11 @@ jobs:
               echo "the system has ICU or Boost installed"; exit 1
             fi
             PREFIX=/opt/freeling-es-cl-2027 bash packaging/test-freeling.sh
+            # the programs are on the PATH, through /usr/local/bin
+            [ "$(command -v analyze)" = /usr/local/bin/analyze ] || { echo "FAIL  analyze is not on the PATH through /usr/local/bin"; exit 1; }
+            out="$(echo "Vos tenís que venir." | analyze -f es-cl.cfg --outlv tagged --output freeling 2>&1)"
+            echo "$out" | grep -q "^tenís tener V" || { echo "$out"; echo "FAIL  analyze run from the PATH"; exit 1; }
+            echo "ok    analyze runs from the PATH (/usr/local/bin/analyze)"
           '
 
       - uses: actions/upload-artifact@v6

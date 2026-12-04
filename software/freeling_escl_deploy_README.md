@@ -36,7 +36,7 @@ them, compressed, mode 000):
 | `/path/to/project/derived-software/FreeLing_es-CL_2027/third-party/freeling/share/freeling/es/es-cl/historical/dicc.src`, `probabilitats.dat`, `locucions.dat` | the 19th-century files' former folder: the files are installed in `es/es-cl/19th-century/` since 2.6.0 (decided 261119) |
 | `/path/to/project/derived-software/FreeLing_es-CL_2027/third-party/freeling/share/freeling/es/locucions.dat` | FreeLing's general multiword file, read only by FreeLing Old (`config/es-old.cfg`): replaced by a relative link to `es-cl/locucions.dat`, the Chilean file, which has FreeLing's general multiwords merged in (decided 261113: FreeLing Old's own folder stays as FreeLing ships it, and its config is unchanged) |
 
-The user target retires the build tree's `dictionary/entries/CL.misspellings` (into `dictionary/deprecated/`, not compressed): the build writes `CL.common-misspellings` in its place, and FreeLing's build reads the entries folder whole. For the same reason it retires `dictionary/entries/CL.reduced-forms`: the reduced forms belong to the informal dictionary only, and their entries file is in the release's `informal/dictionary/entries/`, which is not deployed to the build tree.
+The `user` target retires the build tree's `dictionary/entries/CL.misspellings` (into `dictionary/deprecated/`, not compressed): the build writes `CL.common-misspellings` in its place, and FreeLing's build reads the entries folder whole. For the same reason it retires `dictionary/entries/CL.reduced-forms`: the reduced forms belong to the informal dictionary only, and their entries file is in the release's `informal/dictionary/entries/`, which is not deployed to the build tree.
 
 The build tree's copies of these FreeLing files (`/path/to/project/derived-software/FreeLing_es-CL_2027/third-party/FreeLing-4.2/data/common/nec/`,
 `data/es/nerc/data/`) are not touched: the build reads them, and checks
@@ -97,7 +97,7 @@ Linux. Standard library only.
 
 ## Tested
 
-261116, version 2.5.0, with the release of `freeling_escl_build.py` 2.14.0 (built on the test tree): the system target, on an empty copy of the share folders and a library with the name-class change, installed 18 files, `es/es-cl/informal/dicc.src` among them, equal to the release's, and made the link for FreeLing Old; the release of 2.13.0 was refused (no informal dictionary). The user target, run as a non-root user on a build tree holding the `CL.reduced-forms` of 2.13.0, installed the lists and entries and retired `CL.reduced-forms` to `dictionary/deprecated/CL.reduced-forms.DEPRECATED-261116`.
+261116, version 2.5.0, with the release of `freeling_escl_build.py` 2.14.0 (built on the test tree): the system target, on an empty copy of the share folders and a library with the name-class change, installed 18 files, `es/es-cl/informal/dicc.src` among them, equal to the release's, and made the link for FreeLing Old; the release of 2.13.0 was refused (no informal dictionary). The `user` target, run as a non-root user on a build tree holding the `CL.reduced-forms` of 2.13.0, installed the lists and entries and retired `CL.reduced-forms` to `dictionary/deprecated/CL.reduced-forms.DEPRECATED-261116`.
 
 261116, version 2.4.0, on a copy of FreeLing's installed data with the release of `freeling_escl_build.py` 2.11.0 and the library with the name-class and known-roots changes: the dry run listed `es/afixos.dat` as the one file to replace and changed nothing; the real run replaced it, FreeLing's file kept as `es/deprecated/afixos.DEPRECATED-261116.dat.xz` (compressed, mode 000); a second run found the 17 files current and nothing to do. A release of 2.10.0 (no `afixos.dat`) was refused. FreeLing with the installed file read cómetelo as come + te + lo and sáltetelo as one unknown word.
 
@@ -116,7 +116,7 @@ the changed library the dry run listed the 13 files (8 to replace, 3 new:
 `historical/dicc.src`, `np-speech.dat`, `quantities.dat`) and the 2 files to
 retire, and changed nothing; the real run replaced, added and retired them,
 each copy in `deprecated/` compressed and mode 000, and every installed file
-equal to the release's; a second run found nothing to do. The user target
+equal to the release's; a second run found nothing to do. The `user` target
 refuses to run with sudo.
 
 ## Changelog
@@ -125,16 +125,16 @@ refuses to run with sudo.
 - 2.8.0 (261121): `--release` defaults to `dist/FreeLing-es_CL-2027/` in the product folder, found from the project root (moved into the product folder `derived-software/FreeLing_es-CL_2027/` (decided 261121)); the lists are in `data/grammatical-lists/freeling-cl/`. `--target user` also writes each list's raw copy, `source-files/CL.*.txt`, with the list, so the tools that read the raw copies (`grammar_extract_freeling.py`, the dictionary's importers) never see an older state than the build's.
 - 2.7.0 (261119): the release folder is `FreeLing-es_CL-2027` (was `FreeLing_es-CL_2027`), the name of the GitHub repository (decided 261119); `--release` defaults to it. Nothing else changes.
 - 2.6.0 (261119): the system target installs the configs of the release (`config/es-cl.cfg`, `es-cl-informal.cfg`, `es-cl-speech.cfg`, `es-cl-19th-century.cfg`, `es-cl-conll-columns.cfg`), their user maps (`es/es-cl/usermap/*.dat`) and `es/es-cl/stand-ins.tsv` (`freeling_escl_build.py` 2.16.0, decided 261119), instead of retiring `config/es-cl.cfg` and `config/es-cl-19th-century.cfg`; the 19th-century files go to `es/es-cl/19th-century/` and their former folder's files (`es/es-cl/historical/`) are retired; a release that lacks any file to install is refused, each file named.
-- 2.5.0 (261116): the system target also installs `es/es-cl/informal/dicc.src`, the informal dictionary (`freeling_escl_build.py` 2.14.0, decided 261116); a release without it or without `data/config/es-cl-informal.cfg` is refused, as made by an older build; the user target retires the build tree's `dictionary/entries/CL.reduced-forms`.
+- 2.5.0 (261116): the system target also installs `es/es-cl/informal/dicc.src`, the informal dictionary (`freeling_escl_build.py` 2.14.0, decided 261116); a release without it or without `data/config/es-cl-informal.cfg` is refused, as made by an older build; the `user` target retires the build tree's `dictionary/entries/CL.reduced-forms`.
 - 2.4.0 (261116): the system target also installs `es/afixos.dat`, FreeLing's affix rules with the clitic rules restricted (`freeling_escl_build.py` 2.11.0, decided 261116); a release without it is refused, as made by an older build.
 
 - 2.3.0 (261115): the system target also installs `es/es-cl/usermap-informal.dat`, the readings for informal writing only (`freeling_escl_build.py` 2.9.0), which `the former config writer` 1.3.0 puts into the user map of a written corpus's informal config; a release without it is refused, as made by an older build.
 
-- 2.2.2 (261113): the user target's messages and this README name no account: "your own user" (the release is public, and the account name is private).
+- 2.2.2 (261113): the `user` target's messages and this README name no account: "your own user" (the release is public, and the account name is private).
 
 - 2.2.1 (261113): the system target no longer installs `config/es-cl.cfg` and `config/es-cl-19th-century.cfg`, and retires both from `/usr/local/share/freeling/config/` (compressed, mode 000): your corpus tags only with `the former base config` and the configs written from it (decided 261113). The release's two configs stay in its `data/config/` and in the packages.
 
-- 2.2.0 (261113): the system target also installs the 19th-century dictionary's `historical/probabilitats.dat` and `historical/locucions.dat` and the configs `config/es-cl.cfg` and `config/es-cl-19th-century.cfg`, and makes `es/locucions.dat` (FreeLing Old's multiword file) a link to `es-cl/locucions.dat`, retiring FreeLing's file; the user target retires `dictionary/entries/CL.misspellings`, now `CL.common-misspellings`; `.cfg` is a known extension for deprecated names; refuses a release without the 19th-century files.
+- 2.2.0 (261113): the system target also installs the 19th-century dictionary's `historical/probabilitats.dat` and `historical/locucions.dat` and the configs `config/es-cl.cfg` and `config/es-cl-19th-century.cfg`, and makes `es/locucions.dat` (FreeLing Old's multiword file) a link to `es-cl/locucions.dat`, retiring FreeLing's file; the `user` target retires `dictionary/entries/CL.misspellings`, now `CL.common-misspellings`; `.cfg` is a known extension for deprecated names; refuses a release without the 19th-century files.
 
 - 2.1.0 (261110): the system target installs `np-speech.dat`, the
   name classifier's lists (`common/nec/cities.dat`,
@@ -145,7 +145,7 @@ refuses to run with sudo.
   installed data) replaces `--system`; refuses a release without
   `np-speech.dat` or `nec-ab-poor1.dat`.
 - 2.0.0 (261110): installs the historical dictionary and `quantities.dat`;
-  the user target installs FreeLing's remove file; in the installed data the
+  the `user` target installs FreeLing's remove file; in the installed data the
   replaced files are compressed and made unreadable; refuses a release
   without the historical dictionary.
 - 1.1.0 (261101): the system target also installs `np.dat`.

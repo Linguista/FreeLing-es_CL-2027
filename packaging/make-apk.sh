@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VERSION 1.0.0
+# VERSION 1.1.0
 #
 # make-apk.sh -- makes the Alpine Linux package of FreeLing es-CL 2027
 # with Alpine's own abuild, from what build-freeling.sh left in the
@@ -7,7 +7,11 @@
 # PREFIX=/opt/freeling-es-cl-2027 RELOCATABLE=yes: everything in
 # /opt/freeling-es-cl-2027, with FreeLing's own ICU and Boost found
 # relative to each file, so nothing is registered with the system (musl has
-# no ldconfig cache). Run as root in an Alpine container; abuild itself
+# no ldconfig cache), and a two-line script for each of its programs in
+# /usr/local/bin (on every shell's PATH on Alpine), which runs the program
+# in /opt by its full path: a symbolic link would not do, since FreeLing's
+# analyze finds its data from the folder it is run from. Run as root in an
+# Alpine container; abuild itself
 # runs as an ordinary user, "builder", made here. Packages made by nfpm are
 # refused by Alpine's apk ("package file format error"), hence abuild.
 #
@@ -82,8 +86,14 @@ depends="$(tr '\n' ' ' < "$repo/pkgdeps.txt")"
 options="!check !strip !tracedeps !fhs"
 source=""
 package() {
-	mkdir -p "\$pkgdir"
+	mkdir -p "\$pkgdir/usr/local/bin"
 	cp -a "$repo/pkgroot/." "\$pkgdir/"
+	for f in "\$pkgdir"/opt/freeling-es-cl-2027/bin/*; do
+		n="\$(basename "\$f")"
+		[ -f "\$f" ] && [ -x "\$f" ] && [ "\$n" != fl_initialize ] || continue
+		printf '#!/bin/sh\nexec /opt/freeling-es-cl-2027/bin/%s "\$@"\n' "\$n" > "\$pkgdir/usr/local/bin/\$n"
+		chmod 0755 "\$pkgdir/usr/local/bin/\$n"
+	done
 }
 APK
 chown -R builder "$work/freeling-es-cl"
