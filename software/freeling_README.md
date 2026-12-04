@@ -384,6 +384,7 @@ link leads and nothing is made beside the release.
 
 ## Changelog
 
+- 1.2.1 (261204): the usage says that a Perkins set may name its column (`--perkins-columns="NAME:OPTIONS"`, `freeling_perkins.py` 1.1.0).
 - 1.2.0 (261121): the dry run and the run check, before anything is
   written, every file the run rewrites outside the documents: the corpus
   folder's README, and the README and `columns.tsv` of every step named

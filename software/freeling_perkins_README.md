@@ -1,6 +1,6 @@
 # freeling_perkins_README.md
 
-Documents `freeling_perkins.py` 1.0.0, step 080 of `freeling.py`.
+Documents `freeling_perkins.py` 1.1.0, step 080 of `freeling.py`.
 
 ## Purpose
 
@@ -38,6 +38,14 @@ the dashes dropped and anything else that is not a letter or a digit made
 | `-nt -oa` | `PERKINS_NT_OA` |
 | `-f=MANNER -oa` | `PERKINS_F_MANNER_OA` |
 | `-nt -oa`, word alone | `PERKINS_NT_OA_WORD` |
+
+**A column of one's own name**: a set given as `NAME:OPTIONS`
+(`--perkins-columns="Narrow:-nt -oa"`) is named NAME instead of after its
+options. The name is made one the corpus can hold: Unicode NFC, spaces made
+`_`, every character that is not a letter, a digit or `_` dropped, and `C_`
+before a name that begins with a digit (`mi columna 1` is `mi_columna_1`).
+ControlMage's Stage 4 passes its custom columns this way. Two columns with
+the same name refuse the run.
 
 With the set `-oa` (phonemic, stress as an apostrophe) come two more
 columns after it:
@@ -122,6 +130,7 @@ Linux and macOS. Python 3.9 or later and the `perkins` program.
 
 ## Changelog
 
+- 1.1.0 (261204): a set may name its column, `NAME:OPTIONS` (ControlMage's custom Perkins columns); NSYL and STRESS are taken from the `-oa` column whatever it is named.
 - 1.0.0 (261119): first version, from the per-corpus Perkins script
   2.0.6: the columns chosen on the command line and named after their
   options (1 to any number); the columns of 070 found by name; a text

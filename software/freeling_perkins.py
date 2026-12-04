@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# VERSION 1.0.0
+# VERSION 1.1.0
 #
 # freeling_perkins.py -- step 080 of freeling.py (FreeLing es-CL 2027): the
 # phonological transcriptions of Perkins for every token, one column per
@@ -56,7 +56,7 @@ from pathlib import Path
 
 import freeling_common as fc
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 __version__ = VERSION
 
 MIN_PERKINS = (2, 0, 41)
@@ -104,21 +104,45 @@ def column_name(opts: str, alone=False):
     return "PERKINS_" + "_".join(p for p in parts if p) + ("_WORD" if alone else "")
 
 
+NAMED_SET = re.compile(r"^\s*([^\s:-][^:]*?)\s*:\s*(-.*)$")
+
+
+def own_name(name: str) -> str:
+    """A column name given by a person, made one the corpus can hold: NFC,
+    spaces made _, everything not a letter, a digit or _ dropped, C_ before
+    a leading digit."""
+    n = re.sub(r"\s+", "_", nfc(name).strip())
+    n = "".join(ch for ch in n if ch == "_" or ch.isalnum())
+    return ("C_" + n) if n[:1].isdigit() else n
+
+
+def split_set(s: str):
+    """(name or None, options) of a set: "NAME:OPTIONS" names its column,
+    plain "OPTIONS" (which begin with -) is named after them."""
+    m = NAMED_SET.match(s)
+    if m and own_name(m.group(1)):
+        return own_name(m.group(1)), " ".join(m.group(2).split())
+    return None, " ".join(s.split())
+
+
 def layout(columns, word_alone):
     """The output columns in order: (name, kind, options), kind one of
-    context, word, nsyl, stress."""
+    context, word, nsyl, stress. A set may name its column (NAME:OPTIONS)."""
     out, placed = [], set()
-    for o in columns:
-        out.append((column_name(o), "context", o))
+    alone = [split_set(x) for x in word_alone]
+    for c in columns:
+        name, o = split_set(c)
+        out.append((name or column_name(o), "context", o))
         if o == STRESS_SET:
             out.append(("NSYL", "nsyl", o))
             out.append(("STRESS", "stress", o))
-        if o in word_alone:
-            out.append((column_name(o, True), "word", o))
-            placed.add(o)
-    for o in word_alone:
-        if o not in placed:
-            out.append((column_name(o, True), "word", o))
+        for i, (an, ao) in enumerate(alone):
+            if ao == o and i not in placed:
+                out.append((an or column_name(ao, True), "word", ao))
+                placed.add(i)
+    for i, (an, ao) in enumerate(alone):
+        if i not in placed:
+            out.append((an or column_name(ao, True), "word", ao))
     return out
 
 
@@ -459,7 +483,7 @@ def convert(src, source_text, ncols, cols_layout, perkins, tmp, notes):
         for (si, ti), f in zip(owners, alone):
             got[si][ti].append(f[0] if f else "")
         raw[name] = got
-    stress_col = column_name(STRESS_SET)
+    stress_col = next((n for n, k, o in cols_layout if k == "context" and o == STRESS_SET), column_name(STRESS_SET))
     out_lines = []
     for si, s in enumerate(sents):
         for ti, tok in enumerate(s):
