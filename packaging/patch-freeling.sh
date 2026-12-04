@@ -91,7 +91,8 @@
 #  18    the musl C library (Alpine Linux), as FreeLing Multilingual does it:
 #        the locale (util.cc: musl's C++ library knows no named locales and
 #        its classic locale reads bytes, so the C library is set to C.UTF-8
-#        and the streams get a UTF-8 converter, as on macOS), and zstr's
+#        and the streams get a UTF-8 converter, as on macOS, again after
+#        sync_with_stdio(false) as on MinGW), and zstr's
 #        strerror_r chosen by the C library, not by _GNU_SOURCE, which g++
 #        always defines (software/patches/freeling-4.2-musl-zstr.patch,
 #        found beside this script). Each takes effect only on musl, or
@@ -341,7 +342,11 @@ grep -q '^#if defined MACOSX$' "$c" || fail "$c: the macOS #include <codecvt> is
 sed -i 's/^#if defined MACOSX$/#if defined MACOSX || (defined __linux__ \&\& !defined __GLIBC__)\n#include <clocale>/' "$c"
 sed -i -z 's/\n#else\n        current_locale = locale(locale::classic(), lname.c_str(), locale::ctype);\n#endif/\n#elif defined __linux__ \&\& !defined __GLIBC__\n        \/\/ musl: the C++ library knows no named locales, and its classic\n        \/\/ locale reads bytes, not UTF-8; the C library is set to UTF-8 for\n        \/\/ its own wide-character functions, and the streams get a UTF-8\n        \/\/ converter below, as on macOS.\n        ::setlocale(LC_ALL, "C.UTF-8");\n        current_locale = locale::classic();\n#else\n        current_locale = locale(locale::classic(), lname.c_str(), locale::ctype);\n#endif/' "$c"
 sed -i 's/^        #if defined MACOSX || defined __MINGW32__$/        #if defined MACOSX || defined __MINGW32__ || (defined __linux__ \&\& !defined __GLIBC__)/' "$c"
-[ "$(grep -c '!defined __GLIBC__' "$c")" -eq 3 ] || fail "$c: the musl changes did not all apply"
+# sync_with_stdio(false), called after the streams are imbued, gives them new
+# buffers, which have the global (byte-reading) locale: they are imbued
+# again after it, as change 9 does for MinGW.
+sed -i -z 's/\n    std::ios_base::sync_with_stdio(false);\n#if defined __MINGW32__\n    wcin.imbue(current_locale);/\n    std::ios_base::sync_with_stdio(false);\n#if defined __MINGW32__ || (defined __linux__ \&\& !defined __GLIBC__)\n    wcin.imbue(current_locale);/' "$c"
+[ "$(grep -c '!defined __GLIBC__' "$c")" -eq 4 ] || fail "$c: the musl changes did not all apply"
 c=src/zstr/strict_fstream.hpp
 echo "7506386f84873f6e10af8dec58a148b94b24778a9a08ad35cc74cae2553aab0a  $c" | sha256sum -c --quiet - || fail "$c: not FreeLing 4.2's"
 patch -p1 --forward --batch < "$musl_patch"
