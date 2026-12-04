@@ -1,6 +1,6 @@
 # patch-freeling_README.md
 
-Documents `patch-freeling.sh` 1.7.0.
+Documents `patch-freeling.sh` 1.8.0.
 
 ## Purpose
 
@@ -71,8 +71,11 @@ Linux, macOS (with GNU sed first in `PATH`), and Windows in MSYS2's shell. bash,
 
 261113, version 1.2.0: two fresh source trees patched here, one by 1.1.0 and one by 1.2.0, differ only in the seven files of the six Windows fixes (the three crfsuite headers and its `CMakeLists.txt`, libfreeling's `CMakeLists.txt`, `util.cc` and `dictionary.cc`); the Linux and macOS builds below confirm that none of it changes them. GitHub Actions run 43379595248 (branch windows-package-test, 261113): all 14 jobs passed. Windows (MSYS2 UCRT64, GCC) built with all six Windows fixes, and its package checks and the check of the zip from PowerShell passed; before fix 9f the Windows build lemmatized Ñuñoa as Ñuñoa, after it as ñuñoa, as on Linux and macOS. The five Linux builds and their tests on clean systems, and both macOS builds, passed unchanged. Run 43388088727 (261113), with the two Chilean test sentences, passed all 14 jobs as well.
 
+261204, version 1.8.0: GitHub Actions run 47319945332 (Alpine Linux only): FreeLing built on Alpine 3.22 for x86-64 and 64-bit ARM, packaged with `make-apk.sh` and checked in a fresh Alpine container with no system ICU or Boost: every check of `test-freeling.sh` passed. The two runs before it failed the check, the first because the standard input was read as bytes (the streams lost their UTF-8 converter to `sync_with_stdio(false)`), the second because the data files were read as bytes (the global locale had no converter); change 18 fixes both. Run 47321540557 builds and checks every other system with the same tree.
+
 ## Changelog
 
+- 1.8.0 (261204): change 18, the musl C library (Alpine Linux): the locale in `util.cc` (the C library set to `C.UTF-8`, the streams given a UTF-8 converter, as on macOS) and zstr's `strerror_r` chosen by the C library (`software/patches/freeling-4.2-musl-zstr.patch`, found beside the script); each takes effect only on musl, or chooses by the C library.
 - 1.7.0 (261203): changes 14 to 17: the numbers-lemma patch from a sixth argument, the analysis levels of a config, 64-bit ARM, and the `PORTABLE` option with CMake 3.5 for dynet; the files they change checked by sha256 before, and the patch's after.
 - 1.6.0 (261126): change 13: FreeLing Old's config names the parser's files where FreeLing 4.2 has them (`es/chunker/grammar-chunk.dat`, `es/dep_txala/dependences.dat`), so FreeLing Old parses; the config checked by sha256 before and after.
 - 1.5.0 (261119): changes 11 and 12, the probability columns and the ambiguous multiwords, applied from a fourth and a fifth argument after the known-roots change, with their twelve files checked by sha256 before and after.

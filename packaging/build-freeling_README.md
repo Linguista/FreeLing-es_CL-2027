@@ -1,6 +1,6 @@
 # build-freeling_README.md
 
-Documents `build-freeling.sh` 1.5.0.
+Documents `build-freeling.sh` 1.6.0.
 
 ## Purpose
 
@@ -45,6 +45,7 @@ Linux, x86-64 and 64-bit ARM: Fedora, openSUSE, the Red Hat family (AlmaLinux 9 
 
 ## Changelog
 
+- 1.6.0 (261204): Alpine Linux: the packages of the libraries found with apk too, and the system's libraries looked for in `/lib`, `/usr/lib` and the like where there is no ldconfig cache (musl); `patch-freeling.sh` 1.8.0.
 - 1.5.0 (261203): passes the numbers-lemma patch (`software/patches/freeling-4.2-numbers-lemma.patch`) to `patch-freeling.sh` 1.7.0, builds with `-DPORTABLE=ON`, and finds the package of a library under every name it has (Debian 12); checks that the library has the option `NumbersLemma`.
 - 1.4.0 (261126): `PREFIX` and `RELOCATABLE` (the generic Linux tarball); the packages of the libraries found with pacman too (Arch Linux). FreeLing carries its own copies of the ICU and Boost libraries it was built against (`bundle-libraries.sh` 1.0.0), so the package no longer depends on the distribution's ICU and Boost and an upgrade of the system cannot break it; the libraries in `/usr/local/lib/freeling-es-cl/` count as FreeLing's own when the dependencies are found.
 - 1.3.0 (261119): passes the tag-probabilities and the ambiguous-multiwords patches (`software/patches/freeling-4.2-tag-probabilities.patch`, `software/patches/freeling-4.2-ambiguous-multiwords.patch`) to `patch-freeling.sh` 1.5.0.

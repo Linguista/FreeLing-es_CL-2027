@@ -1,6 +1,6 @@
 # freeling_escl_build_README.md
 
-Documents `freeling_escl_build.py` 2.23.0.
+Documents `freeling_escl_build.py` 2.24.0.
 
 Real file: `/path/to/project/derived-software/FreeLing_es-CL_2027/tools/freeling_escl_build.py`
 
@@ -671,6 +671,7 @@ Linux (the FreeLing paths are Linux paths). Standard library only.
 
 ## Changelog
 
+- 2.24.0 (261204): copies `make-apk.sh` and its README (the Alpine Linux package, made with abuild) into `packaging/`, and the musl patch of zstr (`freeling-4.2-musl-zstr.patch`) and its README into `software/patches/`. The data built is unchanged.
 - 2.23.0 (261203): copies the numbers-lemma patch (`freeling-4.2-numbers-lemma.patch`, the option `NumbersLemma`) and its README into `software/patches/`. With `freeling_escl_configs.py` 2.2.0, the four configs have dates and quantities off (`DatesDetection=no`, `QuantitiesDetection=no`, decided 261203). The data built is otherwise unchanged.
 - 2.22.0 (261126): copies `freeling_old_parse.py` and its README into `software/` (Old Spanish parsed through a temporary modernization) and `bundle-libraries.sh` and its README into `packaging/` (the packages carry their own ICU and Boost). The data built is unchanged.
 - 2.21.1 (261126): an attested 19th-century spelling loses a reading that a `reading-removals` file takes out. The attested spellings took their readings from the modern word before the removals ran, so ménos still carried the noun reading meno NCMP000 that menos had lost, and the build refused (the 19th-century dictionary would not have matched FreeLing's own build-dict).

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# VERSION 2.23.0
+# VERSION 2.24.0
 #
 # freeling_escl_build.py -- build FreeLing es-CL 2027, the Chilean Spanish
 # data for FreeLing 4.2, from FreeLing's own Spanish source files, the
@@ -246,7 +246,7 @@ import unicodedata
 import zipfile
 from pathlib import Path
 
-VERSION = "2.23.0"
+VERSION = "2.24.0"
 RELEASE = "FreeLing es-CL 2027"
 
 # The product folder (the folder above this script's tools/ folder),
@@ -542,10 +542,11 @@ STANDINS_NAME = "stand-ins.tsv"
 # folder, copied into software/patches/: the name recognizer's name classes
 # (decided 261110d), the known-roots change of the affix analysis
 # (decided 261116), the probability columns and the ambiguous multiwords
-# (decided 261119), and the lemma of a number (decided 261203).
+# (decided 261119), the lemma of a number (decided 261203), and zstr on the
+# musl C library (decided 261204).
 # The packaging of FreeLing 4.2 with this release (decided 261112): Fedora,
-# openSUSE, Debian, Ubuntu, Arch Linux, any Linux (the generic tarball),
-# macOS and Windows, in ../packaging/ beside this script's folder:
+# openSUSE, Debian, Ubuntu, Arch Linux, Alpine Linux, any Linux (the generic
+# tarball), macOS and Windows, in ../packaging/ beside this script's folder:
 # copied into the release's packaging/ folder, and the GitHub workflow that
 # builds the packages into .github/workflows/ (the release is the GitHub
 # repository).
@@ -557,7 +558,9 @@ PACKAGING_FILES = ["patch-freeling.sh", "patch-freeling_README.md",
                    "ldconfig.sh", "ldconfig_README.md",
                    "install-data.sh", "install-data_README.md",
                    # the packages carry their own ICU and Boost (decided 261126)
-                   "bundle-libraries.sh", "bundle-libraries_README.md"]
+                   "bundle-libraries.sh", "bundle-libraries_README.md",
+                   # the Alpine Linux package, made with abuild (decided 261204)
+                   "make-apk.sh", "make-apk_README.md"]
 PACKAGING_WORKFLOW = "packages.yml"
 PATCH_FILES = ["freeling-4.2-np-classes.patch",
                "freeling-4.2-np-classes_README.md", "np.cc", "np.h", "nec.cc",
@@ -572,7 +575,10 @@ PATCH_FILES = ["freeling-4.2-np-classes.patch",
                "freeling-4.2-ambiguous-multiwords_README.md",
                # the lemma of a number: NumbersLemma (decided 261203)
                "freeling-4.2-numbers-lemma.patch",
-               "freeling-4.2-numbers-lemma_README.md"]
+               "freeling-4.2-numbers-lemma_README.md",
+               # FreeLing on the musl C library, Alpine Linux (decided 261204)
+               "freeling-4.2-musl-zstr.patch",
+               "freeling-4.2-musl-zstr_README.md"]
 # The explode scripts are beside this script (copied there 261121).
 EXPLODE_DIR = Path(__file__).resolve().parent
 EXPLODE_FILES = ["explode-ADJECTIVES-4-FreeLing.pl",

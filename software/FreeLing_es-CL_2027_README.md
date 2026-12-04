@@ -4,7 +4,7 @@
 [![package build](https://github.com/Linguista/FreeLing-es_CL-2027/actions/workflows/packages.yml/badge.svg)](https://github.com/Linguista/FreeLing-es_CL-2027/actions/workflows/packages.yml)
 ![license](https://img.shields.io/badge/license-AGPL--3.0-2ea44f)
 ![FreeLing](https://img.shields.io/badge/FreeLing-4.2%2C%20bundled-8250df)
-![packages](https://img.shields.io/badge/packages-Fedora%2043%20%7C%2044%20%7C%2045%20%7C%20RHEL%209%20%7C%2010%20%7C%20openSUSE%20%7C%20Debian%2012%20%7C%2013%20%7C%20Ubuntu%2022.04%20%7C%2024.04%20%7C%2026.04%20%7C%20Arch%20%7C%20any%20Linux-8250df)
+![packages](https://img.shields.io/badge/packages-Fedora%2043%20%7C%2044%20%7C%2045%20%7C%20RHEL%209%20%7C%2010%20%7C%20openSUSE%20%7C%20Debian%2012%20%7C%2013%20%7C%20Ubuntu%2022.04%20%7C%2024.04%20%7C%2026.04%20%7C%20Arch%20%7C%20Alpine%20%7C%20any%20Linux-8250df)
 ![macOS](https://img.shields.io/badge/macOS-15%2C%20Apple%20silicon%20%7C%20Intel-8250df)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011%2C%20x86--64-8250df)
 ![processors](https://img.shields.io/badge/processors-x86--64%20%7C%20arm64-1f6feb)
@@ -34,28 +34,28 @@ The packages install Spanish only: FreeLing's English and Portuguese data, the c
 
 1. **Install** the package for your system. Each command downloads the newest release (each release's files are also on the [Releases page](https://github.com/Linguista/FreeLing-es_CL-2027/releases), and each system has a section below with the details).
 
-   Fedora 45 (on Fedora 44 or 43, `fc44` or `fc43` in place of `fc45`):
+   Fedora 45 (on Fedora 44 or 43, `fc44` or `fc43` in place of `fc45`; on 64-bit ARM, `aarch64` in place of `x86_64`, and in the same way for every Linux package below: section "Downloads" has a table per system):
 
    ```bash
    curl -LO https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl.fc45.x86_64.rpm
    sudo dnf install ./freeling-es-cl.fc45.x86_64.rpm
    ```
 
-   openSUSE Tumbleweed:
+   openSUSE Tumbleweed (on Leap 16, `opensuse-leap16`):
 
    ```bash
    curl -LO https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl.opensuse-tumbleweed.x86_64.rpm
    sudo zypper --no-gpg-checks install --allow-unsigned-rpm ./freeling-es-cl.opensuse-tumbleweed.x86_64.rpm
    ```
 
-   Debian 13:
+   Debian 13 (on Debian 12, `debian12`; on ARM, `arm64` in place of `amd64`):
 
    ```bash
    curl -LO https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl_debian13_amd64.deb
    sudo apt install ./freeling-es-cl_debian13_amd64.deb
    ```
 
-   Ubuntu 26.04 (on Ubuntu 24.04, `ubuntu24.04` in place of `ubuntu26.04`; Linux Mint, Pop!_OS and the other systems built on Ubuntu use the package of the Ubuntu they are built on):
+   Ubuntu 26.04 (on Ubuntu 24.04 or 22.04, `ubuntu24.04` or `ubuntu22.04` in place of `ubuntu26.04`; on ARM, `arm64` in place of `amd64`; Linux Mint, Pop!_OS and the other systems built on Ubuntu use the package of the Ubuntu they are built on):
 
    ```bash
    curl -LO https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl_ubuntu26.04_amd64.deb
@@ -69,7 +69,21 @@ The packages install Spanish only: FreeLing's English and Portuguese data, the c
    sudo pacman -U ./freeling-es-cl-x86_64.pkg.tar.zst
    ```
 
-   Any other Linux on x86-64 (the generic tarball, unpacked wherever you like; your system needs the en_US.UTF-8 locale):
+   Red Hat Enterprise Linux 10 and its rebuilds (AlmaLinux, Rocky Linux, Oracle Linux; on version 9, `el9`):
+
+   ```bash
+   curl -LO https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl.el10.x86_64.rpm
+   sudo dnf install ./freeling-es-cl.el10.x86_64.rpm
+   ```
+
+   Alpine Linux 3.22 and later (from the first release after 261203; installed into `/opt/freeling-es-cl-2027`):
+
+   ```bash
+   wget https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-alpine-x86_64.apk
+   sudo apk add --allow-untrusted ./freeling-es-cl-alpine-x86_64.apk
+   ```
+
+   Any other Linux (the generic tarball, unpacked wherever you like; your system needs the en_US.UTF-8 locale):
 
    ```bash
    curl -LO https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-2027-linux-x86_64.tar.gz
@@ -93,7 +107,7 @@ The packages install Spanish only: FreeLing's English and Portuguese data, the c
 
    These names are the same in every release.
 
-2. **Try it** (the generic tarball's program is `~/opt/freeling-es-cl-2027/bin/analyze`, macOS's `/usr/local/freeling-es-cl-2027/bin/analyze`, Windows' `analyze.bat`, as their sections show):
+2. **Try it** (the generic tarball's program is `~/opt/freeling-es-cl-2027/bin/analyze`, Alpine's `/opt/freeling-es-cl-2027/bin/analyze`, macOS's `/usr/local/freeling-es-cl-2027/bin/analyze`, Windows' `analyze.bat`, as their sections show):
 
    ```bash
    echo "Vos tenís que venir." | analyze -f es-cl.cfg --outlv tagged
@@ -267,40 +281,111 @@ Everything in 2027, plus:
 
 ## Builds
 
-**Every package carries its own ICU and Boost.** The Fedora, openSUSE, Debian, Ubuntu and Arch Linux packages, the generic Linux tarball and the macOS tarballs hold their own copies of the ICU and Boost libraries FreeLing was built against, in `lib/freeling-es-cl/` (about 38 MB on Fedora 44, most of it ICU's data), and FreeLing's programs load those copies, never the system's; the Windows zip has always carried every library it needs in its `bin` folder. So an upgrade of the system (Fedora 44 to 45, which replaces ICU 77 with ICU 78; Ubuntu 24.04 to 26.04; a Homebrew upgrade of icu4c or boost) cannot break FreeLing: the package of the older system keeps working on the newer one, and installing the newer system's package is optional. `share/doc/freeling-es-cl/BUNDLED-LIBRARIES.tsv` lists each copy, the package it came from and its version, and `share/doc/freeling-es-cl/licenses/` holds those packages' licenses (`packaging/bundle-libraries.sh`).
+**Every package carries its own ICU and Boost.** The Fedora, Red Hat, openSUSE, Debian, Ubuntu, Arch Linux and Alpine Linux packages, the generic Linux tarball and the macOS tarballs hold their own copies of the ICU and Boost libraries FreeLing was built against, in `lib/freeling-es-cl/` (about 38 MB on Fedora 44, most of it ICU's data), and FreeLing's programs load those copies, never the system's; the Windows zip has always carried every library it needs in its `bin` folder. So an upgrade of the system (Fedora 44 to 45, which replaces ICU 77 with ICU 78; Ubuntu 24.04 to 26.04; a Homebrew upgrade of icu4c or boost) cannot break FreeLing: the package of the older system keeps working on the newer one, and installing the newer system's package is optional. `share/doc/freeling-es-cl/BUNDLED-LIBRARIES.tsv` lists each copy, the package it came from and its version, and `share/doc/freeling-es-cl/licenses/` holds those packages' licenses (`packaging/bundle-libraries.sh`).
 
 **Notice: FreeLing uses its own ICU and Boost, which may be older than your system's.** Do not put the system's versions in their place (by replacing or deleting the files in `lib/freeling-es-cl/`, or by pointing `LD_LIBRARY_PATH` or `DYLD_LIBRARY_PATH` at the system's): that may break your FreeLing install. Fixes to ICU and Boost reach FreeLing's copies with a new release of FreeLing es-CL 2027.
 
 Packages before the first release after 261126c do not carry these copies, and an upgrade of the system can stop them from loading ("error while loading shared libraries: libicuuc.so.77"); install the newer system's package, or a newer release, over them.
 
-## 64-bit ARM, and the other Linux systems
+## Downloads: one table per system
 
-Since the release of 261203, every Linux package is built for both x86-64 and 64-bit ARM (aarch64), and there are packages for more systems. In the names, ARCH is `x86_64` or `aarch64` for the RPM packages and the tarball, and `amd64` or `arm64` for the Debian and Ubuntu packages; the files under names that never change follow the same pattern (`freeling-es-cl.fc45.aarch64.rpm`, `freeling-es-cl_debian13_arm64.deb`, `freeling-es-cl-2027-linux-aarch64.tar.gz`).
+Take the package for your system's release and your processor. Every Linux package is built for x86-64 and 64-bit ARM (aarch64) since the release of 261203 (Arch Linux, which has no official container for ARM, for x86-64 only); the releases before it are x86-64 only. Each file is attached to its release twice: under the name in the table, which never changes (so the links always give the newest release), and under a name that carries the release (`freeling-es-cl-4.2.0-261203.fc45.x86_64.rpm` and so on), on the [Releases page](https://github.com/Linguista/FreeLing-es_CL-2027/releases).
 
-| System | File |
+### Fedora
+
+| Release | Download |
 |---|---|
-| Fedora 43, 44, 45 | `freeling-es-cl.fcNN.ARCH.rpm` |
-| Red Hat Enterprise Linux 9 and 10, and AlmaLinux, Rocky Linux and Oracle Linux 9 and 10 | `freeling-es-cl.el9.ARCH.rpm`, `freeling-es-cl.el10.ARCH.rpm` (install with `sudo dnf install ./FILE`) |
-| openSUSE Tumbleweed | `freeling-es-cl.opensuse-tumbleweed.ARCH.rpm` |
-| openSUSE Leap 16 | `freeling-es-cl.opensuse-leap16.ARCH.rpm` (install as on Tumbleweed) |
-| Debian 12, 13 | `freeling-es-cl_debianNN_ARCH.deb` |
-| Ubuntu 22.04, 24.04, 26.04, and the systems built on them | `freeling-es-cl_ubuntuNN.04_ARCH.deb` |
-| Arch Linux (x86-64) | `freeling-es-cl-x86_64.pkg.tar.zst` (Arch Linux has no official container for ARM) |
-| Any other Linux | `freeling-es-cl-2027-linux-ARCH.tar.gz` |
+| 45 for x86-64 | [freeling-es-cl.fc45.x86_64.rpm](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl.fc45.x86_64.rpm) |
+| 45 for 64-bit ARM | [freeling-es-cl.fc45.aarch64.rpm](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl.fc45.aarch64.rpm) |
+| 44 for x86-64 | [freeling-es-cl.fc44.x86_64.rpm](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl.fc44.x86_64.rpm) |
+| 44 for 64-bit ARM | [freeling-es-cl.fc44.aarch64.rpm](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl.fc44.aarch64.rpm) |
+| 43 for x86-64 | [freeling-es-cl.fc43.x86_64.rpm](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl.fc43.x86_64.rpm) |
+| 43 for 64-bit ARM | [freeling-es-cl.fc43.aarch64.rpm](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl.fc43.aarch64.rpm) |
 
-Every one is built by GitHub in a container of its system, on a machine of its architecture, and installed and checked on a fresh one, as the sections below describe for x86-64.
+### Red Hat Enterprise Linux, AlmaLinux, Rocky Linux, Oracle Linux
+
+| Release | Download |
+|---|---|
+| 10 for x86-64 | [freeling-es-cl.el10.x86_64.rpm](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl.el10.x86_64.rpm) |
+| 10 for 64-bit ARM | [freeling-es-cl.el10.aarch64.rpm](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl.el10.aarch64.rpm) |
+| 9 for x86-64 | [freeling-es-cl.el9.x86_64.rpm](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl.el9.x86_64.rpm) |
+| 9 for 64-bit ARM | [freeling-es-cl.el9.aarch64.rpm](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl.el9.aarch64.rpm) |
+
+### openSUSE
+
+| Release | Download |
+|---|---|
+| Tumbleweed for x86-64 | [freeling-es-cl.opensuse-tumbleweed.x86_64.rpm](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl.opensuse-tumbleweed.x86_64.rpm) |
+| Tumbleweed for 64-bit ARM | [freeling-es-cl.opensuse-tumbleweed.aarch64.rpm](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl.opensuse-tumbleweed.aarch64.rpm) |
+| Leap 16 for x86-64 | [freeling-es-cl.opensuse-leap16.x86_64.rpm](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl.opensuse-leap16.x86_64.rpm) |
+| Leap 16 for 64-bit ARM | [freeling-es-cl.opensuse-leap16.aarch64.rpm](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl.opensuse-leap16.aarch64.rpm) |
+
+### Debian
+
+| Release | Download |
+|---|---|
+| 13 for x86-64 | [freeling-es-cl_debian13_amd64.deb](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl_debian13_amd64.deb) |
+| 13 for 64-bit ARM | [freeling-es-cl_debian13_arm64.deb](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl_debian13_arm64.deb) |
+| 12 for x86-64 | [freeling-es-cl_debian12_amd64.deb](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl_debian12_amd64.deb) |
+| 12 for 64-bit ARM | [freeling-es-cl_debian12_arm64.deb](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl_debian12_arm64.deb) |
+
+### Ubuntu
+
+Also for the systems built on Ubuntu (Linux Mint, Pop!_OS and others): take the Ubuntu release yours is built on.
+
+| Release | Download |
+|---|---|
+| 26.04 for x86-64 | [freeling-es-cl_ubuntu26.04_amd64.deb](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl_ubuntu26.04_amd64.deb) |
+| 26.04 for 64-bit ARM | [freeling-es-cl_ubuntu26.04_arm64.deb](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl_ubuntu26.04_arm64.deb) |
+| 24.04 for x86-64 | [freeling-es-cl_ubuntu24.04_amd64.deb](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl_ubuntu24.04_amd64.deb) |
+| 24.04 for 64-bit ARM | [freeling-es-cl_ubuntu24.04_arm64.deb](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl_ubuntu24.04_arm64.deb) |
+| 22.04 for x86-64 | [freeling-es-cl_ubuntu22.04_amd64.deb](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl_ubuntu22.04_amd64.deb) |
+| 22.04 for 64-bit ARM | [freeling-es-cl_ubuntu22.04_arm64.deb](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl_ubuntu22.04_arm64.deb) |
+
+### Arch Linux
+
+Also for Manjaro and EndeavourOS.
+
+| Release | Download |
+|---|---|
+| Rolling release for x86-64 | [freeling-es-cl-x86_64.pkg.tar.zst](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-x86_64.pkg.tar.zst) |
+
+### Alpine Linux
+
+From the first release after 261203 on.
+
+| Release | Download |
+|---|---|
+| 3.22 and later for x86-64 | [freeling-es-cl-alpine-x86_64.apk](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-alpine-x86_64.apk) |
+| 3.22 and later for 64-bit ARM | [freeling-es-cl-alpine-aarch64.apk](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-alpine-aarch64.apk) |
+
+### Any other Linux
+
+Needs the GNU C library 2.34 or later.
+
+| Release | Download |
+|---|---|
+| Any release for x86-64 | [freeling-es-cl-2027-linux-x86_64.tar.gz](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-2027-linux-x86_64.tar.gz) |
+| Any release for 64-bit ARM | [freeling-es-cl-2027-linux-aarch64.tar.gz](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-2027-linux-aarch64.tar.gz) |
+
+### macOS
+
+| Release | Download |
+|---|---|
+| 15 or later for Apple silicon | [freeling-es-cl-2027-macos-arm64.tar.gz](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-2027-macos-arm64.tar.gz) |
+| 15 or later for Intel | [freeling-es-cl-2027-macos-x86_64.tar.gz](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-2027-macos-x86_64.tar.gz) |
+
+### Windows
+
+| Release | Download |
+|---|---|
+| 10 and 11 for x86-64 | [freeling-es-cl-2027-windows-x86_64.zip](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-2027-windows-x86_64.zip) |
 
 ## Fedora
 
-Each release has an RPM for Fedora 45, one for Fedora 44 and one for Fedora 43, all for x86-64 processors (`freeling-es-cl-4.2.0-YYMMDD.fc45.x86_64.rpm`, `freeling-es-cl-4.2.0-YYMMDD.fc44.x86_64.rpm`, `freeling-es-cl-4.2.0-YYMMDD.fc43.x86_64.rpm`; Fedora 45 from the first release after 261126c): FreeLing 4.2 with every change of this release, built by GitHub in a container of that distribution (against that distribution's own Boost and ICU, of which it carries its own copies: section "Builds"), then installed on a fresh container of the same distribution and checked there (`packaging/test-freeling.sh`); only packages that pass are attached to a release. It installs into `/usr/local`: the programs in `/usr/local/bin`, the library in `/usr/local/lib` (registered through `/etc/ld.so.conf.d/freeling-es-cl.conf`), the data and the configs (section "How to use it") in `/usr/local/share/freeling`. Each package is about 560 MB. It cannot be installed beside another package named `freeling`. dnf installs what it needs from Fedora with it, including `glibc-langpack-en` (FreeLing runs in the en_US.UTF-8 locale).
+Each release has an RPM for Fedora 45, 44 and 43, for x86-64 and 64-bit ARM (Fedora 45 from the first release after 261126c, ARM from 261203): FreeLing 4.2 with every change of this release, built by GitHub in a container of that system, on a machine of each architecture (against the system's own Boost and ICU, of which it carries its own copies: section "Builds"), then installed on a fresh container of the same system and checked there (`packaging/test-freeling.sh`); only packages that pass are attached to a release. It installs into `/usr/local`: the programs in `/usr/local/bin`, the library in `/usr/local/lib` (registered through `/etc/ld.so.conf.d/freeling-es-cl.conf`), the data and the configs (section "How to use it") in `/usr/local/share/freeling`. Each package is about 560 MB. It cannot be installed beside another package named `freeling`. dnf installs what it needs from Fedora with it, including `glibc-langpack-en` (FreeLing runs in the en_US.UTF-8 locale).
 
-Files of the newest release, under the names that never change (each release, with its date in the file names, is also on the [Releases page](https://github.com/Linguista/FreeLing-es_CL-2027/releases)):
-
-- [`freeling-es-cl.fc45.x86_64.rpm`](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl.fc45.x86_64.rpm)
-- [`freeling-es-cl.fc44.x86_64.rpm`](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl.fc44.x86_64.rpm)
-- [`freeling-es-cl.fc43.x86_64.rpm`](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl.fc43.x86_64.rpm)
-
-Download the RPM of your Fedora release, install it with dnf, and try it (Fedora 45 shown; on Fedora 44 or 43 use the `fc44` or `fc43` file):
+Download the RPM of your Fedora release and processor (the table above), install it with dnf, and try it (Fedora 45 on x86-64 shown):
 
 ```bash
 curl -LO https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl.fc45.x86_64.rpm
@@ -310,16 +395,23 @@ echo "Vos tenís que venir." | /usr/local/bin/analyze -f es-cl.cfg --outlv tagge
 
 A newer release is installed the same way, over the old one. To remove it: `sudo dnf remove freeling-es-cl`.
 
+## Red Hat Enterprise Linux, AlmaLinux, Rocky Linux, Oracle Linux
+
+Each release from 261203 on has an RPM for version 10 and one for version 9 of Red Hat Enterprise Linux and its rebuilds (AlmaLinux, Rocky Linux, Oracle Linux), for x86-64 and 64-bit ARM: FreeLing 4.2 with every change of this release, built on AlmaLinux with EPEL and CodeReady Builder and checked on a fresh AlmaLinux container. It installs into `/usr/local`: the programs in `/usr/local/bin`, the library in `/usr/local/lib` (registered through `/etc/ld.so.conf.d/freeling-es-cl.conf`), the data and the configs (section "How to use it") in `/usr/local/share/freeling`. Each package is about 560 MB. It cannot be installed beside another package named `freeling`. dnf installs `glibc-langpack-en` with it.
+
+```bash
+curl -LO https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl.el10.x86_64.rpm
+sudo dnf install ./freeling-es-cl.el10.x86_64.rpm
+echo "Vos tenís que venir." | /usr/local/bin/analyze -f es-cl.cfg --outlv tagged
+```
+
+To remove it: `sudo dnf remove freeling-es-cl`.
+
 ## Ubuntu
 
-Each release has a package for Ubuntu 26.04 and one for Ubuntu 24.04, both for x86-64 processors (`freeling-es-cl_4.2.0-YYMMDD.ubuntu26.04_amd64.deb`, `freeling-es-cl_4.2.0-YYMMDD.ubuntu24.04_amd64.deb`): FreeLing 4.2 with every change of this release, built by GitHub in a container of that distribution (against that distribution's own Boost and ICU, of which it carries its own copies: section "Builds"), then installed on a fresh container of the same distribution and checked there (`packaging/test-freeling.sh`); only packages that pass are attached to a release. It installs into `/usr/local`: the programs in `/usr/local/bin`, the library in `/usr/local/lib` (registered through `/etc/ld.so.conf.d/freeling-es-cl.conf`), the data and the configs (section "How to use it") in `/usr/local/share/freeling`. Each package is about 560 MB. It cannot be installed beside another package named `freeling`. apt installs what it needs from Ubuntu with it, including `locales`; when the package is installed it generates the en_US.UTF-8 locale (FreeLing runs in it) with `locale-gen en_US.UTF-8` if it is missing, and leaves every other locale and setting alone.
+Each release has a package for Ubuntu 26.04, 24.04 and 22.04 (22.04 from 261203), for x86-64 and 64-bit ARM (ARM from 261203): FreeLing 4.2 with every change of this release, built by GitHub in a container of that system, on a machine of each architecture (against the system's own Boost and ICU, of which it carries its own copies: section "Builds"), then installed on a fresh container of the same system and checked there (`packaging/test-freeling.sh`); only packages that pass are attached to a release. It installs into `/usr/local`: the programs in `/usr/local/bin`, the library in `/usr/local/lib` (registered through `/etc/ld.so.conf.d/freeling-es-cl.conf`), the data and the configs (section "How to use it") in `/usr/local/share/freeling`. Each package is about 560 MB. It cannot be installed beside another package named `freeling`. apt installs what it needs from Ubuntu with it, including `locales`; when the package is installed it generates the en_US.UTF-8 locale (FreeLing runs in it) with `locale-gen en_US.UTF-8` if it is missing, and leaves every other locale and setting alone.
 
-Files of the newest release, under the names that never change (each release, with its date in the file names, is also on the [Releases page](https://github.com/Linguista/FreeLing-es_CL-2027/releases)):
-
-- [`freeling-es-cl_ubuntu26.04_amd64.deb`](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl_ubuntu26.04_amd64.deb)
-- [`freeling-es-cl_ubuntu24.04_amd64.deb`](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl_ubuntu24.04_amd64.deb)
-
-Download the package of your Ubuntu release, install it with apt (the `./` tells apt it is a file, not a package name), and try it (Ubuntu 26.04 shown; on 24.04 use the `ubuntu24.04` file):
+Download the package of your Ubuntu release and processor, install it with apt (the `./` tells apt it is a file, not a package name), and try it (Ubuntu 26.04 on x86-64 shown):
 
 ```bash
 curl -LO https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl_ubuntu26.04_amd64.deb
@@ -331,13 +423,7 @@ A newer release is installed the same way, over the old one. To remove it: `sudo
 
 ## Debian
 
-Each release has a package for Debian 13 on x86-64 processors (`freeling-es-cl_4.2.0-YYMMDD.debian13_amd64.deb`): FreeLing 4.2 with every change of this release, built by GitHub in a container of that distribution (against that distribution's own Boost and ICU, of which it carries its own copies: section "Builds"), then installed on a fresh container of the same distribution and checked there (`packaging/test-freeling.sh`); only packages that pass are attached to a release. It installs into `/usr/local`: the programs in `/usr/local/bin`, the library in `/usr/local/lib` (registered through `/etc/ld.so.conf.d/freeling-es-cl.conf`), the data and the configs (section "How to use it") in `/usr/local/share/freeling`. Each package is about 560 MB. It cannot be installed beside another package named `freeling`. apt installs what it needs from Debian with it, including `locales`; when the package is installed it generates the en_US.UTF-8 locale (FreeLing runs in it) by enabling it in `/etc/locale.gen` if it is missing, and leaves every other locale and setting alone.
-
-Files of the newest release, under the names that never change (each release, with its date in the file names, is also on the [Releases page](https://github.com/Linguista/FreeLing-es_CL-2027/releases)):
-
-- [`freeling-es-cl_debian13_amd64.deb`](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl_debian13_amd64.deb)
-
-Download it, install it with apt (the `./` tells apt it is a file, not a package name), and try it:
+Each release has a package for Debian 13 and, from 261203, Debian 12, for x86-64 and 64-bit ARM (ARM from 261203): FreeLing 4.2 with every change of this release, built by GitHub in a container of that system, on a machine of each architecture (against the system's own Boost and ICU, of which it carries its own copies: section "Builds"), then installed on a fresh container of the same system and checked there (`packaging/test-freeling.sh`); only packages that pass are attached to a release. It installs into `/usr/local`: the programs in `/usr/local/bin`, the library in `/usr/local/lib` (registered through `/etc/ld.so.conf.d/freeling-es-cl.conf`), the data and the configs (section "How to use it") in `/usr/local/share/freeling`. Each package is about 560 MB. It cannot be installed beside another package named `freeling`. apt installs what it needs from Debian with it, including `locales`; when the package is installed it generates the en_US.UTF-8 locale (FreeLing runs in it) by enabling it in `/etc/locale.gen` if it is missing, and leaves every other locale and setting alone.
 
 ```bash
 curl -LO https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl_debian13_amd64.deb
@@ -347,9 +433,9 @@ echo "Vos tenís que venir." | /usr/local/bin/analyze -f es-cl.cfg --outlv tagge
 
 A newer release is installed the same way, over the old one. To remove it: `sudo apt remove freeling-es-cl`.
 
-## openSUSE Tumbleweed
+## openSUSE
 
-Each release from the first after 261126c has an RPM for openSUSE Tumbleweed on x86-64 processors (`freeling-es-cl-4.2.0-YYMMDD.tw.x86_64.rpm`, and the same file as `freeling-es-cl.opensuse-tumbleweed.x86_64.rpm`): FreeLing 4.2 with every change of this release, built by GitHub in a Tumbleweed container, carrying its own ICU and Boost (section "Builds"), installed on a fresh one and checked there with the system's own ICU and Boost removed. openSUSE keeps ICU's data in a separate file and its `libicudata` empty; the package's `libicudata` holds the data itself (`packaging/bundle-libraries.sh`). It installs into `/usr/local`, as the Fedora package does, and zypper installs `glibc-locale` with it (FreeLing runs in the en_US.UTF-8 locale). The package is not signed, so zypper is told so:
+Each release from the first after 261126c has an RPM for openSUSE Tumbleweed, and from 261203 one for openSUSE Leap 16 too, for x86-64 and 64-bit ARM (ARM from 261203): FreeLing 4.2 with every change of this release, built by GitHub in a container of that system, carrying its own ICU and Boost (section "Builds"), installed on a fresh one and checked there with the system's own ICU and Boost removed. openSUSE keeps ICU's data in a separate file and its `libicudata` empty; the package's `libicudata` holds the data itself (`packaging/bundle-libraries.sh`). It installs into `/usr/local`, as the Fedora package does, and zypper installs `glibc-locale` with it (FreeLing runs in the en_US.UTF-8 locale). The package is not signed, so zypper is told so (Tumbleweed on x86-64 shown; on Leap 16, the `opensuse-leap16` file):
 
 ```bash
 curl -LO https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl.opensuse-tumbleweed.x86_64.rpm
@@ -361,7 +447,7 @@ To remove it: `sudo zypper remove freeling-es-cl`.
 
 ## Arch Linux
 
-Each release from the first after 261126c has a package for Arch Linux on x86-64 processors, for Manjaro and EndeavourOS as well (`freeling-es-cl-4.2-YYMMDD-x86_64.pkg.tar.zst`, and the same file as `freeling-es-cl-x86_64.pkg.tar.zst`): FreeLing 4.2 with every change of this release, built by GitHub in an Arch Linux container, carrying its own ICU and Boost (section "Builds"), installed on a fresh one and checked there with the system's own ICU and Boost removed. Arch Linux changes ICU and Boost often, and the package's own copies keep it working through every update. It installs into `/usr/local`; when it is installed it enables the en_US.UTF-8 locale in `/etc/locale.gen` and generates it, if it is missing (FreeLing runs in it), and leaves every other locale alone.
+Each release from the first after 261126c has a package for Arch Linux on x86-64 processors, for Manjaro and EndeavourOS as well (Arch Linux has no official container for ARM, so there is no ARM package): FreeLing 4.2 with every change of this release, built by GitHub in an Arch Linux container, carrying its own ICU and Boost (section "Builds"), installed on a fresh one and checked there with the system's own ICU and Boost removed. Arch Linux changes ICU and Boost often, and the package's own copies keep it working through every update. It installs into `/usr/local`; when it is installed it enables the en_US.UTF-8 locale in `/etc/locale.gen` and generates it, if it is missing (FreeLing runs in it), and leaves every other locale alone.
 
 ```bash
 curl -LO https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-x86_64.pkg.tar.zst
@@ -371,9 +457,21 @@ echo "Vos tenís que venir." | /usr/local/bin/analyze -f es-cl.cfg --outlv tagge
 
 To remove it: `sudo pacman -R freeling-es-cl`.
 
+## Alpine Linux
+
+From the first release after 261203, each release has a package for Alpine Linux 3.22 and later, for x86-64 and 64-bit ARM. Alpine is built on the musl C library, on which FreeLing 4.2 neither built nor ran; change 18 of `packaging/patch-freeling.sh` makes it do both, and changes nothing elsewhere. The package is made with Alpine's own packager, abuild (`packaging/make-apk.sh`), built in an Alpine container on a machine of each architecture, and checked in a fresh one with nothing but the package installed and no system ICU or Boost. Everything goes into `/opt/freeling-es-cl-2027`, with FreeLing's own ICU and Boost found relative to each file, so nothing is registered with the system. A package signed with a key made for its build alone is installed with `--allow-untrusted`:
+
+```bash
+wget https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-alpine-x86_64.apk
+sudo apk add --allow-untrusted ./freeling-es-cl-alpine-x86_64.apk
+echo "Vos tenís que venir." | /opt/freeling-es-cl-2027/bin/analyze -f es-cl.cfg --outlv tagged
+```
+
+To remove it: `sudo apk del freeling-es-cl`.
+
 ## Any other Linux: the generic tarball
 
-Each release from the first after 261126c has a tarball for any Linux on x86-64 processors with the GNU C library 2.34 or later and the C++ runtime of GCC 11 or later: Red Hat Enterprise Linux, Rocky and AlmaLinux 9 and later, Ubuntu 22.04 and later, Debian 12 and later, and the current versions of the systems above (`freeling-es-cl-2027-YYMMDD-linux-x86_64.tar.gz`, and the same file as `freeling-es-cl-2027-linux-x86_64.tar.gz`). It is built by GitHub on AlmaLinux 9, carries its own ICU and Boost (section "Builds"), and finds them relative to its own folder, so it is unpacked wherever you like and can be moved; it is checked on Ubuntu 22.04, unpacked elsewhere than where it was built. It needs nothing installed but the en_US.UTF-8 locale (FreeLing runs in it), and changes nothing on the system.
+Each release from the first after 261126c has a tarball for any Linux with the GNU C library 2.34 or later and the C++ runtime of GCC 11 or later, for x86-64 and, from 261203, 64-bit ARM: Red Hat Enterprise Linux, Rocky and AlmaLinux 9 and later, Ubuntu 22.04 and later, Debian 12 and later, and the current versions of the systems above. It is built by GitHub on AlmaLinux 9, carries its own ICU and Boost (section "Builds"), and finds them relative to its own folder, so it is unpacked wherever you like and can be moved; it is checked on Ubuntu 22.04, unpacked elsewhere than where it was built. It needs nothing installed but the en_US.UTF-8 locale (FreeLing runs in it), and changes nothing on the system (x86-64 shown; on ARM, the `aarch64` file):
 
 ```bash
 curl -LO https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-2027-linux-x86_64.tar.gz
@@ -388,10 +486,7 @@ To remove it, delete the folder `~/opt/freeling-es-cl-2027`.
 
 Each release has a tarball for macOS 15 or later on Apple silicon (`freeling-es-cl-2027-YYMMDD-macos-arm64.tar.gz`) and on Intel (`...-macos-x86_64.tar.gz`): FreeLing 4.2 with every change of this release, built by GitHub on its macOS 15 machines against Homebrew's Boost and ICU, of which it carries its own copies (section "Builds"), with the Chilean data installed and checked (`packaging/test-freeling.sh`) on the machine that built it, with Homebrew's ICU and Boost removed. It installs into `/usr/local/freeling-es-cl-2027` and needs nothing from Homebrew.
 
-Files of the newest release, under the names that never change (each release, with its date in the file names, is also on the [Releases page](https://github.com/Linguista/FreeLing-es_CL-2027/releases)):
-
-- [`freeling-es-cl-2027-macos-arm64.tar.gz`](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-2027-macos-arm64.tar.gz)
-- [`freeling-es-cl-2027-macos-x86_64.tar.gz`](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-2027-macos-x86_64.tar.gz)
+The files are in the table of section "Downloads".
 
 Apple silicon shown; on Intel use the `x86_64` file:
 
@@ -407,9 +502,7 @@ The tarballs of releases up to 261126c used Homebrew's own boost and icu4c (`bre
 
 Each release has a zip for 64-bit Windows 10 and 11 (`freeling-es-cl-2027-YYMMDD-windows-x86_64.zip`): FreeLing 4.2 with every change of this release, built by GitHub on its Windows machines with MSYS2's UCRT64 toolchain (GCC, Boost and ICU), with the Chilean data installed, and with every library it needs in its `bin` folder, so nothing else has to be installed. It is checked where it was built (`packaging/test-freeling.sh`) and again unpacked elsewhere, through `analyze.bat` from Windows' own shell. Unpack it anywhere, for example in `C:\FreeLing`, and run `analyze.bat` from its `bin` folder, in PowerShell.
 
-Files of the newest release, under the names that never change (each release, with its date in the file names, is also on the [Releases page](https://github.com/Linguista/FreeLing-es_CL-2027/releases)):
-
-- [`freeling-es-cl-2027-windows-x86_64.zip`](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-2027-windows-x86_64.zip)
+The files are in the table of section "Downloads".
 
 ```powershell
 $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
@@ -582,8 +675,9 @@ Applied in this order by `packaging/patch-freeling.sh`, which checks every file 
 | 15 | `analyzer_config.cc` | the command-line options `--inplv` and `--outlv` no longer carry defaults of their own | they overrode the `InputLevel` and `OutputLevel` a config sets, so FreeLing 4.2 never used a config's level and every Chilean config needed `--outlv dep` |
 | 16 | `src/libdynet/dynet/mem.cc`, `analyzer.cc` | aligned memory through `posix_memalign` where `mm_malloc.h` (x86 only) does not exist; `safe_getline` keeps each character in the stream buffer's `int_type` | FreeLing 4.2 did not build on 64-bit ARM (Linux on ARM; `wchar_t` is unsigned there) |
 | 17 | `CMakeLists.txt`, `src/libdynet/CMakeLists.txt` | a CMake option `PORTABLE` (off by default) leaves out dynet's `-march=native`; dynet asks for CMake 3.5 | a package built with `-march=native` may stop with an illegal instruction on an older processor than the machine that built it; CMake 4 refuses 2.8 |
+| 18 | `util.cc`; zstr's `strict_fstream.hpp` | on the musl C library, the C library set to `C.UTF-8` and the standard streams given a UTF-8 converter, as on macOS; zstr's `strerror_r` chosen by the C library instead of by `_GNU_SOURCE`, and its message cut only where a zero is found (`software/patches/freeling-4.2-musl-zstr.patch`) | FreeLing 4.2 neither built nor ran on Alpine Linux: musl's C++ library knows no named locales and its classic locale reads bytes, not UTF-8; g++ always defines `_GNU_SOURCE`, so zstr took the GNU `strerror_r`, which musl does not have |
 
-Changes 9a to 9f take effect only on Windows with GCC; on Linux and macOS a tree with them builds exactly as one without them. Each patch in `software/patches/` has a README with the code, the sha256 of every file it changes, how to apply it, and how to check an installed library for it.
+Changes 9a to 9f take effect only on Windows with GCC, and change 18 only on the musl C library (or chooses by the C library); elsewhere a tree with them builds exactly as one without them. Each patch in `software/patches/` has a README with the code, the sha256 of every file it changes, how to apply it, and how to check an installed library for it.
 
 ### Build options
 

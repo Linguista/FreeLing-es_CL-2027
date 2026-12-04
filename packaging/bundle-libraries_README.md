@@ -1,6 +1,6 @@
 # bundle-libraries_README.md
 
-Documents `bundle-libraries.sh` 1.0.0.
+Documents `bundle-libraries.sh` 1.1.0.
 
 ## Purpose
 
@@ -43,4 +43,5 @@ Linux (bash, patchelf, binutils' readelf, ldd, ldconfig, file, gcc where ICU's d
 
 ## Changelog
 
+- 1.1.0 (261204): Alpine Linux: the libraries looked for in `/lib`, `/usr/lib` and the like where there is no ldconfig cache (musl), and their package and licenses found with apk.
 - 1.0.0 (261126): first version: Linux (rpm, dpkg, pacman) and macOS; `RELOCATABLE=yes`; an empty `libicudata` stub filled from ICU's data file (openSUSE); a missing license file never stops it.
