@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VERSION 1.9.1
+# VERSION 1.10.0
 #
 # test-freeling.sh -- checks an installed FreeLing es-CL 2027 package: the
 # library has the name-class change, the probability columns and the
@@ -42,6 +42,8 @@
 # itself, with FREELINGSHARE set as analyze.bat sets it; the library is
 # libfreeling.dll, whose wide strings are 16-bit; es/locucions.dat is a
 # copy of es-cl/locucions.dat (Windows has no symbolic links in a zip).
+# Where the strings first on the PATH has no -e (LLVM's), /usr/bin/strings
+# (GNU's) is used.
 
 set -euo pipefail
 prefix="${PREFIX:-/usr/local}"
@@ -50,6 +52,11 @@ lib="$prefix/lib/libfreeling.so"
 [ -e "$lib" ] || lib="$prefix/lib/libfreeling.dll"
 share="$prefix/share/freeling"
 wide=L
+# GNU's strings, which reads wide strings (-e): LLVM's, first on the PATH in
+# MSYS2's CLANG toolchains (Windows on ARM), has no -e
+if ! command strings -e l /dev/null >/dev/null 2>&1 && [ -x /usr/bin/strings ]; then
+    strings() { /usr/bin/strings "$@"; }
+fi
 if [ -e "$prefix/bin/analyzer.exe" ]; then
     windows=yes
     wide=l

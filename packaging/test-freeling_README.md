@@ -1,6 +1,6 @@
 # test-freeling_README.md
 
-Documents `test-freeling.sh` 1.9.1.
+Documents `test-freeling.sh` 1.10.0.
 
 ## Purpose
 
@@ -48,6 +48,7 @@ Linux, macOS, and Windows in MSYS2's UCRT64 shell. bash, binutils (strings, read
 
 ## Changelog
 
+- 1.10.0 (261205): where the `strings` first on the PATH has no `-e` (LLVM's, in MSYS2's CLANGARM64 toolchain for Windows on ARM), GNU's `/usr/bin/strings` reads the library's wide strings.
 - 1.9.1 (261203): the analysis-level check reads "vino de la casa ." instead of "Vino de Santiago.", in which FreeLing's name recognizer joined Vino_de_Santiago into one token, so that de never appeared and the check failed on every system.
 - 1.9.0 (261203): the defaults (dates and quantities off in every es-cl config, and the exact output above for `es-cl.cfg` and `es-cl-speech.cfg`), the option `NumbersLemma` (`--numlemma form`, and `words` refused), and the analysis level of a config.
 - 1.8.0 (261126): FreeLing Old must parse "Et dixo el rey." (`es-old.cfg`, `--outlv dep`: rey the object of dixo); on Linux and macOS every ICU and Boost library must load from FreeLing's own copies in `PREFIX/lib/freeling-es-cl`.
