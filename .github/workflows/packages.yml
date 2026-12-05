@@ -14,8 +14,9 @@ name: Build FreeLing es-CL packages
 # tarball instead of a package: FreeLing built against Homebrew's Boost and
 # ICU, which it then carries, installed in /usr/local/freeling-es-cl-2027,
 # checked on the machine that built it with Homebrew's ICU and Boost
-# removed, and attached to the release. Windows (x86-64) gets a zip:
-# FreeLing built with MSYS2's UCRT64 toolchain, with the libraries it needs
+# removed, and attached to the release. Windows (x86-64 and 64-bit ARM) gets
+# a zip: FreeLing built with MSYS2's UCRT64 toolchain (x86-64) or its
+# CLANGARM64 toolchain (ARM), with the libraries it needs
 # beside its programs, checked where it was built and again unpacked
 # elsewhere through analyze.bat. Alpine Linux (x86-64 and 64-bit ARM) gets
 # an apk package made with Alpine's own abuild (packaging/make-apk.sh):
@@ -28,6 +29,17 @@ name: Build FreeLing es-CL packages
 on:
   release:
     types: [published]
+  # Pushing a tag that is a date (261205, 261205b) builds a release too: the
+  # privacy job publishes the release for the tag, and every job attaches its
+  # checked packages to it, as on a release published by hand.
+  # A push to a branch named ci/... makes test packages, as a run started by
+  # hand does, without a release.
+  push:
+    branches:
+      - "ci/**"
+    tags:
+      - "[0-9][0-9][0-9][0-9][0-9][0-9]"
+      - "[0-9][0-9][0-9][0-9][0-9][0-9][a-z]"
   workflow_dispatch:
     inputs:
       test_only:
@@ -42,6 +54,12 @@ on:
 permissions:
   contents: write
   actions: read
+
+env:
+  # The release's tag, from a release published by hand or from a pushed tag;
+  # empty for a run started by hand (test packages).
+  RELEASE_TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || (github.ref_type == 'tag' && github.ref_name || '') }}
+  IS_RELEASE: ${{ github.event_name == 'release' || github.ref_type == 'tag' }}
 
 jobs:
   # Nothing is built if any file of the repository, or the last commit's
@@ -104,6 +122,14 @@ jobs:
           sys.exit(found)
           PY
 
+      - name: Publish the release of a pushed tag
+        if: github.ref_type == 'tag' && github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: FreeLing es-CL 2027 v${{ github.ref_name }}
+          body: "FreeLing 4.2 with FreeLing es-CL 2027, release ${{ github.ref_name }}. The packages are attached as each one is built and checked; the README tells which one to download for each system."
+
   build:
     needs: privacy
     if: inputs.test_only == '' && inputs.only == ''
@@ -122,7 +148,8 @@ jobs:
         # the en_US.UTF-8 locale, FreeLing's default. el9 and el10 serve Red
         # Hat Enterprise Linux, AlmaLinux, Rocky Linux and Oracle Linux; the
         # Ubuntu packages serve Linux Mint, Pop!_OS and the other systems
-        # built on Ubuntu. Arch Linux has no official container for ARM.
+        # built on Ubuntu. Arch Linux has no official container for ARM: Arch
+        # Linux ARM's is the one kept by menci/archlinuxarm.
         include:
           - {image: "fedora:45", id: fedora45, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: dnf, packager: "rpm", suffix: ".fc45", extra: "glibc-langpack-en"}
           - {image: "fedora:45", id: fedora45, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: dnf, packager: "rpm", suffix: ".fc45", extra: "glibc-langpack-en"}
@@ -149,6 +176,7 @@ jobs:
           - {image: "ubuntu:22.04", id: ubuntu2204, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: apt, packager: "deb", suffix: "~ubuntu22.04", extra: "locales"}
           - {image: "ubuntu:22.04", id: ubuntu2204, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: apt, packager: "deb", suffix: "~ubuntu22.04", extra: "locales"}
           - {image: "archlinux:latest", id: archlinux, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: pacman, packager: "archlinux", suffix: "", extra: ""}
+          - {image: "menci/archlinuxarm:latest", id: archlinux, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: pacman, packager: "archlinux", suffix: "", extra: ""}
           - {image: "almalinux:9", id: linux-generic, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: generic, packager: "", suffix: "", extra: ""}
           - {image: "almalinux:9", id: linux-generic, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: generic, packager: "", suffix: "", extra: ""}
     runs-on: ${{ matrix.runner }}
@@ -209,7 +237,7 @@ jobs:
 
       - name: Make the package
         run: |
-          tag="${{ github.event.release.tag_name }}"
+          tag="${{ env.RELEASE_TAG }}"
           if [ -z "$tag" ]; then
             rel="0.${{ github.run_number }}"
           elif printf '%s' "$tag" | grep -qE '^[0-9]{6}[a-z]?$'; then
@@ -278,6 +306,7 @@ jobs:
           - {image: "ubuntu:22.04", id: ubuntu2204, arch: x86_64, runner: ubuntu-latest, family: apt, stable: freeling-es-cl_ubuntu22.04_amd64.deb}
           - {image: "ubuntu:22.04", id: ubuntu2204, arch: aarch64, runner: ubuntu-24.04-arm, family: apt, stable: freeling-es-cl_ubuntu22.04_arm64.deb}
           - {image: "archlinux:latest", id: archlinux, arch: x86_64, runner: ubuntu-latest, family: pacman, stable: freeling-es-cl-x86_64.pkg.tar.zst}
+          - {image: "menci/archlinuxarm:latest", id: archlinux, arch: aarch64, runner: ubuntu-24.04-arm, family: pacman, stable: freeling-es-cl-aarch64.pkg.tar.zst}
           - {image: "ubuntu:22.04", id: linux-generic, arch: x86_64, runner: ubuntu-latest, family: generic, stable: freeling-es-cl-2027-linux-x86_64.tar.gz}
           - {image: "ubuntu:22.04", id: linux-generic, arch: aarch64, runner: ubuntu-24.04-arm, family: generic, stable: freeling-es-cl-2027-linux-aarch64.tar.gz}
     runs-on: ${{ matrix.runner }}
@@ -340,11 +369,11 @@ jobs:
           packaging/test-freeling.sh
 
       - name: The stable name
-        if: github.event_name == 'release'
+        if: env.IS_RELEASE == 'true'
         run: cp "dist/$(ls dist | head -1)" "dist/${{ matrix.stable }}"
 
       - name: Attach it to the release
-        if: github.event_name == 'release'
+        if: env.IS_RELEASE == 'true'
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*
@@ -380,7 +409,7 @@ jobs:
       - name: The package release
         id: rel
         run: |
-          tag="${{ github.event.release.tag_name }}"
+          tag="${{ env.RELEASE_TAG }}"
           if [ -z "$tag" ]; then
             rel="${{ github.run_number }}"
           elif printf '%s' "$tag" | grep -qE '^[0-9]{6}[a-z]?$'; then
@@ -443,7 +472,7 @@ jobs:
           compression-level: 0
 
       - name: The stable name
-        if: github.event_name == 'release'
+        if: env.IS_RELEASE == 'true'
         run: |
           mkdir -p dist
           cp /mnt/alpine/dist/freeling-es-cl-alpine-*.apk dist/
@@ -457,7 +486,7 @@ jobs:
           done
 
       - name: Attach it to the release
-        if: github.event_name == 'release'
+        if: env.IS_RELEASE == 'true'
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*
@@ -536,14 +565,14 @@ jobs:
 
       - name: Make the tarball
         run: |
-          tag="${{ github.event.release.tag_name }}"
+          tag="${{ env.RELEASE_TAG }}"
           [ -n "$tag" ] || tag="0.${{ github.run_number }}"
           mkdir -p "$PREFIX/share/doc/freeling-es-cl"
           cp README.md LICENSE BUILD-REPORT.md CHANGELOG.tsv "$PREFIX/share/doc/freeling-es-cl/"
           mkdir -p dist
           tar -C / -czf "dist/freeling-es-cl-2027-$tag-${{ matrix.id }}.tar.gz" "${PREFIX#/}"
           # the stable name, the same in every release (releases/latest/download/...)
-          [ "${{ github.event_name }}" = release ] && cp "dist/freeling-es-cl-2027-$tag-${{ matrix.id }}.tar.gz" "dist/freeling-es-cl-2027-${{ matrix.id }}.tar.gz"
+          [ "${{ env.IS_RELEASE }}" = true ] && cp "dist/freeling-es-cl-2027-$tag-${{ matrix.id }}.tar.gz" "dist/freeling-es-cl-2027-${{ matrix.id }}.tar.gz"
           ls -l dist
 
       - uses: actions/upload-artifact@v6
@@ -553,7 +582,7 @@ jobs:
           compression-level: 0
 
       - name: Attach it to the release
-        if: github.event_name == 'release'
+        if: env.IS_RELEASE == 'true'
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*
@@ -569,7 +598,16 @@ jobs:
   windows:
     needs: privacy
     if: inputs.test_only == '' && inputs.only == ''
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # x86-64 with MSYS2's UCRT64 toolchain (GCC); 64-bit ARM (Windows on
+        # ARM: Snapdragon laptops and the like) with its CLANGARM64 toolchain
+        # (Clang), on GitHub's Windows 11 ARM machines.
+        include:
+          - {arch: x86_64, runner: windows-latest, msystem: UCRT64, pkg: mingw-w64-ucrt-x86_64, cc: gcc, libdir: ucrt64}
+          - {arch: arm64, runner: windows-11-arm, msystem: CLANGARM64, pkg: mingw-w64-clang-aarch64, cc: clang, libdir: clangarm64}
+    runs-on: ${{ matrix.runner }}
     defaults:
       run:
         shell: msys2 {0}
@@ -583,15 +621,15 @@ jobs:
 
       - uses: msys2/setup-msys2@v2
         with:
-          msystem: UCRT64
+          msystem: ${{ matrix.msystem }}
           update: true
           install: >-
-            mingw-w64-ucrt-x86_64-gcc
-            mingw-w64-ucrt-x86_64-cmake
-            mingw-w64-ucrt-x86_64-ninja
-            mingw-w64-ucrt-x86_64-boost
-            mingw-w64-ucrt-x86_64-icu
-            mingw-w64-ucrt-x86_64-zlib
+            ${{ matrix.pkg }}-${{ matrix.cc }}
+            ${{ matrix.pkg }}-cmake
+            ${{ matrix.pkg }}-ninja
+            ${{ matrix.pkg }}-boost
+            ${{ matrix.pkg }}-icu
+            ${{ matrix.pkg }}-zlib
             patch curl tar gzip coreutils sed grep diffutils binutils zip
 
       - name: Get FreeLing 4.2's source
@@ -614,7 +652,7 @@ jobs:
             -DPORTABLE=ON \
             -DBoost_USE_STATIC_LIBS=OFF \
             -DCMAKE_SHARED_LINKER_FLAGS="-Wl,--export-all-symbols" \
-            -DCMAKE_CXX_FLAGS="-Wno-template-body" \
+            -DCMAKE_CXX_FLAGS="$([ "${{ matrix.cc }}" = gcc ] && echo -Wno-template-body)" \
             -DCMAKE_C_FLAGS="-std=gnu17"
           ninja -C build > build.log 2>&1 || { grep -E "^FAILED|error:|undefined reference" build.log | head -100 || true; tail -40 build.log; exit 1; }
           ninja -C build install > install.log 2>&1 || { tail -60 install.log; exit 1; }
@@ -629,20 +667,20 @@ jobs:
         run: |
           p="$PWD/stage/freeling-es-cl-2027"
           export PATH="$p/lib:$PATH"
-          ldd "$p"/bin/*.exe "$p"/lib/*.dll | awk '$3 ~ /^\/ucrt64\/bin\// {print $3}' | sort -u > msys2-dlls.txt
+          ldd "$p"/bin/*.exe "$p"/lib/*.dll | awk -v d="/${{ matrix.libdir }}/bin/" 'index($3, d) == 1 {print $3}' | sort -u > msys2-dlls.txt
           cat msys2-dlls.txt
           [ -s msys2-dlls.txt ] || { echo "no library of MSYS2 found"; exit 1; }
           xargs -a msys2-dlls.txt cp -t "$p/bin/"
 
       - name: Make the zip
         run: |
-          tag="${{ github.event.release.tag_name }}"
+          tag="${{ env.RELEASE_TAG }}"
           [ -n "$tag" ] || tag="0.${{ github.run_number }}"
           p=stage/freeling-es-cl-2027
           mkdir -p "$p/share/doc/freeling-es-cl"
           cp README.md LICENSE BUILD-REPORT.md CHANGELOG.tsv "$p/share/doc/freeling-es-cl/"
           mkdir -p dist
-          (cd stage && zip -qr "../dist/freeling-es-cl-2027-$tag-windows-x86_64.zip" freeling-es-cl-2027)
+          (cd stage && zip -qr "../dist/freeling-es-cl-2027-$tag-windows-${{ matrix.arch }}.zip" freeling-es-cl-2027)
           ls -l dist
 
       - name: Check the zip from Windows' own shell, without MSYS2
@@ -695,16 +733,16 @@ jobs:
 
       - uses: actions/upload-artifact@v6
         with:
-          name: package-windows-x86_64
+          name: package-windows-${{ matrix.arch }}
           path: dist/*
           compression-level: 0
 
       - name: The stable name
-        if: github.event_name == 'release'
-        run: cp "$(ls dist/*.zip | head -1)" dist/freeling-es-cl-2027-windows-x86_64.zip
+        if: env.IS_RELEASE == 'true'
+        run: cp "$(ls dist/*.zip | head -1)" dist/freeling-es-cl-2027-windows-${{ matrix.arch }}.zip
 
       - name: Attach it to the release
-        if: github.event_name == 'release'
+        if: env.IS_RELEASE == 'true'
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*
