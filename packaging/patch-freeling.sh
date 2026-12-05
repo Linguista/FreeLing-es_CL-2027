@@ -101,7 +101,12 @@
 #        chooses by the C library, so nothing changes elsewhere;
 #  19    the analyze script starts with "#!/usr/bin/env bash" instead of
 #        "#!/bin/bash", which FreeBSD (bash in /usr/local/bin) does not
-#        have; every other system finds the same bash.
+#        have; every other system finds the same bash;
+#  20    FreeBSD reads and writes UTF-8 as macOS does: both have LLVM's C++
+#        library, whose wide streams read bytes unless they are given a
+#        UTF-8 converter, so util.cc's code for macOS (the converter on the
+#        streams and the files, the case of a letter from the locale) is
+#        used on FreeBSD too; nothing changes elsewhere.
 # Every change must apply exactly as expected, or the script stops.
 #
 # Usage: patch-freeling.sh FREELING_SOURCE_DIR NP_CLASSES_PATCH KNOWN_ROOTS_PATCH \
@@ -363,5 +368,11 @@ c=src/main/sample_analyzer/analyze
 echo "590698dc76d6706dba84a095a148944e3a935403f07372b05e757e1883c00ae8  $c" | sha256sum -c --quiet - || fail "$c: not FreeLing 4.2's"
 sed -i '1s|^#!/bin/bash$|#!/usr/bin/env bash|' "$c"
 [ "$(head -1 "$c")" = '#!/usr/bin/env bash' ] || fail "$c: the bash line did not change"
+
+# 20: FreeBSD reads and writes UTF-8 as macOS does (LLVM's C++ library).
+c=src/libfreeling/util.cc
+[ "$(grep -c 'defined MACOSX' "$c")" -eq 6 ] || fail "$c: not the six places of macOS's code"
+sed -i 's/defined MACOSX/(defined MACOSX || defined __FreeBSD__)/g' "$c"
+[ "$(grep -c 'defined MACOSX || defined __FreeBSD__' "$c")" -eq 6 ] || fail "$c: the FreeBSD change did not apply"
 
 echo "patch-freeling.sh: every change applied"

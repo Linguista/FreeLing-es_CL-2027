@@ -43,6 +43,10 @@ The seven files of change 14, and `mem.cc` and dynet's `CMakeLists.txt`, must be
 
 FreeLing's `analyze` script (`src/main/sample_analyzer/analyze`, which must be FreeLing 4.2's by sha256) starts with `#!/bin/bash`. FreeBSD keeps bash in `/usr/local/bin`, so the line becomes `#!/usr/bin/env bash`, which finds the same bash on every other system.
 
+## Change 20
+
+FreeBSD, like macOS, has LLVM's C++ library, whose wide streams read bytes unless they are given a UTF-8 converter: FreeLing on FreeBSD read "está" as two bytes and two words. `src/libfreeling/util.cc` has six places of code for macOS (the converter on the standard streams and on every file, and the case of a letter taken from the locale); each `defined MACOSX` becomes `(defined MACOSX || defined __FreeBSD__)`, so FreeBSD uses the same code. Nothing changes on any other system.
+
 ## What it checks
 
 The three files the name-class patch changes (`np.cc`, `np.h`, `nec.cc`) and the two the known-roots patch changes (`suffixes.cc`, `suffixes.h`) must be FreeLing 4.2's, by sha256, and every line it edits must be there exactly as in FreeLing 4.2; after the known-roots patch, `suffixes.cc` and `suffixes.h` must have the sha256 its README gives. The language and variant lists must be FreeLing 4.2's, the English, Portuguese and Argentine folders and the fifteen other configs must be there, and afterwards `data/` must hold only `common`, `config` and `es`, and `data/config` only `es-cl.cfg`, `es-old.cfg`, `es.cfg` and `ident.cfg` (FreeLing's language identifier, which `common/lang_ident` serves). Anything else stops it with a message and exit 1, so it never half-patches a different source. Run it once, on a freshly unpacked tree.
@@ -80,7 +84,7 @@ Linux, macOS (with GNU sed first in `PATH`), and Windows in MSYS2's shell. bash,
 
 ## Changelog
 
-- 1.9.0 (261205): change 19, the `analyze` script starts with `#!/usr/bin/env bash` (FreeBSD keeps bash in `/usr/local/bin`); change 16 on Windows on ARM: dynet's aligned memory with `_aligned_malloc` and `_aligned_free`, since `_mm_malloc` exists only on x86 there too (MSYS2's CLANGARM64 failed with "use of undeclared identifier '_mm_malloc'").
+- 1.9.0 (261205): change 20, FreeBSD reads and writes UTF-8 with macOS's code in `util.cc` (both have LLVM's C++ library); change 19, the `analyze` script starts with `#!/usr/bin/env bash` (FreeBSD keeps bash in `/usr/local/bin`); change 16 on Windows on ARM: dynet's aligned memory with `_aligned_malloc` and `_aligned_free`, since `_mm_malloc` exists only on x86 there too (MSYS2's CLANGARM64 failed with "use of undeclared identifier '_mm_malloc'").
 - 1.8.0 (261204): change 18, the musl C library (Alpine Linux): the locale in `util.cc` (the C library set to `C.UTF-8`, the streams given a UTF-8 converter, as on macOS) and zstr's `strerror_r` chosen by the C library (`software/patches/freeling-4.2-musl-zstr.patch`, found beside the script); each takes effect only on musl, or chooses by the C library.
 - 1.7.0 (261203): changes 14 to 17: the numbers-lemma patch from a sixth argument, the analysis levels of a config, 64-bit ARM, and the `PORTABLE` option with CMake 3.5 for dynet; the files they change checked by sha256 before, and the patch's after.
 - 1.6.0 (261126): change 13: FreeLing Old's config names the parser's files where FreeLing 4.2 has them (`es/chunker/grammar-chunk.dat`, `es/dep_txala/dependences.dat`), so FreeLing Old parses; the config checked by sha256 before and after.
