@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VERSION 1.6.0
+# VERSION 1.7.0
 #
 # build-freeling.sh -- builds FreeLing 4.2 with the changes of
 # FreeLing es-CL 2027, installs it into /usr/local together with the
@@ -15,7 +15,8 @@
 # found with rpm (Fedora, openSUSE, the Red Hat family), dpkg (Debian,
 # Ubuntu), pacman (Arch Linux) or apk (Alpine Linux, whose musl C library
 # has no ldconfig cache: the libraries are looked for in /lib, /usr/lib and
-# the like), under every name a library has (on
+# the like) or pkg (FreeBSD, whose base system in /lib and /usr/lib is no
+# package and is left out), under every name a library has (on
 # merged-/usr systems such as Debian 12 a package may record /lib/... while
 # the file's real path is /usr/lib/...). FreeLing is built with PORTABLE=ON
 # (patch-freeling.sh, change 17), so the packages run on any processor of
@@ -41,7 +42,7 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(dirname "$here")"
 tarball="$(realpath "${1:?FreeLing-src-4.2.tar.gz}")"
-jobs="${JOBS:-$(nproc)}"
+jobs="${JOBS:-$(nproc 2>/dev/null || sysctl -n hw.ncpu)}"
 prefix="${PREFIX:-/usr/local}"
 share="$prefix/share/freeling"
 work="${WORK:-/tmp/freeling-build}"
@@ -104,7 +105,7 @@ comm -13 "$work/before.txt" "$work/after.txt" > "$work/new.txt"
 own="$(grep -E '/lib/(freeling-es-cl/)?[^/]*\.so' "$work/new.txt" | xargs -r -n1 basename | sort -u)"
 needed="$(grep -v '/share/' "$work/new.txt" | while read -r f; do
         [ -f "$f" ] && [ ! -L "$f" ] && file -b "$f" | grep -q '^ELF' && readelf -d "$f"
-    done | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | sort -u)"
+    done | sed -n 's/.*NEEDED.*\[\(.*\)\]/\1/p' | sort -u)"
 # The package that holds a library, tried under the path ldconfig gives,
 # its real path, and each with /usr added or taken away.
 apk_owner() {   # Alpine Linux: the package that holds a file, and its version
@@ -139,6 +140,8 @@ owner_of() {
             dpkg -S "$p" | head -1 | cut -d: -f1; return 0
         elif command -v apk >/dev/null 2>&1 && [ -n "$(apk_owner "$p")" ]; then
             apk_owner "$p" | sed -E 's/-[0-9][^-]*-r[0-9]+$//'; return 0
+        elif [ "$(uname -s)" = FreeBSD ] && pkg which -q "$p" >/dev/null 2>&1; then
+            pkg which -q "$p" | head -1 | sed 's/-[^-]*$//'; return 0
         fi
     done
     return 1
@@ -148,11 +151,13 @@ for lib in $needed; do
     grep -qx "$lib" <<<"$own" && continue
     path="$(system_library "$lib")"
     [ -n "$path" ] || { echo "no system library for $lib" >&2; exit 1; }
+    # FreeBSD's base system (/lib, /usr/lib) is not made of packages
+    if [ "$(uname -s)" = FreeBSD ]; then case "$path" in /lib/*|/usr/lib/*) continue ;; esac; fi
     owner_of "$path" || { echo "no package holds $path" >&2; exit 1; }
 done | sort -u >> "$repo/pkgdeps.txt"
 echo "dependencies:"
 sed 's/^/  /' "$repo/pkgdeps.txt"
-[ -s "$repo/pkgdeps.txt" ] || { echo "no dependencies found" >&2; exit 1; }
+[ -s "$repo/pkgdeps.txt" ] || [ "$(uname -s)" = FreeBSD ] || { echo "no dependencies found" >&2; exit 1; }
 
 # Everything the install added, moved into pkgroot/.
 mkdir -p "$repo/pkgroot" "$repo/pkgetc"

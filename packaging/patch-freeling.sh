@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VERSION 1.8.0
+# VERSION 1.9.0
 #
 # patch-freeling.sh -- applies to an unpacked FreeLing 4.2 source tree the
 # changes FreeLing es-CL 2027 is built with:
@@ -82,7 +82,9 @@
 #        overrode InputLevel and OutputLevel set in a config file (a level
 #        given on the command line still wins);
 #  16    64-bit ARM: dynet's aligned memory with posix_memalign where
-#        mm_malloc.h (x86 only) does not exist, and analyzer::safe_getline
+#        mm_malloc.h (x86 only) does not exist, and on Windows on ARM with
+#        _aligned_malloc, since _mm_malloc is x86 only there too (MSYS2's
+#        CLANGARM64: "use of undeclared identifier '_mm_malloc'"), and analyzer::safe_getline
 #        keeps each character in the stream buffer's int_type, so that it
 #        compiles where wchar_t is unsigned;
 #  17    packages that run on other machines: a CMake option PORTABLE (off
@@ -96,7 +98,10 @@
 #        strerror_r chosen by the C library, not by _GNU_SOURCE, which g++
 #        always defines (software/patches/freeling-4.2-musl-zstr.patch,
 #        found beside this script). Each takes effect only on musl, or
-#        chooses by the C library, so nothing changes elsewhere.
+#        chooses by the C library, so nothing changes elsewhere;
+#  19    the analyze script starts with "#!/usr/bin/env bash" instead of
+#        "#!/bin/bash", which FreeBSD (bash in /usr/local/bin) does not
+#        have; every other system finds the same bash.
 # Every change must apply exactly as expected, or the script stops.
 #
 # Usage: patch-freeling.sh FREELING_SOURCE_DIR NP_CLASSES_PATCH KNOWN_ROOTS_PATCH \
@@ -315,10 +320,11 @@ sed -i 's/("inplv",po::wvalue<freeling::AnalysisLevel>(&invoke_opt.InputLevel)->
 
 # 16: 64-bit ARM.
 c=src/libdynet/dynet/mem.cc
-sed -i -z 's|#if !_WINDOWS\n#include <mm_malloc.h>\n#endif|#if !_WINDOWS\n#if defined(__x86_64__) \|\| defined(__i386__)\n#include <mm_malloc.h>\n#else\n#define DYNET_POSIX_MEMALIGN 1\n#endif\n#endif|' "$c"
-sed -i 's|^  void\* ptr = _mm_malloc(n, align);$|#if DYNET_POSIX_MEMALIGN\n  void* ptr = nullptr;\n  if (posix_memalign(\&ptr, align, n) != 0) ptr = nullptr;\n#else\n  void* ptr = _mm_malloc(n, align);\n#endif|;
-        s|^  _mm_free(mem);$|#if DYNET_POSIX_MEMALIGN\n  std::free(mem);\n#else\n  _mm_free(mem);\n#endif|' "$c"
+sed -i -z 's|#if !_WINDOWS\n#include <mm_malloc.h>\n#endif|#if !_WINDOWS\n#if defined(__x86_64__) \|\| defined(__i386__)\n#include <mm_malloc.h>\n#else\n#define DYNET_POSIX_MEMALIGN 1\n#endif\n#elif !(defined(__x86_64__) \|\| defined(__i386__))\n#include <malloc.h>\n#define DYNET_WIN_ALIGNED 1\n#endif|' "$c"
+sed -i 's|^  void\* ptr = _mm_malloc(n, align);$|#if DYNET_POSIX_MEMALIGN\n  void* ptr = nullptr;\n  if (posix_memalign(\&ptr, align, n) != 0) ptr = nullptr;\n#elif DYNET_WIN_ALIGNED\n  void* ptr = _aligned_malloc(n, align);\n#else\n  void* ptr = _mm_malloc(n, align);\n#endif|;
+        s|^  _mm_free(mem);$|#if DYNET_POSIX_MEMALIGN\n  std::free(mem);\n#elif DYNET_WIN_ALIGNED\n  _aligned_free(mem);\n#else\n  _mm_free(mem);\n#endif|' "$c"
 [ "$(grep -c 'DYNET_POSIX_MEMALIGN' "$c")" -eq 3 ] || fail "$c: the ARM memory change did not apply"
+[ "$(grep -c 'DYNET_WIN_ALIGNED' "$c")" -eq 3 ] || fail "$c: the Windows ARM memory change did not apply"
 c=src/libfreeling/analyzer.cc
 sed -i -z 's|    wchar_t c = sb->sbumpc();\n    switch (c) {\n    case L'"'"'\\n'"'"':\n      return is;\n    case L'"'"'\\r'"'"':\n      if(sb->sgetc() == '"'"'\\n'"'"') sb->sbumpc();\n      return is;\n    case L'"'"'\\uFFFF'"'"':\n    case EOF:\n      // Also handle the case when the last line has no line ending\n      if (t.empty()) is.setstate(std::ios::eofbit);\n      return is;\n    default:\n      t += (wchar_t) c;\n    }|    std::wstreambuf::int_type c = sb->sbumpc();\n    if (c == std::wstreambuf::traits_type::eof() or c == (std::wstreambuf::int_type) 0xFFFF) {\n      // Also handle the case when the last line has no line ending\n      if (t.empty()) is.setstate(std::ios::eofbit);\n      return is;\n    }\n    else if (c == (std::wstreambuf::int_type) L'"'"'\\n'"'"') {\n      return is;\n    }\n    else if (c == (std::wstreambuf::int_type) L'"'"'\\r'"'"') {\n      if (sb->sgetc() == (std::wstreambuf::int_type) L'"'"'\\n'"'"') sb->sbumpc();\n      return is;\n    }\n    else {\n      t += (wchar_t) c;\n    }|' "$c"
 grep -q 'std::wstreambuf::int_type c = sb->sbumpc();' "$c" && ! grep -q 'case EOF:' "$c" || fail "$c: the safe_getline change did not apply"
@@ -351,5 +357,11 @@ c=src/zstr/strict_fstream.hpp
 echo "7506386f84873f6e10af8dec58a148b94b24778a9a08ad35cc74cae2553aab0a  $c" | sha256sum -c --quiet - || fail "$c: not FreeLing 4.2's"
 patch -p1 --forward --batch < "$musl_patch"
 echo "a1e691a36e476807dff043abfde342c446162fee435e142f64bb23f500efcfdd  $c" | sha256sum -c --quiet - || fail "$c: the strerror_r change did not apply"
+
+# 19: the analyze script found where bash is not /bin/bash (FreeBSD).
+c=src/main/sample_analyzer/analyze
+echo "590698dc76d6706dba84a095a148944e3a935403f07372b05e757e1883c00ae8  $c" | sha256sum -c --quiet - || fail "$c: not FreeLing 4.2's"
+sed -i '1s|^#!/bin/bash$|#!/usr/bin/env bash|' "$c"
+[ "$(head -1 "$c")" = '#!/usr/bin/env bash' ] || fail "$c: the bash line did not change"
 
 echo "patch-freeling.sh: every change applied"

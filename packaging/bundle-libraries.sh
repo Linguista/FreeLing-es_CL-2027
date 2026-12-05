@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VERSION 1.1.0
+# VERSION 1.2.0
 #
 # bundle-libraries.sh -- copies into an installed FreeLing the ICU and Boost
 # libraries its programs and libraries were built against, and makes them
@@ -41,7 +41,7 @@ os="$(uname -s)"
 own=()
 while IFS= read -r f; do
     case "$os" in
-        Linux)  file -b "$f" | grep -q '^ELF' && own+=("$f") ;;
+        Linux|FreeBSD) file -b "$f" | grep -q 'ELF' && own+=("$f") ;;
         Darwin) file -b "$f" | grep -q 'Mach-O' && own+=("$f") ;;
     esac
 done < <(find "$prefix/bin" "$prefix/lib" -maxdepth 1 -type f | sort)
@@ -108,6 +108,13 @@ licenses_of() {   # the license files of the package that holds a library
         pkg="$(printf '%s' "$full" | sed -E 's/-[0-9][^-]*-r[0-9]+$//')"; ver="${full#"$pkg"-}"
         mkdir -p "$docs/licenses/$pkg"
         if [ -d "/usr/share/licenses/$pkg" ]; then cp -f /usr/share/licenses/"$pkg"/* "$docs/licenses/$pkg/" 2>/dev/null || true; fi
+    elif [ "$os" = FreeBSD ] && pkg which -q "$path" >/dev/null 2>&1; then
+        local full; full="$(pkg which -q "$path" | head -1)"
+        pkg="${full%-*}"; ver="${full##*-}"
+        mkdir -p "$docs/licenses/$pkg"
+        for d in "/usr/local/share/licenses/$full" "/usr/local/share/doc/$pkg"; do
+            if [ -d "$d" ]; then find "$d" -maxdepth 1 -type f \( -iname 'LICENSE*' -o -iname 'COPYING*' -o -iname '*.LICENSE' \) -exec cp -f {} "$docs/licenses/$pkg/" \; ; fi
+        done
     elif [ "$os" = Darwin ]; then
         local keg; keg="$(cd "$(dirname "$path")/.." && pwd -P)"
         pkg="$(basename "$(dirname "$keg")")"; ver="$(basename "$keg")"
@@ -132,9 +139,9 @@ licenses_of() {   # the license files of the package that holds a library
     printf '%s\t%s\n' "$pkg" "$ver"
 }
 
-if [ "$os" = Linux ]; then
+if [ "$os" = Linux ] || [ "$os" = FreeBSD ]; then
     command -v patchelf >/dev/null || fail "patchelf is needed"
-    needed() { readelf -d "$1" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p'; }
+    needed() { readelf -d "$1" | sed -n 's/.*NEEDED.*\[\(.*\)\]/\1/p'; }
     queue=()
     for f in "${own[@]}"; do while read -r n; do wanted "$n" && queue+=("$n"); done < <(needed "$f"); done
     seen=" "

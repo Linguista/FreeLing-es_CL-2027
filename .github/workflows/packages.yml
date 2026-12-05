@@ -6,22 +6,26 @@ name: Build FreeLing es-CL packages
 # (packaging/bundle-libraries.sh), so that an upgrade of the system cannot
 # break it. Each package is then installed in a fresh container of the same
 # distribution, whose own ICU and Boost are removed, and checked
-# (packaging/test-freeling.sh); only checked packages are attached to a
-# release. The package release is the release's tag, which must be a date,
+# (packaging/test-freeling.sh); only checked packages are kept for a
+# release (artifacts named checked-...), which its author attaches. The
+# package release is the release's tag, which must be a date,
 # YYMMDD, with an optional letter for a second release that day (261112,
 # 261112b); a run started by hand makes test packages, 0.<run number>, which
 # sort before every release. macOS (Apple silicon and Intel) gets a
 # tarball instead of a package: FreeLing built against Homebrew's Boost and
 # ICU, which it then carries, installed in /usr/local/freeling-es-cl-2027,
 # checked on the machine that built it with Homebrew's ICU and Boost
-# removed, and attached to the release. Windows (x86-64 and 64-bit ARM) gets
+# removed, and kept for the release. Windows (x86-64, 64-bit ARM and
+# 32-bit x86) gets
 # a zip: FreeLing built with MSYS2's UCRT64 toolchain (x86-64) or its
-# CLANGARM64 toolchain (ARM), with the libraries it needs
+# CLANGARM64 toolchain (ARM) or its MINGW32 toolchain (32-bit), with the
+# libraries it needs
 # beside its programs, checked where it was built and again unpacked
 # elsewhere through analyze.bat. Alpine Linux (x86-64 and 64-bit ARM) gets
 # an apk package made with Alpine's own abuild (packaging/make-apk.sh):
 # FreeLing in /opt/freeling-es-cl-2027 with its own ICU and Boost, checked
-# in a fresh Alpine container. Run by hand with "only" set to alpine, only
+# in a fresh Alpine container. 32-bit Linux (i686 and armv7) and FreeBSD
+# (x86-64 and 64-bit ARM) get tarballs like the generic Linux one. Run by hand with "only" set to alpine, only
 # the Alpine package is built. Run by hand with
 # "test only" set to the number of an earlier run, only the checks are run,
 # on that run's packages.
@@ -29,25 +33,23 @@ name: Build FreeLing es-CL packages
 on:
   release:
     types: [published]
-  # Pushing a tag that is a date (261205, 261205b) builds a release too: the
-  # privacy job publishes the release for the tag, and every job attaches its
-  # checked packages to it, as on a release published by hand.
   # A push to a branch named ci/... makes test packages, as a run started by
-  # hand does, without a release.
+  # hand does.
   push:
     branches:
       - "ci/**"
-    tags:
-      - "[0-9][0-9][0-9][0-9][0-9][0-9]"
-      - "[0-9][0-9][0-9][0-9][0-9][0-9][a-z]"
   workflow_dispatch:
     inputs:
+      tag:
+        description: "Release tag the packages are numbered for (YYMMDD or YYMMDDb; empty: test packages)"
+        required: false
+        default: ""
       test_only:
         description: "Test only: the run whose packages to check (empty: build them)"
         required: false
         default: ""
       only:
-        description: "Build only these (empty: everything; alpine: Alpine Linux alone)"
+        description: "Build only these (empty: everything; alpine, linux32 or freebsd: that alone)"
         required: false
         default: ""
 
@@ -56,10 +58,13 @@ permissions:
   actions: read
 
 env:
-  # The release's tag, from a release published by hand or from a pushed tag;
-  # empty for a run started by hand (test packages).
-  RELEASE_TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || (github.ref_type == 'tag' && github.ref_name || '') }}
-  IS_RELEASE: ${{ github.event_name == 'release' || github.ref_type == 'tag' }}
+  # The release's tag, from a published release or from the input "tag" of
+  # a run started by hand; empty for test packages. Nothing is published or
+  # attached by the workflow: the checked packages of a release are kept as
+  # artifacts named checked-..., under their release name and their stable
+  # name, and attached to the release by its author.
+  RELEASE_TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.tag || '' }}
+  IS_RELEASE: ${{ github.event_name == 'release' || inputs.tag != '' }}
 
 jobs:
   # Nothing is built if any file of the repository, or the last commit's
@@ -121,14 +126,6 @@ jobs:
               print("No private terms in %d files or in the last commit." % len(files))
           sys.exit(found)
           PY
-
-      - name: Publish the release of a pushed tag
-        if: github.ref_type == 'tag' && github.event_name == 'push'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.ref_name }}
-          name: FreeLing es-CL 2027 v${{ github.ref_name }}
-          body: "FreeLing 4.2 with FreeLing es-CL 2027, release ${{ github.ref_name }}. The packages are attached as each one is built and checked; the README tells which one to download for each system."
 
   build:
     needs: privacy
@@ -217,6 +214,8 @@ jobs:
               # while its install builds the phonetic dictionaries.
               for l in en_US es_ES pt_PT; do localedef -i $l -f UTF-8 $l.UTF-8; done ;;
             pacman)
+              # pacman 7's download sandbox (Landlock and the user alpm) fails in a container on ARM
+              grep -q '^DisableSandbox' /etc/pacman.conf || sed -i '/^\[options\]/a DisableSandbox' /etc/pacman.conf
               pacman -Syu --noconfirm --needed base-devel git cmake zlib icu boost patch patchelf \
                 file binutils curl python which diffutils
               sed -i 's/^#\(en_US\.UTF-8 UTF-8\|es_ES\.UTF-8 UTF-8\|pt_PT\.UTF-8 UTF-8\)/\1/' /etc/locale.gen
@@ -275,7 +274,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # stable: the name the file is also attached under, the same in every
+        # stable: the name the file is also kept under, the same in every
         # release, so that .../releases/latest/download/NAME always gives the
         # latest one. The generic tarball is tested on Ubuntu 22.04: its C
         # library (2.35) is the oldest it is meant for after AlmaLinux 9's
@@ -317,7 +316,9 @@ jobs:
           case "${{ matrix.family }}" in
             dnf|el) dnf -y -q install git binutils ;;
             zypper) zypper -n install git binutils ;;
-            pacman) pacman -Sy --noconfirm --needed git binutils ;;
+            pacman)
+              grep -q '^DisableSandbox' /etc/pacman.conf || sed -i '/^\[options\]/a DisableSandbox' /etc/pacman.conf
+              pacman -Sy --noconfirm --needed git binutils ;;
             apt|generic)
               apt-get -qq update
               DEBIAN_FRONTEND=noninteractive apt-get -y -qq install git binutils ca-certificates locales > /dev/null ;;
@@ -372,11 +373,13 @@ jobs:
         if: env.IS_RELEASE == 'true'
         run: cp "dist/$(ls dist | head -1)" "dist/${{ matrix.stable }}"
 
-      - name: Attach it to the release
+      - name: Keep it for the release
         if: env.IS_RELEASE == 'true'
-        uses: softprops/action-gh-release@v2
+        uses: actions/upload-artifact@v6
         with:
-          files: dist/*
+          name: checked-${{ matrix.id }}-${{ matrix.arch }}
+          path: dist/*
+          compression-level: 0
 
   # Alpine Linux, built on the musl C library, for x86-64 and 64-bit ARM: an
   # apk package made with Alpine's own abuild (packaging/make-apk.sh), of
@@ -485,17 +488,210 @@ jobs:
             esac
           done
 
-      - name: Attach it to the release
+      - name: Keep it for the release
         if: env.IS_RELEASE == 'true'
-        uses: softprops/action-gh-release@v2
+        uses: actions/upload-artifact@v6
         with:
-          files: dist/*
+          name: checked-alpine-${{ matrix.arch }}
+          path: dist/*
+          compression-level: 0
+
+  # 32-bit Linux: x86 (i686) and ARM (armv7, hard float: Raspberry Pi OS
+  # 32-bit and the like). A generic tarball, as for 64-bit Linux, of FreeLing
+  # built with PREFIX=/opt/freeling-es-cl-2027 and RELOCATABLE=yes, in a
+  # Debian 12 container of that architecture (its C library, 2.36, is the
+  # oldest the tarball is meant for), started from the runner with docker
+  # run, since GitHub's actions do not run inside a 32-bit container; armv7
+  # runs on the ARM machine, through QEMU where its processor has no 32-bit
+  # mode. Checked in a fresh Debian 12 container with no ICU or Boost.
+  linux32:
+    needs: privacy
+    if: inputs.test_only == '' && (inputs.only == '' || inputs.only == 'linux32')
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {arch: i686, platform: linux/386, runner: ubuntu-latest}
+          - {arch: armv7, platform: linux/arm/v7, runner: ubuntu-24.04-arm}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: docker/setup-qemu-action@v3
+        if: matrix.arch == 'armv7'
+        with:
+          platforms: arm
+
+      - name: The package release
+        id: rel
+        run: |
+          tag="${{ env.RELEASE_TAG }}"
+          if [ -z "$tag" ]; then
+            rel="0.${{ github.run_number }}"
+          elif printf '%s' "$tag" | grep -qE '^[0-9]{6}[a-z]?$'; then
+            rel="$tag"
+          else
+            echo "The release tag must be a date, YYMMDD, with an optional letter (261112, 261112b): $tag"
+            exit 1
+          fi
+          echo "rel=$rel" >> "$GITHUB_OUTPUT"
+
+      - name: Get FreeLing 4.2's source
+        run: |
+          sudo mkdir -p /mnt/l32 && sudo chown "$(id -u):$(id -g)" /mnt/l32
+          curl -fsSL -o /mnt/l32/FreeLing-src-4.2.tar.gz https://github.com/TALP-UPC/FreeLing/releases/download/4.2/FreeLing-src-4.2.tar.gz
+
+      - name: Build FreeLing 4.2 with FreeLing es-CL 2027 in a 32-bit Debian 12
+        run: |
+          docker run --rm --platform ${{ matrix.platform }} -v "$PWD:/src" -v /mnt/l32:/mnt -w /src \
+            -e REL="${{ steps.rel.outputs.rel }}" -e ARCH="${{ matrix.arch }}" \
+            debian:12 bash -euc '
+              uname -m
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get -qq update
+              apt-get -y -qq install git build-essential cmake zlib1g-dev libicu-dev \
+                libboost-regex-dev libboost-filesystem-dev libboost-thread-dev \
+                libboost-program-options-dev patch patchelf file binutils curl ca-certificates \
+                python3 locales > /dev/null
+              for l in en_US es_ES pt_PT; do localedef -i $l -f UTF-8 $l.UTF-8; done
+              git config --global --add safe.directory /src
+              PREFIX=/opt/freeling-es-cl-2027 RELOCATABLE=yes WORK=/mnt/freeling-build REMOVE_TARBALL=yes \
+                packaging/build-freeling.sh /mnt/FreeLing-src-4.2.tar.gz
+              mkdir -p /mnt/dist
+              tar -C pkgroot/opt -czf "/mnt/dist/freeling-es-cl-2027-$REL-linux-$ARCH.tar.gz" freeling-es-cl-2027
+              rm -rf pkgroot pkgetc pkgdeps.txt
+              ls -l /mnt/dist
+            '
+
+      - name: Check it in a fresh 32-bit Debian 12
+        run: |
+          docker run --rm --platform ${{ matrix.platform }} -v "$PWD:/src:ro" -v /mnt/l32:/mnt -w /src debian:12 bash -euc '
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get -qq update
+            apt-get -y -qq install binutils file locales > /dev/null
+            localedef -i en_US -f UTF-8 en_US.UTF-8
+            if dpkg-query -W -f "\${Package}\n" | grep -qE "^(libicu[0-9]|libboost)"; then echo "the system has ICU or Boost installed"; exit 1; fi
+            mkdir -p /srv/fl
+            tar -xzf /mnt/dist/*.tar.gz -C /srv/fl
+            PREFIX=/srv/fl/freeling-es-cl-2027 packaging/test-freeling.sh
+          '
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: package-linux-generic-${{ matrix.arch }}
+          path: /mnt/l32/dist/*
+          compression-level: 0
+
+      - name: The stable name
+        if: env.IS_RELEASE == 'true'
+        run: |
+          mkdir -p dist
+          cp /mnt/l32/dist/*.tar.gz dist/
+          cp /mnt/l32/dist/*.tar.gz dist/freeling-es-cl-2027-linux-${{ matrix.arch }}.tar.gz
+
+      - name: Keep it for the release
+        if: env.IS_RELEASE == 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: checked-linux-generic-${{ matrix.arch }}
+          path: dist/*
+          compression-level: 0
+
+  # FreeBSD 14 (x86-64 and 64-bit ARM): a tarball of FreeLing built in a
+  # FreeBSD virtual machine (vmactions/freebsd-vm; the ARM one emulated)
+  # against FreeBSD's Boost and ICU, which it then carries, installed in
+  # /usr/local/freeling-es-cl-2027 with run paths relative to each file
+  # (RELOCATABLE=yes), unpacked elsewhere and checked there with the
+  # system's ICU and Boost removed. The build scripts need GNU's tools
+  # (sed -z, tar --remove-files, find, readelf), which FreeBSD's packages
+  # install with a g in front of the name: links without it come first on
+  # the PATH.
+  freebsd:
+    needs: privacy
+    if: inputs.test_only == '' && (inputs.only == '' || inputs.only == 'freebsd')
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {arch: x86_64, vmarch: x86_64}
+          - {arch: aarch64, vmarch: aarch64}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: The package release, and FreeLing 4.2's source
+        run: |
+          tag="${{ env.RELEASE_TAG }}"
+          if [ -z "$tag" ]; then
+            rel="0.${{ github.run_number }}"
+          elif printf '%s' "$tag" | grep -qE '^[0-9]{6}[a-z]?$'; then
+            rel="$tag"
+          else
+            echo "The release tag must be a date, YYMMDD, with an optional letter (261112, 261112b): $tag"
+            exit 1
+          fi
+          echo "REL=$rel" >> "$GITHUB_ENV"
+          echo "ARCH=${{ matrix.arch }}" >> "$GITHUB_ENV"
+          curl -fsSL -o FreeLing-src-4.2.tar.gz https://github.com/TALP-UPC/FreeLing/releases/download/4.2/FreeLing-src-4.2.tar.gz
+
+      - name: Build and check FreeLing 4.2 with FreeLing es-CL 2027 on FreeBSD
+        uses: vmactions/freebsd-vm@v1
+        with:
+          release: "14.3"
+          arch: ${{ matrix.vmarch }}
+          mem: 12288
+          usesh: true
+          envs: "REL ARCH"
+          prepare: |
+            pkg install -y bash git cmake gmake boost-libs icu patch patchelf binutils coreutils gsed gtar findutils gnugrep curl python3 diffutils
+          run: |
+            set -e
+            mkdir -p /tmp/gnu
+            for t in sed tar find xargs grep egrep stat realpath sha256sum nproc comm du cut sort readlink cp mv rm mkdir install head tail wc tr ls cat date uniq basename dirname mktemp env touch chmod ln cmp; do
+              if [ -x "/usr/local/bin/g$t" ]; then ln -sf "/usr/local/bin/g$t" "/tmp/gnu/$t"; fi
+            done
+            for t in readelf strings objdump; do
+              if [ -x "/usr/local/bin/$t" ]; then ln -sf "/usr/local/bin/$t" "/tmp/gnu/$t"; fi
+            done
+            ln -sf /usr/local/bin/gmake /tmp/gnu/make
+            export PATH="/tmp/gnu:/usr/local/bin:$PATH"
+            uname -a
+            PREFIX=/usr/local/freeling-es-cl-2027 RELOCATABLE=yes REMOVE_TARBALL=yes bash packaging/build-freeling.sh "$PWD/FreeLing-src-4.2.tar.gz"
+            mkdir -p dist
+            tar -C pkgroot/usr/local -czf "dist/freeling-es-cl-2027-$REL-freebsd-$ARCH.tar.gz" freeling-es-cl-2027
+            rm -rf pkgroot pkgetc pkgdeps.txt
+            # FreeLing must use its own ICU and Boost
+            pkg delete -fy icu boost-libs
+            mkdir -p /srv/fl
+            tar -xzf dist/*.tar.gz -C /srv/fl
+            PREFIX=/srv/fl/freeling-es-cl-2027 bash packaging/test-freeling.sh
+            ls -l dist
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: package-freebsd-${{ matrix.arch }}
+          path: dist/*
+          compression-level: 0
+
+      - name: The stable name
+        if: env.IS_RELEASE == 'true'
+        run: cp dist/freeling-es-cl-2027-*-freebsd-${{ matrix.arch }}.tar.gz dist/freeling-es-cl-2027-freebsd-${{ matrix.arch }}.tar.gz
+
+      - name: Keep it for the release
+        if: env.IS_RELEASE == 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: checked-freebsd-${{ matrix.arch }}
+          path: dist/*
+          compression-level: 0
 
   # macOS: FreeLing 4.2 with FreeLing es-CL 2027, built on GitHub's macOS 15
   # machines (Apple silicon and Intel) against Homebrew's Boost and ICU,
   # installed in /usr/local/freeling-es-cl-2027 with its own copies of them
   # (packaging/bundle-libraries.sh) and checked there with Homebrew's removed;
-  # the tarball of that folder is attached to the release. Installing it
+  # the tarball of that folder is kept for the release. Installing it
   # needs nothing from Homebrew.
   macos:
     needs: privacy
@@ -581,11 +777,13 @@ jobs:
           path: dist/*
           compression-level: 0
 
-      - name: Attach it to the release
+      - name: Keep it for the release
         if: env.IS_RELEASE == 'true'
-        uses: softprops/action-gh-release@v2
+        uses: actions/upload-artifact@v6
         with:
-          files: dist/*
+          name: checked-${{ matrix.id }}
+          path: dist/*
+          compression-level: 0
 
   # Windows: FreeLing 4.2 with FreeLing es-CL 2027, built on GitHub's Windows
   # machine with MSYS2's UCRT64 toolchain (GCC, Boost, ICU; the Windows fixes
@@ -594,7 +792,7 @@ jobs:
   # there; the libraries it needs from MSYS2 are copied beside its programs,
   # and the zip of that folder is unpacked elsewhere and checked again
   # through analyze.bat from Windows' own shell, with nothing of MSYS2 on the
-  # path, before it is attached to the release.
+  # path, before it is kept for the release.
   windows:
     needs: privacy
     if: inputs.test_only == '' && inputs.only == ''
@@ -603,10 +801,12 @@ jobs:
       matrix:
         # x86-64 with MSYS2's UCRT64 toolchain (GCC); 64-bit ARM (Windows on
         # ARM: Snapdragon laptops and the like) with its CLANGARM64 toolchain
-        # (Clang), on GitHub's Windows 11 ARM machines.
+        # (Clang), on GitHub's Windows 11 ARM machines; 32-bit Windows (i686)
+        # with its MINGW32 toolchain (GCC).
         include:
           - {arch: x86_64, runner: windows-latest, msystem: UCRT64, pkg: mingw-w64-ucrt-x86_64, cc: gcc, libdir: ucrt64}
           - {arch: arm64, runner: windows-11-arm, msystem: CLANGARM64, pkg: mingw-w64-clang-aarch64, cc: clang, libdir: clangarm64}
+          - {arch: i686, runner: windows-latest, msystem: MINGW32, pkg: mingw-w64-i686, cc: gcc, libdir: mingw32}
     runs-on: ${{ matrix.runner }}
     defaults:
       run:
@@ -741,8 +941,10 @@ jobs:
         if: env.IS_RELEASE == 'true'
         run: cp "$(ls dist/*.zip | head -1)" dist/freeling-es-cl-2027-windows-${{ matrix.arch }}.zip
 
-      - name: Attach it to the release
+      - name: Keep it for the release
         if: env.IS_RELEASE == 'true'
-        uses: softprops/action-gh-release@v2
+        uses: actions/upload-artifact@v6
         with:
-          files: dist/*
+          name: checked-windows-${{ matrix.arch }}
+          path: dist/*
+          compression-level: 0

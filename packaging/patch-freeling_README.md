@@ -1,6 +1,6 @@
 # patch-freeling_README.md
 
-Documents `patch-freeling.sh` 1.8.0.
+Documents `patch-freeling.sh` 1.9.0.
 
 ## Purpose
 
@@ -33,10 +33,15 @@ FreeLing 4.2's own config for FreeLing Old, `data/config/es-old.cfg`, names its 
 |---|---|---|
 | 14 | `software/patches/freeling-4.2-numbers-lemma.patch` (its README beside it): a new option, `NumbersLemma` in a config and `--numlemma` on the command line. `value`, the default, is FreeLing's own behavior: a number written in words has its numeric value as lemma (diez is 10). `form` gives it the word itself, lowercased (diez is diez). The dates and quantities modules still read the numeric value | `analyzer_config.h`, `analyzer_config.cc`, `analyzer.cc`, `maco.h`, `maco.cc`, `maco_options.h`, `maco_options.cc` |
 | 15 | the analysis levels of a config are used. The command-line options `--inplv` and `--outlv` share their variables with the config keys `InputLevel` and `OutputLevel`, and gave a default of their own that was applied after the config's value, so a level set in a config file was never used (the reason the FreeLing es-CL 2027 configs had to be run with `--outlv dep`). The two options no longer carry a default: a level given on the command line still wins, the config's level is used when none is given, and the defaults stay `text` and `tagged` | `analyzer_config.cc` |
-| 16 | 64-bit ARM. dynet allocated aligned memory with `_mm_malloc` from `mm_malloc.h`, which exists only on x86; elsewhere it now uses `posix_memalign` and `free`. `analyzer::safe_getline` kept each character in a `wchar_t` and compared it with `EOF`; `wchar_t` is unsigned on 64-bit ARM, where GCC rejects that; the character is now kept in the stream buffer's `int_type`. x86 builds as before | `src/libdynet/dynet/mem.cc`, `src/libfreeling/analyzer.cc` |
+| 16 | 64-bit ARM. dynet allocated aligned memory with `_mm_malloc` from `mm_malloc.h`, which exists only on x86; elsewhere it now uses `posix_memalign` and `free`, and on Windows on ARM `_aligned_malloc` and `_aligned_free`. `analyzer::safe_getline` kept each character in a `wchar_t` and compared it with `EOF`; `wchar_t` is unsigned on 64-bit ARM, where GCC rejects that; the character is now kept in the stream buffer's `int_type`. x86 builds as before | `src/libdynet/dynet/mem.cc`, `src/libfreeling/analyzer.cc` |
 | 17 | packages that run on other machines, and CMake 4. A CMake option `PORTABLE` (off by default, so a local build is unchanged) leaves out dynet's `-march=native`, which tunes the code for the processor that builds it; `build-freeling.sh` and the macOS and Windows jobs build with `-DPORTABLE=ON`. dynet asks for CMake 3.5, which CMake 4 accepts, instead of 2.8 | `CMakeLists.txt`, `src/libdynet/CMakeLists.txt` |
 
 The seven files of change 14, and `mem.cc` and dynet's `CMakeLists.txt`, must be FreeLing 4.2's before (sha256 in the script) and the seven have the sha256 of the patch's README after it; changes 15 to 17 check that each line they edit is there exactly once and that each edit took.
+
+
+## Change 19
+
+FreeLing's `analyze` script (`src/main/sample_analyzer/analyze`, which must be FreeLing 4.2's by sha256) starts with `#!/bin/bash`. FreeBSD keeps bash in `/usr/local/bin`, so the line becomes `#!/usr/bin/env bash`, which finds the same bash on every other system.
 
 ## What it checks
 
@@ -75,6 +80,7 @@ Linux, macOS (with GNU sed first in `PATH`), and Windows in MSYS2's shell. bash,
 
 ## Changelog
 
+- 1.9.0 (261205): change 19, the `analyze` script starts with `#!/usr/bin/env bash` (FreeBSD keeps bash in `/usr/local/bin`); change 16 on Windows on ARM: dynet's aligned memory with `_aligned_malloc` and `_aligned_free`, since `_mm_malloc` exists only on x86 there too (MSYS2's CLANGARM64 failed with "use of undeclared identifier '_mm_malloc'").
 - 1.8.0 (261204): change 18, the musl C library (Alpine Linux): the locale in `util.cc` (the C library set to `C.UTF-8`, the streams given a UTF-8 converter, as on macOS) and zstr's `strerror_r` chosen by the C library (`software/patches/freeling-4.2-musl-zstr.patch`, found beside the script); each takes effect only on musl, or chooses by the C library.
 - 1.7.0 (261203): changes 14 to 17: the numbers-lemma patch from a sixth argument, the analysis levels of a config, 64-bit ARM, and the `PORTABLE` option with CMake 3.5 for dynet; the files they change checked by sha256 before, and the patch's after.
 - 1.6.0 (261126): change 13: FreeLing Old's config names the parser's files where FreeLing 4.2 has them (`es/chunker/grammar-chunk.dat`, `es/dep_txala/dependences.dat`), so FreeLing Old parses; the config checked by sha256 before and after.
