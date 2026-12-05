@@ -894,7 +894,25 @@ jobs:
         run: |
           p="$PWD/stage/freeling-es-cl-2027"
           export PATH="$p/lib:$PATH"
-          ldd "$p"/bin/*.exe "$p"/lib/*.dll | awk -v d="/${{ matrix.libdir }}/bin/" 'index($3, d) == 1 {print $3}' | sort -u > msys2-dlls.txt
+          if [ "${{ matrix.arch }}" = i686 ]; then
+            # MSYS2's ldd cannot follow a 32-bit program: the DLLs each file
+            # names (objdump), followed through /mingw32/bin
+            todo="$(ls "$p"/bin/*.exe "$p"/lib/*.dll)"; seen=" "; : > msys2-dlls.txt
+            while [ -n "$todo" ]; do
+              next=""
+              for f in $todo; do
+                for d in $(objdump -p "$f" | sed -n 's/^[[:space:]]*DLL Name: //p' | tr -d '\r'); do
+                  case "$seen" in *" $d "*) continue ;; esac
+                  seen="$seen$d "
+                  if [ -e "/mingw32/bin/$d" ]; then echo "/mingw32/bin/$d" >> msys2-dlls.txt; next="$next /mingw32/bin/$d"; fi
+                done
+              done
+              todo="$next"
+            done
+            sort -u -o msys2-dlls.txt msys2-dlls.txt
+          else
+            ldd "$p"/bin/*.exe "$p"/lib/*.dll | awk -v d="/${{ matrix.libdir }}/bin/" 'index($3, d) == 1 {print $3}' | sort -u > msys2-dlls.txt
+          fi
           cat msys2-dlls.txt
           [ -s msys2-dlls.txt ] || { echo "no library of MSYS2 found"; exit 1; }
           xargs -a msys2-dlls.txt cp -t "$p/bin/"
