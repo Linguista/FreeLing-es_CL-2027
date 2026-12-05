@@ -49,7 +49,15 @@ on:
         required: false
         default: ""
       only:
-        description: "Build only these (empty: everything; alpine, linux32, freebsd, macos or windows: that alone)"
+        description: "Build only these (empty: everything; alpine, linux32, freebsd, macos or windows: that alone; publish: publish a release, nothing built)"
+        required: false
+        default: ""
+      publish_from:
+        description: "With only=publish: the run whose checked packages the release is made of"
+        required: false
+        default: ""
+      delete_releases:
+        description: "With only=publish: the releases deleted first, with their tags (for example 261203 261126d)"
         required: false
         default: ""
 
@@ -692,6 +700,83 @@ jobs:
           name: checked-freebsd-${{ matrix.arch }}
           path: dist/*
           compression-level: 0
+
+  # Publishing a release, as the owner of the repository: the repository
+  # secret RELEASE_TOKEN is his own fine-grained token (this repository only;
+  # Contents read and write, Actions read), so the releases deleted, the
+  # release created and every file attached are his, never the workflow's
+  # bot's. Run by hand with only=publish, tag set to the release (YYMMDD or
+  # YYMMDDb), publish_from set to the run whose checked packages (the
+  # artifacts checked-...) it is made of, and, if wanted, delete_releases.
+  # The notes are release-notes/<tag>.md. The artifacts are downloaded and
+  # attached one at a time, so the machine's disk holds one at most. The
+  # release is created as a draft and published once every file is attached.
+  publish:
+    needs: privacy
+    if: inputs.only == 'publish' && inputs.publish_from != '' && inputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: The token and the notes
+        env:
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          [ -n "$RELEASE_TOKEN" ] || { echo "the repository secret RELEASE_TOKEN is not set"; exit 1; }
+          printf '%s' "${{ inputs.tag }}" | grep -qE '^[0-9]{6}[a-z]?$' || { echo "the tag must be YYMMDD or YYMMDDb"; exit 1; }
+          [ -f "release-notes/${{ inputs.tag }}.md" ] || { echo "no release-notes/${{ inputs.tag }}.md"; exit 1; }
+          GH_TOKEN="$RELEASE_TOKEN" gh api user --jq '"publishing as " + .login'
+
+      - name: Delete the releases named, with their tags
+        if: inputs.delete_releases != ''
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          for t in ${{ inputs.delete_releases }}; do
+            if gh release view "$t" > /dev/null 2>&1; then
+              gh release delete "$t" --cleanup-tag --yes
+              echo "deleted release $t and its tag"
+            else
+              echo "no release $t"
+            fi
+          done
+
+      - name: Create the release as a draft
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          if gh release view "${{ inputs.tag }}" > /dev/null 2>&1; then
+            echo "the release ${{ inputs.tag }} exists already: its files are added to it"
+          else
+            gh release create "${{ inputs.tag }}" --target "${{ github.sha }}" --draft \
+              --title "FreeLing es-CL 2027 v${{ inputs.tag }}" --notes-file "release-notes/${{ inputs.tag }}.md"
+          fi
+
+      - name: Attach the checked packages, one artifact at a time
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          names="$(gh api --paginate "repos/${{ github.repository }}/actions/runs/${{ inputs.publish_from }}/artifacts?per_page=100" --jq '.artifacts[] | select(.name | startswith("checked-")) | .name' | sort -u)"
+          [ -n "$names" ] || { echo "run ${{ inputs.publish_from }} has no checked packages"; exit 1; }
+          n=0
+          for a in $names; do
+            mkdir -p "$RUNNER_TEMP/a"
+            gh run download "${{ inputs.publish_from }}" --repo "${{ github.repository }}" -n "$a" -D "$RUNNER_TEMP/a"
+            GH_TOKEN="$RELEASE_TOKEN" gh release upload "${{ inputs.tag }}" "$RUNNER_TEMP"/a/* --clobber --repo "${{ github.repository }}"
+            echo "attached $a: $(ls "$RUNNER_TEMP/a" | tr '\n' ' ')"
+            rm -rf "$RUNNER_TEMP/a"
+            n=$((n + 1))
+          done
+          echo "$n artifacts attached"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          gh release edit "${{ inputs.tag }}" --draft=false --latest --repo "${{ github.repository }}"
+          gh release view "${{ inputs.tag }}" --repo "${{ github.repository }}" --json author,assets --jq '"author: " + .author.login + ", files: " + (.assets | length | tostring)'
 
   # macOS: FreeLing 4.2 with FreeLing es-CL 2027, built on GitHub's macOS 15
   # machines (Apple silicon and Intel) against Homebrew's Boost and ICU,
