@@ -159,23 +159,25 @@ if [ "$os" = Linux ] || [ "$os" = FreeBSD ]; then
         while read -r m; do wanted "$m" && queue+=("$m"); done < <(needed "$dest/$n")
     done
     [ "$seen" != " " ] || fail "FreeLing needs no ICU or Boost library: nothing to bundle"
-    # Some distributions (openSUSE) ship ICU's data as a separate file
-    # (/usr/share/icu/VERSION/icudtNNl.dat) and libicudata as an empty stub,
+    # Some systems (openSUSE; FreeBSD, in /usr/local/share/icu) ship ICU's
+    # data as a separate file (/usr/share/icu/VERSION/icudtNNl.dat) and
+    # libicudata as an empty stub,
     # so a copy of the stub alone leaves FreeLing without ICU's data ("Could
     # not initialize ICU resources") once the data package is gone. The stub
     # is then replaced by a library that holds the data itself, as ICU's own
     # build makes it (the symbol icudtNN_dat over the data file).
     for f in "$dest"/libicudata.so.*; do
         [ -f "$f" ] || continue
-        [ "$(stat -c %s "$f")" -lt 1000000 ] || continue
+        [ "$(wc -c < "$f")" -lt 1000000 ] || continue
         v="${f##*.so.}"; v="${v%%.*}"
-        dat="$(ls /usr/share/icu/*/icudt"$v"l.dat 2>/dev/null | head -1 || true)"
+        dat="$(ls /usr/share/icu/*/icudt"$v"l.dat /usr/local/share/icu/*/icudt"$v"l.dat 2>/dev/null | head -1 || true)"
         [ -n "$dat" ] || fail "$f is ICU's empty stub and no icudt${v}l.dat was found"
-        command -v gcc >/dev/null || fail "gcc is needed to put ICU's data file into libicudata"
+        cc=gcc; command -v gcc >/dev/null || cc=cc
+        command -v "$cc" >/dev/null || fail "gcc or cc is needed to put ICU's data file into libicudata"
         tmp="$(mktemp -d)"
         printf '\t.section .rodata\n\t.globl icudt%s_dat\n\t.type icudt%s_dat, @object\n\t.balign 16\nicudt%s_dat:\n\t.incbin "%s"\n\t.size icudt%s_dat, . - icudt%s_dat\n\t.section .note.GNU-stack,"",@progbits\n' \
             "$v" "$v" "$v" "$dat" "$v" "$v" > "$tmp/data.S"
-        gcc -shared -nostdlib -Wl,-soname,"$(basename "$f")" -o "$f" "$tmp/data.S"
+        "$cc" -shared -nostdlib -Wl,-soname,"$(basename "$f")" -o "$f" "$tmp/data.S"
         rm -rf "$tmp"
         pv="$(licenses_of "$(realpath "$dat")")"
         printf '%s\t%s\t%s\t%s\n' "$(basename "$f") (with ICU's data)" "$dat" "$pv" "$(sha256sum "$f" | cut -d' ' -f1)" >> "$list"
