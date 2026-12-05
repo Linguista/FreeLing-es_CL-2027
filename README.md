@@ -4,10 +4,10 @@
 [![package build](https://github.com/Linguista/FreeLing-es_CL-2027/actions/workflows/packages.yml/badge.svg)](https://github.com/Linguista/FreeLing-es_CL-2027/actions/workflows/packages.yml)
 ![license](https://img.shields.io/badge/license-AGPL--3.0-2ea44f)
 ![FreeLing](https://img.shields.io/badge/FreeLing-4.2%2C%20bundled-8250df)
-![packages](https://img.shields.io/badge/packages-Fedora%2043%20%7C%2044%20%7C%2045%20%7C%20RHEL%209%20%7C%2010%20%7C%20openSUSE%20%7C%20Debian%2012%20%7C%2013%20%7C%20Ubuntu%2022.04%20%7C%2024.04%20%7C%2026.04%20%7C%20Arch%20%7C%20Alpine%20%7C%20any%20Linux-8250df)
+![packages](https://img.shields.io/badge/packages-Fedora%2043%20%7C%2044%20%7C%2045%20%7C%20RHEL%209%20%7C%2010%20%7C%20openSUSE%20%7C%20Debian%2012%20%7C%2013%20%7C%20Ubuntu%2022.04%20%7C%2024.04%20%7C%2026.04%20%7C%20Arch%20%7C%20Alpine%20%7C%20any%20Linux%20%7C%20FreeBSD-8250df)
 ![macOS](https://img.shields.io/badge/macOS-15%2C%20Apple%20silicon%20%7C%20Intel-8250df)
-![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011%2C%20x86--64-8250df)
-![processors](https://img.shields.io/badge/processors-x86--64%20%7C%20arm64-1f6feb)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011%2C%20x86--64%20%7C%20arm64%20%7C%2032--bit-8250df)
+![processors](https://img.shields.io/badge/processors-x86--64%20%7C%20arm64%20%7C%20i686%20%7C%20armv7-1f6feb)
 ![data](https://img.shields.io/badge/data-UTF--8%20NFC-d29922)
 ![languages](https://img.shields.io/badge/languages-Spanish%20only-d29922)
 ![configs](https://img.shields.io/badge/configs-contemporary%20%7C%20spoken%20%7C%20informal%20%7C%2019th%20century%20%7C%20old-1f6feb)
@@ -98,16 +98,24 @@ The packages install Spanish only: FreeLing's English and Portuguese data, the c
    sudo tar -xzf freeling-es-cl-2027-macos-arm64.tar.gz -C /
    ```
 
-   Windows 10 or 11 (PowerShell):
+   Windows 10 or 11 (PowerShell; on Windows on ARM, `arm64` in place of `x86_64`, and on 32-bit Windows, `i686`):
 
    ```powershell
    Invoke-WebRequest -Uri https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-2027-windows-x86_64.zip -OutFile freeling-es-cl-2027-windows-x86_64.zip
    Expand-Archive freeling-es-cl-2027-windows-x86_64.zip -DestinationPath C:\FreeLing
    ```
 
+   FreeBSD 14 (from 261205; on 64-bit ARM, `aarch64` in place of `x86_64`):
+
+   ```bash
+   fetch https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-2027-freebsd-x86_64.tar.gz
+   sudo pkg install -y bash
+   sudo tar -xzf freeling-es-cl-2027-freebsd-x86_64.tar.gz -C /usr/local
+   ```
+
    These names are the same in every release.
 
-2. **Try it** (the generic tarball's program is `~/opt/freeling-es-cl-2027/bin/analyze`, macOS's `/usr/local/freeling-es-cl-2027/bin/analyze`, Windows' `analyze.bat`, as their sections show):
+2. **Try it** (the generic tarball's program is `~/opt/freeling-es-cl-2027/bin/analyze`, macOS's and FreeBSD's `/usr/local/freeling-es-cl-2027/bin/analyze`, Windows' `analyze.bat`, as their sections show):
 
    ```bash
    echo "Vos tenís que venir." | analyze -f es-cl.cfg --outlv tagged
@@ -281,7 +289,7 @@ Everything in 2027, plus:
 
 ## Builds
 
-**Every package carries its own ICU and Boost.** The Fedora, Red Hat, openSUSE, Debian, Ubuntu, Arch Linux and Alpine Linux packages, the generic Linux tarball and the macOS tarballs hold their own copies of the ICU and Boost libraries FreeLing was built against, in `lib/freeling-es-cl/` (about 38 MB on Fedora 44, most of it ICU's data), and FreeLing's programs load those copies, never the system's; the Windows zip has always carried every library it needs in its `bin` folder. So an upgrade of the system (Fedora 44 to 45, which replaces ICU 77 with ICU 78; Ubuntu 24.04 to 26.04; a Homebrew upgrade of icu4c or boost) cannot break FreeLing: the package of the older system keeps working on the newer one, and installing the newer system's package is optional. `share/doc/freeling-es-cl/BUNDLED-LIBRARIES.tsv` lists each copy, the package it came from and its version, and `share/doc/freeling-es-cl/licenses/` holds those packages' licenses (`packaging/bundle-libraries.sh`).
+**Every package carries its own ICU and Boost.** The Fedora, Red Hat, openSUSE, Debian, Ubuntu, Arch Linux and Alpine Linux packages, the generic Linux tarballs and the macOS and FreeBSD tarballs hold their own copies of the ICU and Boost libraries FreeLing was built against, in `lib/freeling-es-cl/` (about 38 MB on Fedora 44, most of it ICU's data), and FreeLing's programs load those copies, never the system's; the Windows zip has always carried every library it needs in its `bin` folder. So an upgrade of the system (Fedora 44 to 45, which replaces ICU 77 with ICU 78; Ubuntu 24.04 to 26.04; a Homebrew upgrade of icu4c or boost) cannot break FreeLing: the package of the older system keeps working on the newer one, and installing the newer system's package is optional. `share/doc/freeling-es-cl/BUNDLED-LIBRARIES.tsv` lists each copy, the package it came from and its version, and `share/doc/freeling-es-cl/licenses/` holds those packages' licenses (`packaging/bundle-libraries.sh`).
 
 **Notice: FreeLing uses its own ICU and Boost, which may be older than your system's.** Do not put the system's versions in their place (by replacing or deleting the files in `lib/freeling-es-cl/`, or by pointing `LD_LIBRARY_PATH` or `DYLD_LIBRARY_PATH` at the system's): that may break your FreeLing install. Fixes to ICU and Boost reach FreeLing's copies with a new release of FreeLing es-CL 2027.
 
@@ -289,7 +297,7 @@ Packages before the first release after 261126c do not carry these copies, and a
 
 ## Downloads: one table per system
 
-Take the package for your system's release and your processor. Every Linux package is built for x86-64 and 64-bit ARM (aarch64) since the release of 261203 (Arch Linux, which has no official container for ARM, for x86-64 only); the releases before it are x86-64 only. Each file is attached to its release twice: under the name in the table, which never changes (so the links always give the newest release), and under a name that carries the release (`freeling-es-cl-4.2.0-261203.fc45.x86_64.rpm` and so on), on the [Releases page](https://github.com/Linguista/FreeLing-es_CL-2027/releases).
+Take the package for your system's release and your processor. Every Linux package is built for x86-64 and 64-bit ARM (aarch64) since the release of 261203 (Arch Linux for ARM from 261205); the releases before it are x86-64 only. From 261205 there are also tarballs for 32-bit Linux (i686 and armv7), for FreeBSD (x86-64 and 64-bit ARM), and zips for Windows on ARM and 32-bit Windows. Each file is attached to its release twice: under the name in the table, which never changes (so the links always give the newest release), and under a name that carries the release (`freeling-es-cl-4.2.0-261203.fc45.x86_64.rpm` and so on), on the [Releases page](https://github.com/Linguista/FreeLing-es_CL-2027/releases).
 
 ### Fedora
 
@@ -344,11 +352,12 @@ Also for the systems built on Ubuntu (Linux Mint, Pop!_OS and others): take the 
 
 ### Arch Linux
 
-Also for Manjaro and EndeavourOS.
+Also for Manjaro and EndeavourOS; the ARM package for Arch Linux ARM (from 261205).
 
 | Release | Download |
 |---|---|
 | Rolling release for x86-64 | [freeling-es-cl-x86_64.pkg.tar.zst](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-x86_64.pkg.tar.zst) |
+| Rolling release for 64-bit ARM | [freeling-es-cl-aarch64.pkg.tar.zst](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-aarch64.pkg.tar.zst) |
 
 ### Alpine Linux
 
@@ -361,12 +370,14 @@ From the first release after 261203 on.
 
 ### Any other Linux
 
-Needs the GNU C library 2.34 or later.
+Needs the GNU C library 2.34 or later (the 32-bit ones, from 261205, 2.36 or later).
 
 | Release | Download |
 |---|---|
 | Any release for x86-64 | [freeling-es-cl-2027-linux-x86_64.tar.gz](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-2027-linux-x86_64.tar.gz) |
 | Any release for 64-bit ARM | [freeling-es-cl-2027-linux-aarch64.tar.gz](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-2027-linux-aarch64.tar.gz) |
+| Any release for 32-bit x86 (i686) | [freeling-es-cl-2027-linux-i686.tar.gz](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-2027-linux-i686.tar.gz) |
+| Any release for 32-bit ARM (armv7, hard float) | [freeling-es-cl-2027-linux-armv7.tar.gz](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-2027-linux-armv7.tar.gz) |
 
 ### macOS
 
@@ -375,11 +386,22 @@ Needs the GNU C library 2.34 or later.
 | 15 or later for Apple silicon | [freeling-es-cl-2027-macos-arm64.tar.gz](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-2027-macos-arm64.tar.gz) |
 | 15 or later for Intel | [freeling-es-cl-2027-macos-x86_64.tar.gz](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-2027-macos-x86_64.tar.gz) |
 
+### FreeBSD
+
+From 261205 on.
+
+| Release | Download |
+|---|---|
+| 14 and later for x86-64 | [freeling-es-cl-2027-freebsd-x86_64.tar.gz](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-2027-freebsd-x86_64.tar.gz) |
+| 14 and later for 64-bit ARM | [freeling-es-cl-2027-freebsd-aarch64.tar.gz](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-2027-freebsd-aarch64.tar.gz) |
+
 ### Windows
 
 | Release | Download |
 |---|---|
 | 10 and 11 for x86-64 | [freeling-es-cl-2027-windows-x86_64.zip](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-2027-windows-x86_64.zip) |
+| 11 for 64-bit ARM (from 261205) | [freeling-es-cl-2027-windows-arm64.zip](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-2027-windows-arm64.zip) |
+| 10 for 32-bit x86 (from 261205) | [freeling-es-cl-2027-windows-i686.zip](https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-2027-windows-i686.zip) |
 
 ## Fedora
 
@@ -447,7 +469,7 @@ To remove it: `sudo zypper remove freeling-es-cl`.
 
 ## Arch Linux
 
-Each release from the first after 261126c has a package for Arch Linux on x86-64 processors, for Manjaro and EndeavourOS as well (Arch Linux has no official container for ARM, so there is no ARM package): FreeLing 4.2 with every change of this release, built by GitHub in an Arch Linux container, carrying its own ICU and Boost (section "Builds"), installed on a fresh one and checked there with the system's own ICU and Boost removed. Arch Linux changes ICU and Boost often, and the package's own copies keep it working through every update. It installs into `/usr/local`; when it is installed it enables the en_US.UTF-8 locale in `/etc/locale.gen` and generates it, if it is missing (FreeLing runs in it), and leaves every other locale alone.
+Each release from the first after 261126c has a package for Arch Linux on x86-64 processors, for Manjaro and EndeavourOS as well, and from 261205 one for Arch Linux ARM on 64-bit ARM (built in the Arch Linux ARM container kept by menci/archlinuxarm, since Arch Linux has no official one for ARM): FreeLing 4.2 with every change of this release, built by GitHub in an Arch Linux container, carrying its own ICU and Boost (section "Builds"), installed on a fresh one and checked there with the system's own ICU and Boost removed. Arch Linux changes ICU and Boost often, and the package's own copies keep it working through every update. It installs into `/usr/local`; when it is installed it enables the en_US.UTF-8 locale in `/etc/locale.gen` and generates it, if it is missing (FreeLing runs in it), and leaves every other locale alone.
 
 ```bash
 curl -LO https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-x86_64.pkg.tar.zst
@@ -482,6 +504,8 @@ echo "Vos tenís que venir." | ~/opt/freeling-es-cl-2027/bin/analyze -f es-cl.cf
 
 To remove it, delete the folder `~/opt/freeling-es-cl-2027`.
 
+From 261205 there are also tarballs for 32-bit Linux, on x86 (i686) and on ARM (armv7 with hard float: Raspberry Pi OS 32-bit and the like), used in the same way (the `i686` or `armv7` file). They need the GNU C library 2.36 or later (Debian 12, Raspberry Pi OS 12 and later): they are built by GitHub in a Debian 12 container of that architecture, the ARM one on GitHub's ARM machines, and checked in a fresh one with no ICU or Boost installed.
+
 ## macOS
 
 Each release has a tarball for macOS 15 or later on Apple silicon (`freeling-es-cl-2027-YYMMDD-macos-arm64.tar.gz`) and on Intel (`...-macos-x86_64.tar.gz`): FreeLing 4.2 with every change of this release, built by GitHub on its macOS 15 machines against Homebrew's Boost and ICU, of which it carries its own copies (section "Builds"), with the Chilean data installed and checked (`packaging/test-freeling.sh`) on the machine that built it, with Homebrew's ICU and Boost removed. It installs into `/usr/local/freeling-es-cl-2027` and needs nothing from Homebrew.
@@ -498,9 +522,22 @@ echo "Vos tenís que venir." | /usr/local/freeling-es-cl-2027/bin/analyze -f es-
 
 The tarballs of releases up to 261126c used Homebrew's own boost and icu4c (`brew install boost icu4c`), and a Homebrew upgrade of either to a new major version breaks them; the tarball of a newer release does not need Homebrew.
 
+## FreeBSD
+
+From 261205, each release has a tarball for FreeBSD 14 and later, for x86-64 and 64-bit ARM (`freeling-es-cl-2027-YYMMDD-freebsd-x86_64.tar.gz`, `...-freebsd-aarch64.tar.gz`): FreeLing 4.2 with every change of this release, built by GitHub in a FreeBSD 14 virtual machine (the ARM one emulated) against FreeBSD's own Boost and ICU, of which it carries its own copies (section "Builds"; FreeBSD keeps ICU's data in a separate file, which the tarball's `libicudata` holds), and checked unpacked elsewhere than where it was built, with FreeBSD's ICU and Boost removed. It goes into `/usr/local/freeling-es-cl-2027`, finds its own libraries relative to its own folder, and needs bash (`pkg install bash`) for its `analyze` script. Two changes to FreeLing's source make it run there (`packaging/patch-freeling.sh`, 19 and 20): `analyze` finds bash wherever it is, and FreeLing reads and writes UTF-8 as on macOS, whose C++ library FreeBSD shares.
+
+```bash
+fetch https://github.com/Linguista/FreeLing-es_CL-2027/releases/latest/download/freeling-es-cl-2027-freebsd-x86_64.tar.gz
+sudo pkg install -y bash
+sudo tar -xzf freeling-es-cl-2027-freebsd-x86_64.tar.gz -C /usr/local
+echo "Vos tenís que venir." | /usr/local/freeling-es-cl-2027/bin/analyze -f es-cl.cfg --outlv tagged
+```
+
+To remove it, delete the folder `/usr/local/freeling-es-cl-2027`.
+
 ## Windows
 
-Each release has a zip for 64-bit Windows 10 and 11 (`freeling-es-cl-2027-YYMMDD-windows-x86_64.zip`): FreeLing 4.2 with every change of this release, built by GitHub on its Windows machines with MSYS2's UCRT64 toolchain (GCC, Boost and ICU), with the Chilean data installed, and with every library it needs in its `bin` folder, so nothing else has to be installed. It is checked where it was built (`packaging/test-freeling.sh`) and again unpacked elsewhere, through `analyze.bat` from Windows' own shell. Unpack it anywhere, for example in `C:\FreeLing`, and run `analyze.bat` from its `bin` folder, in PowerShell.
+Each release has a zip for 64-bit Windows 10 and 11 (`freeling-es-cl-2027-YYMMDD-windows-x86_64.zip`), and from 261205 one for Windows 11 on ARM (`...-windows-arm64.zip`: Snapdragon laptops and the like) and one for 32-bit Windows 10 (`...-windows-i686.zip`): FreeLing 4.2 with every change of this release, built by GitHub on its Windows machines with MSYS2's UCRT64 toolchain (GCC, Boost and ICU; on ARM its CLANGARM64 toolchain, Clang; for 32-bit its MINGW32 toolchain, GCC, with ICU and Boost built from their own sources, since MSYS2 no longer packages them for 32-bit Windows), with the Chilean data installed, and with every library it needs in its `bin` folder, so nothing else has to be installed. It is checked where it was built (`packaging/test-freeling.sh`) and again unpacked elsewhere, through `analyze.bat` from Windows' own shell. Unpack it anywhere, for example in `C:\FreeLing`, and run `analyze.bat` from its `bin` folder, in PowerShell.
 
 The files are in the table of section "Downloads".
 
