@@ -544,12 +544,15 @@ jobs:
 
       - name: Build FreeLing 4.2 with FreeLing es-CL 2027 in a 32-bit Debian 12
         run: |
-          docker run --rm --platform ${{ matrix.platform }} -v "$PWD:/src" -v /mnt/l32:/mnt -w /src \
+          # --network host: the container's own network could not resolve
+          # deb.debian.org; linux32: uname -m gives the 32-bit machine, not the
+          # 64-bit kernel's, to FreeLing's CMake and to everything else.
+          docker run --rm --network host --platform ${{ matrix.platform }} -v "$PWD:/src" -v /mnt/l32:/mnt -w /src \
             -e REL="${{ steps.rel.outputs.rel }}" -e ARCH="${{ matrix.arch }}" \
-            debian:12 bash -euc '
+            debian:12 linux32 bash -euc '
               uname -m
               export DEBIAN_FRONTEND=noninteractive
-              apt-get -qq update
+              apt-get -qq update || { sleep 20; apt-get -qq update; }
               apt-get -y -qq install git build-essential cmake zlib1g-dev libicu-dev \
                 libboost-regex-dev libboost-filesystem-dev libboost-thread-dev \
                 libboost-program-options-dev patch patchelf file binutils curl ca-certificates \
@@ -566,7 +569,7 @@ jobs:
 
       - name: Check it in a fresh 32-bit Debian 12
         run: |
-          docker run --rm --platform ${{ matrix.platform }} -v "$PWD:/src:ro" -v /mnt/l32:/mnt -w /src debian:12 bash -euc '
+          docker run --rm --network host --platform ${{ matrix.platform }} -v "$PWD:/src:ro" -v /mnt/l32:/mnt -w /src debian:12 linux32 bash -euc '
             export DEBIAN_FRONTEND=noninteractive
             apt-get -qq update
             apt-get -y -qq install binutils file locales > /dev/null
