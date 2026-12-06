@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# VERSION 2.25.0
+# VERSION 2.26.0
 #
 # freeling_escl_build.py -- build FreeLing es-CL 2027, the Chilean Spanish
 # data for FreeLing 4.2, from FreeLing's own Spanish source files, the
@@ -35,6 +35,11 @@
 #       data/es/nerc/data/gazPER-c.dat  its list of whole person names
 #       data/es/nerc/nec/nec-ab-poor1.dat  the classifier's file, to which
 #                                   the class shares are added
+#       data/es/afixos-chilean-prefixes.dat  afixos.dat with the Chilean
+#                                   intensifying prefixes split off (re-,
+#                                   requete-, requetecontra-, super-, súper-,
+#                                   hiper-, híper-, mega-), read only when
+#                                   freeling.py is given --split-prefixes
 #       data/es/afixos.dat          the Spanish affix rules, whose clitic
 #                                   rules are restricted (decided 261116)
 #       data/es/locucions.dat       FreeLing's general Spanish multiwords,
@@ -246,7 +251,7 @@ import unicodedata
 import zipfile
 from pathlib import Path
 
-VERSION = "2.25.0"
+VERSION = "2.26.0"
 RELEASE = "FreeLing es-CL 2027"
 
 # The product folder (the folder above this script's tools/ folder),
@@ -3455,6 +3460,48 @@ def clitic_pronouns(fields):
     return fields[9].split(":")[0].split("+")[1:]
 
 
+# The Chilean intensifying prefixes split off (decided 261206): a word the
+# dictionary does not have, made of one of these prefixes and an adjective,
+# an adverb or (except re-) a participle the dictionary has, becomes two
+# tokens, the prefix as an adverb (RG) and the word ("rebueno" re + bueno,
+# "requetecontralindo" requetecontra + lindo, "superbuena" super + buena).
+# A word the dictionary has is never split ("supermercado", "rehice"), nor
+# re- before a verb or a participle ("reescaneado" stays whole: re- there
+# repeats, it does not intensify). Read only by freeling.py
+# --split-prefixes, through the analyzer's --fafx; the default affix rules
+# (afixos.dat) are not changed. The longest prefix first.
+CHILEAN_PREFIX_RULES = [
+    ("requetecontra", "^(AQ|RG|VMP)"), ("requete", "^(AQ|RG|VMP)"),
+    ("super", "^(AQ|RG|VMP)"), ("s\u00faper", "^(AQ|RG|VMP)"),
+    ("hiper", "^(AQ|RG|VMP)"), ("h\u00edper", "^(AQ|RG|VMP)"),
+    ("mega", "^(AQ|RG|VMP)"), ("re", "^(AQ|RG)")]
+
+
+def chilean_prefixes(afixos_text: str, problems) -> str:
+    """afixos.dat with the Chilean intensifying prefixes split off."""
+    if "<Prefixes>\n" not in afixos_text:
+        problems.append("afixos.dat: no <Prefixes> section, so the Chilean "
+                        "prefixes cannot be added")
+        return afixos_text
+    rows = "".join("%s\t*\t%s\t*\t0\t0\t0\tL\t0\t%s+$$:!RG+$$\n"
+                   % (p, cond, p) for p, cond in CHILEAN_PREFIX_RULES)
+    # FreeLing's own rules for the same prefixes would give the same word a
+    # second reading of the same tag, prefix and lemma joined ("superbueno"
+    # AQ0FS00 beside super + bueno), and FreeLing's tagger splits a word only
+    # when a single reading is left: those rules keep the nouns and the
+    # verbs other than participles, and leave adjectives, adverbs and
+    # participles to the Chilean rules.
+    for old, new in (("mega\t*\t^(AQ|NC)\t", "mega\t*\t^NC\t"),
+                     ("super\t*\t^(AQ|NC|RG|VM)\t", "super\t*\t^(NC|VM[^P])\t")):
+        if old not in afixos_text:
+            problems.append("afixos.dat: FreeLing's rule %r is not there to be narrowed for the Chilean prefixes" % old.split("\t")[0])
+        afixos_text = afixos_text.replace(old, new, 1)
+    head = ("# FreeLing es-CL 2027: afixos.dat with the Chilean intensifying "
+            "prefixes split off\n# (freeling.py --split-prefixes, decided "
+            "261206). The rules are the first ones\n# of <Prefixes>.\n")
+    return head + afixos_text.replace("<Prefixes>\n", "<Prefixes>\n" + rows, 1)
+
+
 def process_afixos(text: str, changes, problems):
     """The clitic rules restricted (decided 261116; AFFIX_* above): only
     the <Suffixes> section, only its clitic rules."""
@@ -5526,6 +5573,7 @@ def main(argv=None):
     put(d + "tagset.dat", tagset_text)
     put(d + "quantities.dat", quant_text)
     put("data/es/afixos.dat", afixos_text)
+    put("data/es/afixos-chilean-prefixes.dat", chilean_prefixes(afixos_text, problems))
     put(d + "usermap-informal.dat", umap_text)
     for rel_ in sorted(name_files):
         put(rel_, name_files[rel_])

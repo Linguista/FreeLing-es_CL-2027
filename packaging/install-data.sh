@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# VERSION 1.4.0
+# VERSION 1.5.0
 #
 # install-data.sh -- puts FreeLing es-CL 2027's data into an installed
-# FreeLing 4.2: the 27 Chilean files over FreeLing's own (es/afixos.dat,
+# FreeLing 4.2: the 28 Chilean files over FreeLing's own (es/afixos.dat, es/afixos-chilean-prefixes.dat,
 # FreeLing's affix rules with the clitic rules restricted, the informal and
 # 19th-century dictionaries, the four configs, one per kind of text, with
 # their user maps and CoNLL columns file, and the stand-in tokens, among
@@ -30,7 +30,7 @@ es/es-cl/19th-century/locucions.dat es/es-cl/probabilitats.dat
 es/es-cl/locucions.dat es/es-cl/tagset.dat es/es-cl/np.dat es/es-cl/np-speech.dat
 es/es-cl/quantities.dat es/es-cl/stand-ins.tsv common/nec/cities.dat es/nerc/data/gazLOC-c.dat
 es/nerc/data/gazPER-c.dat es/nerc/data/gazPER-p.dat es/nerc/nec/nec-ab-poor1.dat
-es/afixos.dat es/es-cl/usermap/es-cl.dat es/es-cl/usermap/es-cl-informal.dat
+es/afixos.dat es/afixos-chilean-prefixes.dat es/es-cl/usermap/es-cl.dat es/es-cl/usermap/es-cl-informal.dat
 es/es-cl/usermap/es-cl-speech.dat es/es-cl/usermap/es-cl-19th-century.dat
 config/es-cl.cfg config/es-cl-informal.cfg config/es-cl-speech.cfg config/es-cl-19th-century.cfg
 config/es-cl-conll-columns.cfg"

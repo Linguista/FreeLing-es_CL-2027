@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# VERSION 2.9.0
+# VERSION 2.10.0
 #
 # freeling_escl_deploy.py -- put a FreeLing es-CL 2027 build (made by
 # freeling_escl_build.py) where it is used.
@@ -66,6 +66,9 @@
 #           es/nerc/nec/nec-ab-poor1.dat
 #                                     the classifier's model, with the class
 #                                     shares of some names (<ClassShares>)
+#           es/afixos-chilean-prefixes.dat  the same with the Chilean
+#                                     intensifying prefixes split off, read
+#                                     only by freeling.py --split-prefixes
 #           es/afixos.dat             the Spanish affix rules, with the
 #                                     clitic rules restricted (decided
 #                                     261116: te only after an infinitive,
@@ -125,7 +128,7 @@ import sys
 import time
 from pathlib import Path
 
-VERSION = "2.9.0"
+VERSION = "2.10.0"
 
 PRODUCT_REL = Path("derived-software/FreeLing_es-CL_2027")
 RELEASE_REL = PRODUCT_REL / "dist" / "FreeLing-es_CL-2027"
@@ -156,7 +159,7 @@ SYSTEM_FILES = ["es/es-cl/" + n for n in (
     "config/es-cl-conll-columns.cfg"] + [
     "common/nec/cities.dat", "es/nerc/data/gazLOC-c.dat",
     "es/nerc/data/gazPER-c.dat", "es/nerc/data/gazPER-p.dat",
-    "es/nerc/nec/nec-ab-poor1.dat", "es/afixos.dat"]
+    "es/nerc/nec/nec-ab-poor1.dat", "es/afixos.dat", "es/afixos-chilean-prefixes.dat"]
 # The link FreeLing Old reads its multiwords through (decided 261113).
 OLD_LINK = ("es/locucions.dat", "es-cl/locucions.dat")
 # Build-tree files the build no longer writes (--target user).

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# VERSION 1.2.1
+# VERSION 1.3.0
 #
 # freeling.py -- tags a corpus with FreeLing es-CL 2027, step by step, into
 # numbered stage folders: 060 FreeLing, 070 Universal Dependencies, 080
@@ -54,7 +54,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import freeling_common as fc                                # noqa: E402
 
-VERSION = "1.2.1"
+VERSION = "1.3.0"
 __version__ = VERSION
 PROG = "freeling.py"
 STOP = threading.Event()
@@ -102,6 +102,9 @@ THE OPTIONS
        --use-running-server --doc-timeout S --startup-timeout S
        --max-consecutive-failures N --allow-shrink --redo-before YYMMDD_HHMM
        --require-sidecars
+       --split-prefixes (re-, requete-, requetecontra-, super-, súper-,
+       hiper-, híper-, mega- split off unknown adjectives, adverbs and
+       participles: "rebueno" is re + bueno; see freeling_README.md)
   080: --perkins-columns="[NAME:]OPTIONS" (repeat: one column each, named
        NAME or after its options; write the =,
        as options that begin with - are otherwise read as freeling.py's own)
@@ -154,6 +157,7 @@ def parse(argv):
                     dest="no_colour")
     ap.add_argument("--workers", type=int, default=os.cpu_count() or 8)
     ap.add_argument("--dep", default="lstm", choices=("lstm", "treeler", "txala"))
+    ap.add_argument("--split-prefixes", action="store_true")
     ap.add_argument("--port", type=int, default=50005)
     ap.add_argument("--host", default="localhost")
     ap.add_argument("--use-running-server", action="store_true")
@@ -425,6 +429,12 @@ def step_freeling(ctx: Ctx):
     for n in n2:
         fc.log("library: %s" % n)
     problems += p2
+    if a.split_prefixes:
+        pp = fc.prefix_problem(fl)
+        if pp:
+            problems.append(pp)
+        else:
+            fc.log("prefix : the Chilean intensifying prefixes split off (%s)" % (fl.share / fc.PREFIX_AFFIXES))
     if problems:
         for p in problems:
             fc.log(fc.red("REFUSED: %s" % p))
@@ -600,7 +610,7 @@ def run_passes(ctx, sender, todo, base_cfg):
         fc.log("PASS: %s, %s document(s)" % (cfg, f"{len(items):,}"))
         proc = None
         if not a.use_running_server:
-            cmd = fc.server_command(fl, cfg, a.dep, a.port, a.workers)
+            cmd = fc.server_command(fl, cfg, a.dep, a.port, a.workers, a.split_prefixes)
             fc.log("server : %s" % " ".join(cmd))
             slog = records / ("freeling-server--%s--%s.log"
                               % (ctx.stamp, cfg[:-4]))
@@ -670,7 +680,8 @@ COLUMN_NOTES = {
 
 def write_060(ctx, sender, base_cfg, out_root):
     a, fl = ctx.a, ctx.fl
-    program = "FreeLing 4.2 analyze, config %s; freeling.py %s" % (base_cfg, VERSION)
+    program = "FreeLing 4.2 analyze, config %s%s; freeling.py %s" % (
+        base_cfg, ", the Chilean prefixes split off (%s)" % fc.PREFIX_AFFIXES if a.split_prefixes else "", VERSION)
     rows = [(c, "--freeling", COLUMN_NOTES.get(c, "FreeLing CoNLL column %s" % c),
              program) for c in sender.columns]
     fc.write_columns(out_root, rows)

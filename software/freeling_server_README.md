@@ -53,4 +53,5 @@ Linux and macOS. Python 3.9 or later, standard library only.
 
 ## Changelog
 
+- 1.1.0 (261206): `--split-prefixes`, as `freeling.py`'s: the server reads the affix rules with the Chilean intensifying prefixes split off (README section 9.7).
 - 1.0.0 (261119): first version.

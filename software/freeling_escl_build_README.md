@@ -671,6 +671,7 @@ Linux (the FreeLing paths are Linux paths). Standard library only.
 
 ## Changelog
 
+- 2.26.0 (261206): writes `data/es/afixos-chilean-prefixes.dat`: `afixos.dat` with eight rules first among its prefixes, splitting off the Chilean intensifying prefixes (`CHILEAN_PREFIX_RULES`; README section 9.7).
 - 2.25.0 (261204): the 19th-century spellings are generated from the proper nouns too (decided 261204: "Jerónimo", "Balparaíso", "Rrosa"); the rule against false words applies to them as to every other form. The counts in the README are those of the build of 261203 until the next build.
 - 2.24.0 (261204): copies `make-apk.sh` and its README (the Alpine Linux package, made with abuild) into `packaging/`, and the musl patch of zstr (`freeling-4.2-musl-zstr.patch`) and its README into `software/patches/`. The data built is unchanged.
 - 2.23.0 (261203): copies the numbers-lemma patch (`freeling-4.2-numbers-lemma.patch`, the option `NumbersLemma`) and its README into `software/patches/`. With `freeling_escl_configs.py` 2.2.0, the four configs have dates and quantities off (`DatesDetection=no`, `QuantitiesDetection=no`, decided 261203). The data built is otherwise unchanged.

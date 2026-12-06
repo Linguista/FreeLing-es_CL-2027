@@ -1360,6 +1360,29 @@ A further sample of the same corpus of Chilean speech was judged for the words t
 
 Measured on the judged tokens of these forms, tagged again: the tagger's word class is the judged one in 90.1% of their tokens in the corpus, against 54.2% before. After a form of "haber" the participle stays a participle (558 of 559 sampled tokens). A share is one number per form and does not see the neighbouring words: "está hecho" still comes out as a participle, because "hecho" is one more often than not.
 
+### 9.7. The Chilean intensifying prefixes split off (`--split-prefixes`, decided 261206)
+
+FreeLing reads a word its dictionary does not have, made of a prefix and a word it has, as one token whose lemma is the two joined: "superbuena" is `superbueno` (FreeLing's own rules give it also super + bueno, and with two readings of the same tag its tagger keeps the word whole, as `super+bueno RG+AQ0FS00`), "hipercaro" `hiper_caro`, "requetebueno" and "requetecontralindo" stay whole, "relejos" is the noun `relo`. A Chilean intensifier is thereby lost in the lemma, and a search for "bueno" misses it.
+
+`freeling.py --split-prefixes` (and `freeling_server.py --split-prefixes`; ControlMage: Stage 3's check box "Split off Chilean prefixes") gives the analyzer the affix rules of `es/afixos-chilean-prefixes.dat` (`--fafx`) in place of the config's `es/afixos.dat`. It is the same file with eight rules first among its prefixes, splitting off re-, requete-, requetecontra-, super-, súper-, hiper-, híper- and mega- as tokens of their own, adverbs (`RG`), the word after them keeping its own lemma and tag; and with FreeLing's own rules for mega- and super- narrowed to nouns (and, for super-, verbs other than participles), so that they no longer give the same word a second reading. With `es-cl-speech.cfg` (tested 261206, FreeLing 4.2 with this release's library):
+
+| Text | Default | With `--split-prefixes` |
+|---|---|---|
+| requetebueno | requetebueno, one token | requete `requete` RG + bueno `bueno` AQ0MS00 |
+| requetecontralindo | one token | requetecontra RG + lindo `lindo` AQ0MS00 |
+| superbuena | `super+bueno` RG+AQ0FS00, one token | super RG + buena `bueno` AQ0FS00 |
+| súperbuenos | one token | súper RG + buenos `bueno` AQ0MP00 |
+| megaentretenido | `megaentretenido` NCMS000 | mega RG + entretenido `entretener` VMP00SM |
+| relejos, relindo | one token each | re RG + lejos `lejos` RG; re RG + lindo `lindo` AQ0MS00 |
+
+Only the Chilean intensifiers are split, and only where they intensify:
+
+- only a word the dictionary does not have: "supermercado", "hipermercado", "megaproyecto", "rehice", "reescanear", "superpoblar" are untouched. Five forms with re- are in the 2027 dictionary itself with the lemma of the word they intensify ("rebueno", "recallado", "reextenso", "reloco", "retierno": lemma `bueno` and so on), so they keep that lemma and are not split;
+- only before an adjective, an adverb or a participle the dictionary has (re- before an adjective or an adverb only: before a verb or a participle re- repeats, and "reescaneado" stays whole);
+- FreeLing's other prefix rules (a-, des-, in-, anti- and the rest) are as they were, and the known-roots change (section 9.1) still reads "acompañarlo" as acompañar + lo and "reírme" as reír + me.
+
+A compound that is not an intensifier, of a word the dictionary does not have, such as "hiperdimensional", is split too (hiper + dimensional): the cure is to add it to the dictionary, which the rules never touch.
+
 ## 10. Currencies (quantities.dat)
 
 FreeLing 4.2's Spanish file, Chileanized (decided 261109):

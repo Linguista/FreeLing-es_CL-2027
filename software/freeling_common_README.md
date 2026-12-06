@@ -53,6 +53,7 @@ Linux and macOS. Python 3.9 or later, standard library only.
 
 ## Changelog
 
+- 1.4.0 (261206): `server_command(..., split_prefixes)` adds `--fafx` with `PREFIX_AFFIXES` (`es/afixos-chilean-prefixes.dat`), never for FreeLing Old; `prefix_problem()` says when that file is not installed.
 - 1.3.0 (261121): two faults found by the first tagging of a whole corpus. A stage link whose folder did not exist yet was read from the path that was typed, so when the corpus folder was itself reached through a link (the release's `corpora`), the folder was made in the wrong place and the step stopped with an error; the link is now read from the folder it really is in, and the step stops with a plain message if the link still does not lead to the folder made. New: `run_blockers`, the corpus folder's README and each step's stage README and `columns.tsv` checked for the immutable flag before anything is written, and `unlock_lines`, the command that clears the flag on exactly the files named, never on a folder.
 - 1.2.0 (261121): without `--freeling-bin`, the tools use the release's own FreeLing when there is one: `third-party/freeling/` in the folder that holds the tools, or in the folder two levels above the release folder. Only when there is none is the FreeLing of the PATH used, as before.
 - 1.1.0 (261120): when the columns file names `LEX_PROB` or `TAG_PROB`, the

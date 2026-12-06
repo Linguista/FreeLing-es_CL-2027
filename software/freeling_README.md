@@ -110,6 +110,10 @@ refuses a run in which any text lacks one.
 
 The texts are never changed.
 
+## The Chilean prefixes split off (`--split-prefixes`)
+
+With `--split-prefixes`, step 060 gives FreeLing's analyzer the affix rules of `es/afixos-chilean-prefixes.dat` (`--fafx`) in place of the config's: re-, requete-, requetecontra-, super-, súper-, hiper-, híper- and mega- are split off a word the dictionary does not have when the rest is an adjective, an adverb or (except after re-) a participle it has: "rebueno" is re + bueno, "superbuena" super + buena. Words the dictionary has ("supermercado") are never split. The release's README, section 9.7, has the details and the tests. Texts tagged without it are not retagged by giving it: give `--redo` too.
+
 ## The kinds of text and their configs
 
 | Kind (the link in `input/`) | Text | Config |
@@ -384,6 +388,7 @@ link leads and nothing is made beside the release.
 
 ## Changelog
 
+- 1.3.0 (261206): `--split-prefixes`: the Chilean intensifying prefixes (re-, requete-, requetecontra-, super-, súper-, hiper-, híper-, mega-) split off unknown adjectives, adverbs and participles, with the affix rules of `es/afixos-chilean-prefixes.dat` (README section 9.7); refused, saying so, when they are not installed; the records name them.
 - 1.2.1 (261204): the usage says that a Perkins set may name its column (`--perkins-columns="NAME:OPTIONS"`, `freeling_perkins.py` 1.1.0).
 - 1.2.0 (261121): the dry run and the run check, before anything is
   written, every file the run rewrites outside the documents: the corpus

@@ -121,6 +121,7 @@ refuses to run with sudo.
 
 ## Changelog
 
+- 2.10.0 (261206): deploys `es/afixos-chilean-prefixes.dat` too (the affix rules of `freeling.py --split-prefixes`).
 - 2.9.0 (261121): the installed data is `third-party/freeling/share/freeling/` in the product folder, the library `third-party/freeling/lib/libfreeling.so`, the source tree's Chilean data `third-party/FreeLing-4.2/data/es/es-cl/` (FreeLing 4.2 is installed inside the product folder (decided 261121)); `--share`, `--lib` and `--build-tree` default to them, found from the project root. `--target system` is run by the owner of the installed data, so without sudo for the product's own FreeLing; run with sudo there, it refuses, so that no file becomes root's.
 - 2.8.0 (261121): `--release` defaults to `dist/FreeLing-es_CL-2027/` in the product folder, found from the project root (moved into the product folder `derived-software/FreeLing_es-CL_2027/` (decided 261121)); the lists are in `data/grammatical-lists/freeling-cl/`. `--target user` also writes each list's raw copy, `source-files/CL.*.txt`, with the list, so the tools that read the raw copies (`grammar_extract_freeling.py`, the dictionary's importers) never see an older state than the build's.
 - 2.7.0 (261119): the release folder is `FreeLing-es_CL-2027` (was `FreeLing_es-CL_2027`), the name of the GitHub repository (decided 261119); `--release` defaults to it. Nothing else changes.

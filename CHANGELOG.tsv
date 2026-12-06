@@ -151863,3 +151863,11 @@ gazPER-c	removed	not a person: a place (decided 261110g)	molina	molina			person-
 gazPER-c	removed	not a person: a place (decided 261110d)	maría_elena	maría_elena			person-name-removals--261110d.tsv
 gazPER-c	removed	not a person: a place (decided 261110d)	la_reina	la_reina			person-name-removals--261110d.tsv
 gazPER-c	removed	not a person: a place (decided 261110d)	concepción	concepción			person-name-removals--261110d.tsv
+afixos-chilean-prefixes	added	the Chilean intensifying prefix split off an unknown adjective, adverb or participle (decided 261206)	requetecontra	requetecontra	RG	adverb	freeling.py --split-prefixes
+afixos-chilean-prefixes	added	the Chilean intensifying prefix split off an unknown adjective, adverb or participle (decided 261206)	requete	requete	RG	adverb	freeling.py --split-prefixes
+afixos-chilean-prefixes	added	the Chilean intensifying prefix split off an unknown adjective, adverb or participle (decided 261206)	super	super	RG	adverb	freeling.py --split-prefixes
+afixos-chilean-prefixes	added	the Chilean intensifying prefix split off an unknown adjective, adverb or participle (decided 261206)	súper	súper	RG	adverb	freeling.py --split-prefixes
+afixos-chilean-prefixes	added	the Chilean intensifying prefix split off an unknown adjective, adverb or participle (decided 261206)	hiper	hiper	RG	adverb	freeling.py --split-prefixes
+afixos-chilean-prefixes	added	the Chilean intensifying prefix split off an unknown adjective, adverb or participle (decided 261206)	híper	híper	RG	adverb	freeling.py --split-prefixes
+afixos-chilean-prefixes	added	the Chilean intensifying prefix split off an unknown adjective, adverb or participle (decided 261206)	mega	mega	RG	adverb	freeling.py --split-prefixes
+afixos-chilean-prefixes	added	the Chilean intensifying prefix split off an unknown adjective or adverb (decided 261206)	re	re	RG	adverb	freeling.py --split-prefixes

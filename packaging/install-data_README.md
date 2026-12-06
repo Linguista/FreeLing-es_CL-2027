@@ -34,6 +34,7 @@ Linux, macOS, and Windows in MSYS2's shell. bash, cp, chmod, ln, uname.
 
 ## Changelog
 
+- 1.5.0 (261206): installs `es/afixos-chilean-prefixes.dat` too: 28 files.
 - 1.4.0 (261119): the files of `freeling_escl_build.py` 2.16.0: the 19th-century files from `es/es-cl/19th-century/` (was `historical/`), the new config `config/es-cl-speech.cfg`, `config/es-cl-conll-columns.cfg`, the four user maps `es/es-cl/usermap/*.dat` and `es/es-cl/stand-ins.tsv`: 27 files.
 - 1.3.0 (261116): the informal dictionary `es/es-cl/informal/dicc.src` and its config `config/es-cl-informal.cfg` (decided 261116) are installed with the other Chilean files: 20 files.
 - 1.2.0 (261116): `es/afixos.dat` (the clitic rules restricted, decided 261116) is installed with the other Chilean files: 18 files.

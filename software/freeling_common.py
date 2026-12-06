@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# VERSION 1.3.0
+# VERSION 1.4.0
 #
 # freeling_common.py -- what freeling.py, freeling_server.py,
 # freeling_analyzer.py and the steps of freeling.py share (FreeLing es-CL
@@ -26,7 +26,7 @@ import time
 import unicodedata
 from pathlib import Path
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 __version__ = VERSION
 RELEASE = "FreeLing es-CL 2027"
 
@@ -60,6 +60,11 @@ NP_FILES = {"es-cl-speech.cfg": "es/es-cl/np-speech.dat",
 ESCL_CONFIGS = ("es-cl.cfg", "es-cl-informal.cfg", "es-cl-speech.cfg",
                 "es-cl-19th-century.cfg")
 COLUMNS_CFG = "es-cl-conll-columns.cfg"
+# The affix rules with the Chilean intensifying prefixes split off (re-,
+# requete-, requetecontra-, super-, súper-, hiper-, híper-, mega-; decided
+# 261206), given to the analyzer with --fafx by --split-prefixes in place of
+# the config's own afixos.dat. FreeLing Old never reads them.
+PREFIX_AFFIXES = "es/afixos-chilean-prefixes.dat"
 STANDINS_FILE = "es/es-cl/stand-ins.tsv"
 INFORMAL_USERMAP = "es/es-cl/usermap-informal.dat"
 COMMA_MULTIWORDS = "freeling_comma_multiwords.txt"
@@ -495,13 +500,26 @@ def check_config(fl: FreeLing, cfg_name: str, standins, dep: str,
     return problems, notes
 
 
+def prefix_problem(fl: FreeLing):
+    """Why --split-prefixes cannot be used (its affix rules not installed),
+    or None."""
+    f = fl.share / PREFIX_AFFIXES
+    return None if f.is_file() else ("the affix rules of --split-prefixes are "
+                                     "not installed: %s (redeploy FreeLing "
+                                     "es-CL 2027)" % f)
+
+
 def server_command(fl: FreeLing, cfg_name: str, dep: str, port: int,
-                   workers: int):
+                   workers: int, split_prefixes: bool = False):
     """The command that starts FreeLing's server for a config. Every
     setting the output depends on is on the command line: FreeLing 4.2's
-    analyzer ignores OutputLevel in a config."""
+    analyzer ignores OutputLevel in a config. split_prefixes: the affix
+    rules with the Chilean intensifying prefixes split off, in place of the
+    config's own (never for FreeLing Old)."""
     cmd = [fl.analyze, "-f", str(fl.config(cfg_name)), "--flush",
            "--output", "conll", "--oconll", str(fl.config(COLUMNS_CFG))]
+    if split_prefixes and cfg_name != "es-old.cfg":
+        cmd += ["--fafx", str(fl.share / PREFIX_AFFIXES)]
     if cfg_name == "es-old.cfg":
         cmd += ["--outlv", "tagged"]         # FreeLing Old has no parser
     else:

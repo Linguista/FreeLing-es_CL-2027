@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# VERSION 1.0.0
+# VERSION 1.1.0
 #
 # freeling_server.py -- starts FreeLing's analyzer as a server with the
 # FreeLing es-CL 2027 config for a kind of text, and keeps it up until
@@ -33,7 +33,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import freeling_common as fc                                # noqa: E402
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 __version__ = VERSION
 
 
@@ -72,6 +72,7 @@ def main(argv=None):
     ap.add_argument("--workers", type=int, default=os.cpu_count() or 8,
                     help="analyzers working at once (default: every logical "
                          "CPU, %(default)s here)")
+    ap.add_argument("--split-prefixes", action="store_true", help="the Chilean intensifying prefixes split off (re-, requete-, super-...): es/afixos-chilean-prefixes.dat")
     ap.add_argument("--dep", default="lstm", choices=("lstm", "treeler", "txala"))
     ap.add_argument("--startup-timeout", type=int, default=600)
     ap.add_argument("--stop", action="store_true",
@@ -139,7 +140,10 @@ def main(argv=None):
     if fc.port_open(a.port):
         fc.log(fc.red("REFUSED: port %d is already in use" % a.port))
         return 2
-    cmd = fc.server_command(fl, cfg, a.dep, a.port, a.workers)
+    if a.split_prefixes and fc.prefix_problem(fl):
+        fc.log(fc.red("REFUSED: %s" % fc.prefix_problem(fl)))
+        return 2
+    cmd = fc.server_command(fl, cfg, a.dep, a.port, a.workers, a.split_prefixes)
     fc.log("server : %s" % " ".join(cmd))
     if a.dry_run:
         fc.log(fc.orange("DRY RUN -- nothing started."))
