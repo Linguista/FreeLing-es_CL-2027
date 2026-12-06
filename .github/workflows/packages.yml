@@ -7,7 +7,10 @@ name: Build FreeLing es-CL packages
 # break it. Each package is then installed in a fresh container of the same
 # distribution, whose own ICU and Boost are removed, and checked
 # (packaging/test-freeling.sh); only checked packages are kept for a
-# release (artifacts named checked-...), which its author attaches. The
+# release (artifacts named checked-...). A release is made by a run started
+# by hand with "only" set to publish: it creates the release from
+# release-notes/<tag>.md and attaches the checked packages of the run named
+# in "publish_from". Publishing a release starts nothing. The
 # package release is the release's tag, which must be a date,
 # YYMMDD, with an optional letter for a second release that day (261112,
 # 261112b); a run started by hand makes test packages, 0.<run number>, which
@@ -31,8 +34,6 @@ name: Build FreeLing es-CL packages
 # on that run's packages.
 
 on:
-  release:
-    types: [published]
   # A push to a branch named ci/... makes test packages, as a run started by
   # hand does.
   push:
@@ -66,13 +67,12 @@ permissions:
   actions: read
 
 env:
-  # The release's tag, from a published release or from the input "tag" of
-  # a run started by hand; empty for test packages. Nothing is published or
-  # attached by the workflow: the checked packages of a release are kept as
+  # The release's tag, from the input "tag" of a run started by hand; empty
+  # for test packages. The checked packages of a release are kept as
   # artifacts named checked-..., under their release name and their stable
-  # name, and attached to the release by its author.
-  RELEASE_TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.tag || '' }}
-  IS_RELEASE: ${{ github.event_name == 'release' || inputs.tag != '' }}
+  # name; the publish job (only=publish) attaches them to the release.
+  RELEASE_TAG: ${{ inputs.tag || '' }}
+  IS_RELEASE: ${{ inputs.tag != '' }}
 
 jobs:
   # Nothing is built if any file of the repository, or the last commit's
