@@ -1377,7 +1377,7 @@ FreeLing reads a word its dictionary does not have, made of a prefix and a word 
 
 Only the Chilean intensifiers are split, and only where they intensify:
 
-- only a word the dictionary does not have: "supermercado", "hipermercado", "megaproyecto", "rehice", "reescanear", "superpoblar" are untouched. Five forms with re- are in the 2027 dictionary itself with the lemma of the word they intensify ("rebueno", "recallado", "reextenso", "reloco", "retierno": lemma `bueno` and so on), so they keep that lemma and are not split;
+- only a word the dictionary does not have: "supermercado", "hipermercado", "megaproyecto", "rehice", "reescanear", "superpoblar" are untouched. Five words with re- that the 2027 dictionary once listed under the lemma of the word they intensify ("rebueno", "recallado", "reextenso", "reloco", "retierno", 18 forms in all) were removed from it (decided 261206, `dictionary-addition-removals--261206.tsv`), so they are now split like "relindo": re RG + bueno `bueno` AQ0MS00. Without `--split-prefixes` they stay one token, read as "relindo" always was;
 - only before an adjective, an adverb or a participle the dictionary has (re- before an adjective or an adverb only: before a verb or a participle re- repeats, and "reescaneado" stays whole);
 - FreeLing's other prefix rules (a-, des-, in-, anti- and the rest) are as they were, and the known-roots change (section 9.1) still reads "acompañarlo" as acompañar + lo and "reírme" as reír + me.
 

@@ -151871,3 +151871,21 @@ afixos-chilean-prefixes	added	the Chilean intensifying prefix split off an unkno
 afixos-chilean-prefixes	added	the Chilean intensifying prefix split off an unknown adjective, adverb or participle (decided 261206)	híper	híper	RG	adverb	freeling.py --split-prefixes
 afixos-chilean-prefixes	added	the Chilean intensifying prefix split off an unknown adjective, adverb or participle (decided 261206)	mega	mega	RG	adverb	freeling.py --split-prefixes
 afixos-chilean-prefixes	added	the Chilean intensifying prefix split off an unknown adjective or adverb (decided 261206)	re	re	RG	adverb	freeling.py --split-prefixes
+additions	removed	the intensifier re- is split off with --split-prefixes (decided 261206)	rebueno	bueno	AQ0MS00	adjective, qualifying, masculine, singular	dictionary-addition-removals--261206.tsv
+additions	removed	the intensifier re- is split off with --split-prefixes (decided 261206)	rebuenos	bueno	AQ0MP00	adjective, qualifying, masculine, plural	dictionary-addition-removals--261206.tsv
+additions	removed	the intensifier re- is split off with --split-prefixes (decided 261206)	recallada	callado	AQ0FS00	adjective, qualifying, feminine, singular	dictionary-addition-removals--261206.tsv
+additions	removed	the intensifier re- is split off with --split-prefixes (decided 261206)	recalladas	callado	AQ0FP00	adjective, qualifying, feminine, plural	dictionary-addition-removals--261206.tsv
+additions	removed	the intensifier re- is split off with --split-prefixes (decided 261206)	recallado	callado	AQ0MS00	adjective, qualifying, masculine, singular	dictionary-addition-removals--261206.tsv
+additions	removed	the intensifier re- is split off with --split-prefixes (decided 261206)	recallados	callado	AQ0MP00	adjective, qualifying, masculine, plural	dictionary-addition-removals--261206.tsv
+additions	removed	the intensifier re- is split off with --split-prefixes (decided 261206)	reextensa	extenso	AQ0FS00	adjective, qualifying, feminine, singular	dictionary-addition-removals--261206.tsv
+additions	removed	the intensifier re- is split off with --split-prefixes (decided 261206)	reextensas	extenso	AQ0FP00	adjective, qualifying, feminine, plural	dictionary-addition-removals--261206.tsv
+additions	removed	the intensifier re- is split off with --split-prefixes (decided 261206)	reextenso	extenso	AQ0MS00	adjective, qualifying, masculine, singular	dictionary-addition-removals--261206.tsv
+additions	removed	the intensifier re- is split off with --split-prefixes (decided 261206)	reextensos	extenso	AQ0MP00	adjective, qualifying, masculine, plural	dictionary-addition-removals--261206.tsv
+additions	removed	the intensifier re- is split off with --split-prefixes (decided 261206)	reloca	loco	AQ0FS00	adjective, qualifying, feminine, singular	dictionary-addition-removals--261206.tsv
+additions	removed	the intensifier re- is split off with --split-prefixes (decided 261206)	relocas	loco	AQ0FP00	adjective, qualifying, feminine, plural	dictionary-addition-removals--261206.tsv
+additions	removed	the intensifier re- is split off with --split-prefixes (decided 261206)	reloco	loco	AQ0MS00	adjective, qualifying, masculine, singular	dictionary-addition-removals--261206.tsv
+additions	removed	the intensifier re- is split off with --split-prefixes (decided 261206)	relocos	loco	AQ0MP00	adjective, qualifying, masculine, plural	dictionary-addition-removals--261206.tsv
+additions	removed	the intensifier re- is split off with --split-prefixes (decided 261206)	retierna	tierno	AQ0FS00	adjective, qualifying, feminine, singular	dictionary-addition-removals--261206.tsv
+additions	removed	the intensifier re- is split off with --split-prefixes (decided 261206)	retiernas	tierno	AQ0FP00	adjective, qualifying, feminine, plural	dictionary-addition-removals--261206.tsv
+additions	removed	the intensifier re- is split off with --split-prefixes (decided 261206)	retierno	tierno	AQ0MS00	adjective, qualifying, masculine, singular	dictionary-addition-removals--261206.tsv
+additions	removed	the intensifier re- is split off with --split-prefixes (decided 261206)	retiernos	tierno	AQ0MP00	adjective, qualifying, masculine, plural	dictionary-addition-removals--261206.tsv

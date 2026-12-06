@@ -3576,15 +3576,15 @@ dictionary-additions-all-rounds-standardized--261112.tsv	mey	mey, common noun, m
 dictionary-additions-all-rounds-standardized--261112.tsv	ándate	ándate, interjection or discourse marker	added	ándate I
 dictionary-additions-all-rounds-standardized--261112.tsv	ancestras	ancestro, common noun, masculine	added	ancestras NCFP000; ancestra NCFS000; ancestro NCMS000; ancestros NCMP000; tagged feminine: the feminine of ancestro
 dictionary-additions-all-rounds-standardized--261112.tsv	psicriátrica	psiquiátrico, adjective	added	psicriátrica AQ0FS00; psicriátricas AQ0FP00
-dictionary-additions-all-rounds-standardized--261112.tsv	retierno	tierno, adjective	added	retierno AQ0MS00; retierna AQ0FS00; retiernos AQ0MP00; retiernas AQ0FP00
+dictionary-additions-all-rounds-standardized--261112.tsv	retierno	tierno, adjective	not added	removed by dictionary-addition-removals
 dictionary-additions-all-rounds-standardized--261112.tsv	megamix	megamix, common noun, masculine	added	megamix NCMS000; the plural of megamix was not generated (not certain)
 dictionary-additions-all-rounds-standardized--261112.tsv	sobreexageración	sobreexageración, common noun, feminine	added	sobreexageración NCFS000; sobreexageraciones NCFP000
 dictionary-additions-all-rounds-standardized--261112.tsv	antiplaya	antiplaya, common noun, either gender (el/la)	added	antiplaya NCCS000; antiplayas NCCP000
 dictionary-additions-all-rounds-standardized--261112.tsv	frikeado	frikeado, adjective	added	frikeado AQ0MS00; frikeada AQ0FS00; frikeados AQ0MP00; frikeadas AQ0FP00
 dictionary-additions-all-rounds-standardized--261112.tsv	horrorosidad	horrorosidad, common noun, feminine	added	horrorosidad NCFS000; horrorosidades NCFP000
 dictionary-additions-all-rounds-standardized--261112.tsv	cartigalo	cartílago, common noun, masculine	added	cartigalo NCMS000; cartigalos NCMP000
-dictionary-additions-all-rounds-standardized--261112.tsv	rebuenos	bueno, adjective	added	rebuenos AQ0MP00; rebueno AQ0MS00
-dictionary-additions-all-rounds-standardized--261112.tsv	reloco	loco, adjective	added	reloco AQ0MS00; reloca AQ0FS00; relocos AQ0MP00; relocas AQ0FP00
+dictionary-additions-all-rounds-standardized--261112.tsv	rebuenos	bueno, adjective	not added	removed by dictionary-addition-removals
+dictionary-additions-all-rounds-standardized--261112.tsv	reloco	loco, adjective	not added	removed by dictionary-addition-removals
 dictionary-additions-all-rounds-standardized--261112.tsv	uniacc	uniacc, proper noun, organisation or brand	added	uniacc NP00O00
 dictionary-additions-all-rounds-standardized--261112.tsv	márquetin	marketing, common noun, masculine	added	márquetin NCMS000; márquetines NCMP000
 dictionary-additions-all-rounds-standardized--261112.tsv	chantitas	chanta, adjective, invariable for gender (-e, -l ...)	added	chantitas AQVCP00; chantito AQVCS00; chantitos AQVCP00
@@ -3595,7 +3595,7 @@ dictionary-additions-all-rounds-standardized--261112.tsv	guinness	guinness, prop
 dictionary-additions-all-rounds-standardized--261112.tsv	faso	faso, common noun, masculine	added	faso NCMS000; fasos NCMP000
 dictionary-additions-all-rounds-standardized--261112.tsv	urkupiña	urkupiña, proper noun, other	added	urkupiña NP00V00
 dictionary-additions-all-rounds-standardized--261112.tsv	locuteo	locuteo, common noun, masculine	added	locuteo NCMS000; locuteos NCMP000
-dictionary-additions-all-rounds-standardized--261112.tsv	recallado	callado, adjective	added	recallado AQ0MS00; recallada AQ0FS00; recallados AQ0MP00; recalladas AQ0FP00
+dictionary-additions-all-rounds-standardized--261112.tsv	recallado	callado, adjective	not added	removed by dictionary-addition-removals
 dictionary-additions-all-rounds-standardized--261112.tsv	reimpresionada	impresionado, adjective	added	reimpresionada AQ0FS00; reimpresionadas AQ0FP00
 dictionary-additions-all-rounds-standardized--261112.tsv	ansiadamente	ansiadamente, adverb	added	ansiadamente RG
 dictionary-additions-all-rounds-standardized--261112.tsv	antipatriarca	antipatriarca, adjective, invariable for gender (-e, -l ...)	added	antipatriarca AQ0CS00; antipatriarcas AQ0CP00
@@ -3842,7 +3842,7 @@ dictionary-additions-all-rounds-standardized--261112.tsv	microplay	microplay, pr
 dictionary-additions-all-rounds-standardized--261112.tsv	mamayeros	mamayero, common noun, masculine	added	mamayeros NCMP000; mamayero NCMS000; mamayero NCMS000
 dictionary-additions-all-rounds-standardized--261112.tsv	animaniacs	animaniacs, proper noun, other	added	animaniacs NP00V00
 dictionary-additions-all-rounds-standardized--261112.tsv	moustros	monstruo, common noun, masculine	added	moustros NCMP000; moustro NCMS000
-dictionary-additions-all-rounds-standardized--261112.tsv	reextenso	extenso, adjective	added	reextenso AQ0MS00; reextensa AQ0FS00; reextensos AQ0MP00; reextensas AQ0FP00
+dictionary-additions-all-rounds-standardized--261112.tsv	reextenso	extenso, adjective	not added	removed by dictionary-addition-removals
 dictionary-additions-all-rounds-standardized--261112.tsv	multijugador	multijugador, common noun, masculine	added	multijugador NCMS000; multijugadores NCMP000
 dictionary-additions-all-rounds-standardized--261112.tsv	parasect	parasect, proper noun, other	added	parasect NP00V00
 dictionary-additions-all-rounds-standardized--261112.tsv	chamisero	chamisero, proper noun, place	added	chamisero NP00G00
