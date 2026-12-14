@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# VERSION 1.2.0
+# VERSION 1.3.0
 #
 # freeling_perkins.py -- step 080 of freeling.py (FreeLing es-CL 2027): the
 # phonological transcriptions of Perkins for every token, one column per
@@ -17,7 +17,10 @@
 # come NSYL and STRESS. A set given with --perkins-word-alone transcribes
 # each word on its own instead of the sentence as a whole (PERKINS_NT_OA_WORD).
 # The default sets: -oa, -csc, -nt -oa, -f=MANNER -oa, -f=PLACE -oa,
-# -f=V -oa, and -nt -oa word by word.
+# -f=V -oa, and -nt -oa word by word, when no set is given in context.
+# With --perkins-no-defaults there is no default: only the sets given are
+# made (none in context when none is given), and NSYL and STRESS only when
+# -oa is one of the sets in context.
 #
 # In context: each sentence goes to perkins -tok as one line, so the rules
 # that apply across words do, and a pause (punctuation, a stand-in) blocks
@@ -61,7 +64,7 @@ from pathlib import Path
 
 import freeling_common as fc
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 __version__ = VERSION
 
 MIN_PERKINS = (2, 0, 41)
@@ -619,9 +622,16 @@ def run(ctx):
     src_root, dst_root = ctx.stage("070"), ctx.stage("080")
     fc.log("")
     fc.log("STEP 080  %s" % fc.STAGES["080"][0])
-    sets = a.perkins_columns or DEFAULT_COLUMNS
-    alone = a.perkins_word_alone if a.perkins_columns else (
-        a.perkins_word_alone or DEFAULT_WORD_ALONE)
+    if getattr(a, "perkins_no_defaults", False):   # only the columns given (ControlMage passes it, 261213)
+        sets, alone = list(a.perkins_columns), list(a.perkins_word_alone)
+        if not sets and not alone:
+            fc.log(fc.red("REFUSED: --perkins-no-defaults and no --perkins-columns "
+                          "or --perkins-word-alone: no column to make"))
+            return 2
+    else:
+        sets = a.perkins_columns or DEFAULT_COLUMNS
+        alone = a.perkins_word_alone if a.perkins_columns else (
+            a.perkins_word_alone or DEFAULT_WORD_ALONE)
     cols_layout = layout(sets, alone)
     names = [n for n, _, _ in cols_layout]
     if len(set(names)) != len(names):

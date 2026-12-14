@@ -60,8 +60,13 @@ columns after it:
 
 The default, with neither option: `-oa` (with NSYL and STRESS), `-csc`,
 `-nt -oa`, `-nt -oa` word alone, `-f=MANNER -oa`, `-f=PLACE -oa`,
-`-f=V -oa`: 9 columns. There may be one column or many; their names,
-options and the Perkins version are in `columns.tsv`.
+`-f=V -oa`: 9 columns. When sets are given only word alone, the six sets
+in context are still added. With `--perkins-no-defaults` nothing is added:
+exactly the sets given are made (in context and word alone), NSYL and
+STRESS only when `-oa` is one of the sets in context, and a run that gives
+no set at all is refused. ControlMage always gives it, so the columns made
+are the ones checked on its page. There may be one column or many; their
+names, options and the Perkins version are in `columns.tsv`.
 
 ## How tokens are read
 
@@ -142,6 +147,8 @@ progress write nothing; the same command resumes).
 Linux and macOS. Python 3.9 or later and the `perkins` program.
 
 ## Changelog
+
+- 1.3.0 (261213): `--perkins-no-defaults`: only the sets given are made, never the default sets (ControlMage passes it, so the columns are exactly the ones checked on its page); without it, nothing changes.
 
 - 1.2.0 (261204): the utterance and line files hold the feature sets (`-f=MANNER`, `-f=PLACE`, `-f=V` and the others) too; what each token gets is documented.
 - 1.1.0 (261204): a set may name its column, `NAME:OPTIONS` (ControlMage's custom Perkins columns); NSYL and STRESS are taken from the `-oa` column whatever it is named.

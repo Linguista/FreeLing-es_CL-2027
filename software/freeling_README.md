@@ -311,7 +311,9 @@ freeling.py INTERVIEWS --perkins --perkins-columns=-oa --perkins-columns="-nt -o
 ```
 
 Write the `=`: an option that begins with `-` is otherwise read as one of
-`freeling.py`'s own.
+`freeling.py`'s own. `--perkins-no-defaults` makes exactly the sets given:
+without it, a run that gives no set in context gets the six default sets
+in context (see `freeling_perkins_README.md`).
 
 ### 400: `--parquet`
 
@@ -387,6 +389,8 @@ stage link whose folder does not exist yet, the folder is made where the
 link leads and nothing is made beside the release.
 
 ## Changelog
+
+- 1.4.0 (261213): `--perkins-no-defaults` (`freeling_perkins.py` 1.3.0): only the Perkins sets given are made.
 
 - 1.3.0 (261206): `--split-prefixes`: the Chilean intensifying prefixes (re-, requete-, requetecontra-, super-, súper-, hiper-, híper-, mega-) split off unknown adjectives, adverbs and participles, with the affix rules of `es/afixos-chilean-prefixes.dat` (README section 9.7); refused, saying so, when they are not installed; the records name them.
 - 1.2.1 (261204): the usage says that a Perkins set may name its column (`--perkins-columns="NAME:OPTIONS"`, `freeling_perkins.py` 1.1.0).

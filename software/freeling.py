@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# VERSION 1.3.0
+# VERSION 1.4.0
 #
 # freeling.py -- tags a corpus with FreeLing es-CL 2027, step by step, into
 # numbered stage folders: 060 FreeLing, 070 Universal Dependencies, 080
@@ -54,7 +54,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import freeling_common as fc                                # noqa: E402
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 __version__ = VERSION
 PROG = "freeling.py"
 STOP = threading.Event()
@@ -109,6 +109,8 @@ THE OPTIONS
        NAME or after its options; write the =,
        as options that begin with - are otherwise read as freeling.py's own)
        --perkins-word-alone="OPTIONS" (repeat) --perkins-bin FILE --jobs N
+       --perkins-no-defaults (only the columns given: no default sets in
+       context when none is given, and none word alone)
 
 The full description is in freeling_README.md beside this script.
 """
@@ -171,6 +173,7 @@ def parse(argv):
                     metavar="OPTIONS")
     ap.add_argument("--perkins-word-alone", action="append", default=[],
                     metavar="OPTIONS")
+    ap.add_argument("--perkins-no-defaults", action="store_true")
     ap.add_argument("--perkins-bin", default="perkins")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 8)
     return ap.parse_args(argv)
