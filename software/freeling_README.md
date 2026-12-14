@@ -1,6 +1,6 @@
 # freeling_README.md
 
-Documents `freeling.py` 1.2.0, the tagging command of FreeLing es-CL 2027.
+Documents `freeling.py` 1.4.0, the tagging command of FreeLing es-CL 2027.
 
 ## Purpose
 

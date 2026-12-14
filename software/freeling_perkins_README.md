@@ -1,6 +1,6 @@
 # freeling_perkins_README.md
 
-Documents `freeling_perkins.py` 1.2.0, step 080 of `freeling.py`.
+Documents `freeling_perkins.py` 1.3.0, step 080 of `freeling.py`.
 
 ## Purpose
 
