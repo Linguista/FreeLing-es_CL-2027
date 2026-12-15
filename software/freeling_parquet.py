@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# VERSION 1.1.0
+# VERSION 1.2.0
 #
 # freeling_parquet.py -- step 400 of freeling.py (FreeLing es-CL 2027): a
 # Parquet token store of the last stage made, 080-Perkins-Tagged, else
@@ -39,7 +39,7 @@ from pathlib import Path
 
 import freeling_common as fc
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 __version__ = VERSION
 INT_COLUMNS = ("ID", "SPAN_BEGIN", "SPAN_END", "DEPHEAD")
 FLOAT_COLUMNS = ("LEX_PROB", "TAG_PROB")
@@ -79,6 +79,14 @@ Python: `pandas.read_parquet` or `polars.scan_parquet` on the same files;
 R: `arrow::open_dataset`. Your own tables (frequency lists, analyses,
 metadata) go in 500-Database, beside this folder.
 """
+
+
+def file_bytes(path):
+    """A file's size, 0 when it cannot be read (progress only)."""
+    try:
+        return path.stat().st_size
+    except OSError:
+        return 0
 
 
 def source_stage(ctx):
@@ -196,7 +204,10 @@ def run(ctx):
         schema.append(pa.field(n, field_type(pa, n)))
     schema = pa.schema(schema)
     t0, total, failures = time.time(), 0, []
+    size = [sum(file_bytes(f) for f in t[1]) for t in todo]  # progress by input bytes, as the tagging step's
+    total_b, done_b = max(sum(size), 1), 0
     for i, (rel, files, out) in enumerate(todo, 1):
+        done_b += size[i - 1]
         cols = {n: [] for n in ["DOCUMENT", "SENTENCE"] + names}
         try:
             for f in files:
@@ -224,8 +235,10 @@ def run(ctx):
             raise
         total += ntok
         el = max(time.time() - t0, 0.001)
-        fc.log("%6d/%d  %11s tok  eta %s  %s"
-               % (i, len(todo), f"{ntok:,}", fc.hms((len(todo) - i) * el / i),
+        bps = done_b / el
+        fc.log("%7d/%d  %s tok  %6.0f tok/s  %4.1f%%  eta %s  %s"
+               % (i, len(todo), f"{total:,}", total / el,
+                  100.0 * done_b / total_b, fc.hms((total_b - done_b) / bps if bps else 0),
                   rel.as_posix() or "."))
     fc.log("-" * 78)
     fc.log("%s token(s) written in %d folder(s), %s"

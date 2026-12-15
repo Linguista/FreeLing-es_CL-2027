@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# VERSION 1.3.0
+# VERSION 1.4.0
 #
 # freeling_perkins.py -- step 080 of freeling.py (FreeLing es-CL 2027): the
 # phonological transcriptions of Perkins for every token, one column per
@@ -64,7 +64,7 @@ from pathlib import Path
 
 import freeling_common as fc
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 __version__ = VERSION
 
 MIN_PERKINS = (2, 0, 41)
@@ -227,6 +227,14 @@ def plan_sentence(sent):
             out.append(("word", form))
         prev = tok
     return out
+
+
+def file_bytes(path):
+    """A file's size, 0 when it cannot be read (progress only)."""
+    try:
+        return path.stat().st_size
+    except OSError:
+        return 0
 
 
 # ---------------------------------------------------------------------------
@@ -727,6 +735,8 @@ def run(ctx):
     rec = fc.ensure_records(dst_root)
     t0 = time.time()
     done = failed = tokens = 0
+    size = {d: file_bytes(d) for d, _o, _s in todo}             # progress by input bytes, as the tagging step's
+    total_b, done_b = max(sum(size.values()), 1), 0
     falls, vowelless = [], []
     interrupted = False
     ex = cf.ThreadPoolExecutor(max_workers=max(1, a.jobs))
@@ -747,12 +757,15 @@ def run(ctx):
                     nfall += 1
             done += 1
             tokens += n
+            done_b += size.get(d, 0)
             if status == "failed":
                 failed += 1
                 failures.append((msg, str(d)))
             el = max(time.time() - t0, 0.001)
-            fc.log("%6d/%d  %11s tok  %6.0f tok/s  %s%s%s"
+            bps = done_b / el
+            fc.log("%7d/%d  %s tok  %6.0f tok/s  %4.1f%%  eta %s  %s%s%s"
                    % (done, len(todo), f"{tokens:,}", tokens / el,
+                      100.0 * done_b / total_b, fc.hms((total_b - done_b) / bps if bps else 0),
                       "FAILED  " if status == "failed" else "",
                       "%d fallback(s)  " % nfall if nfall else "",
                       d.relative_to(src_root)))

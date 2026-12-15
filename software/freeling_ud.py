@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# VERSION 1.0.0
+# VERSION 1.1.0
 #
 # freeling_ud.py -- step 070 of freeling.py (FreeLing es-CL 2027):
 # Universal Dependencies part of speech (UPOS) and features (FEATS) for
@@ -36,7 +36,7 @@ from pathlib import Path
 
 import freeling_common as fc
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 __version__ = VERSION
 
 GENDER = {"F": "Fem", "M": "Masc"}
@@ -94,6 +94,14 @@ EVAL_SUFFIXES.sort(key=lambda x: -len(x[1]))
 EVAL_WORDS = {"peliento": "Pej", "pelienta": "Pej",
               "upeliento": "Pej", "upelienta": "Pej"}
 NOT_EVALUATIVE_ENDINGS = ("iento", "ienta")
+
+
+def file_bytes(path):
+    """A file's size, 0 when it cannot be read (progress only)."""
+    try:
+        return path.stat().st_size
+    except OSError:
+        return 0
 
 
 def singular_candidates(form):
@@ -504,8 +512,11 @@ def run(ctx):
     stats = {"tokens": 0, "unmapped": Counter(), "evaluative": Counter(),
              "upos": Counter()}
     done = 0
+    size = [file_bytes(t[0]) for t in todo]                  # progress by input bytes, as the tagging step's
+    total_b, done_b = max(sum(size), 1), 0
     t0 = time.time()
     for i, (f, out, side, dside) in enumerate(todo, 1):
+        done_b += size[i - 1]
         fstats = {"tokens": 0, "unmapped": Counter(), "evaluative": Counter(),
                   "upos": Counter()}
         try:
@@ -527,8 +538,10 @@ def run(ctx):
             stats[k] += fstats[k]
         done += 1
         el = max(time.time() - t0, 0.001)
-        fc.log("%6d/%d  %11s tok  %7.0f tok/s  %s"
+        bps = done_b / el
+        fc.log("%7d/%d  %s tok  %6.0f tok/s  %4.1f%%  eta %s  %s"
                % (i, len(todo), f"{stats['tokens']:,}", stats["tokens"] / el,
+                  100.0 * done_b / total_b, fc.hms((total_b - done_b) / bps if bps else 0),
                   f.relative_to(src_root)))
     fc.log("-" * 78)
     fc.log("converted %d, already done %d, failed %d; %s tokens"

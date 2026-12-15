@@ -1,6 +1,6 @@
 # freeling_ud_README.md
 
-Documents `freeling_ud.py` 1.0.0, step 070 of `freeling.py`.
+Documents `freeling_ud.py` 1.1.0, step 070 of `freeling.py`.
 
 ## Purpose
 
@@ -112,6 +112,7 @@ library only.
 
 ## Changelog
 
+- 1.1.0 (261215): the progress line of each document gives the share of the input done and the time left, measured by input bytes as in the tagging step (`N/T TOKENS tok R tok/s P% eta H:MM:SS FILE`), so ControlMage shows a percentage and an ETA for this step (the owner's ruling, 261215); before, it gave no percentage and no ETA.
 - 1.0.0 (261119): first version, from the per-corpus UD script of
   261115: the columns found by name in `columns.tsv`; the stand-ins and
   their StandIn values from `stand-ins.tsv`; a text without a parse

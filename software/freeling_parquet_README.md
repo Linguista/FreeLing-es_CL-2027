@@ -1,6 +1,6 @@
 # freeling_parquet_README.md
 
-Documents `freeling_parquet.py` 1.0.0, step 400 of `freeling.py`.
+Documents `freeling_parquet.py` 1.2.0, step 400 of `freeling.py`.
 
 ## Purpose
 
@@ -63,6 +63,7 @@ Linux, macOS and Windows wherever pyarrow installs. Python 3.9 or later.
 
 ## Changelog
 
+- 1.2.0 (261215): the progress line of each folder gives the share of the input done and the time left, measured by input bytes as in the tagging step (`N/T TOKENS tok R tok/s P% eta H:MM:SS FILE`), so ControlMage shows a percentage and an ETA for this step (the owner's ruling, 261215); before, it gave no percentage and no ETA. Its token count is now the running total (it was each folder's own count), with the tokens per second. This README said 1.0.0 beside the script's 1.1.0; both say 1.2.0.
 - 1.1.0 (261120): `LEX_PROB` and `TAG_PROB` are stored as numbers, so they
   can be compared and averaged without a cast (`WHERE TAG_PROB < 0.9`).
 - 1.0.0 (261119): first version, replacing `conll_to_parquet.py` 1.0.0:
