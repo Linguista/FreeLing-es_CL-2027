@@ -174,7 +174,7 @@ with `freeling.py CORPUS --freeling --only Pers/Chat --redo`.
 ## The stand-in tokens
 
 A stand-in token stands for something removed from a text or not written
-in it. FreeLing es-CL 2027 knows five, listed in its `stand-ins.tsv`
+in it. FreeLing es-CL 2027 knows six, listed in its `stand-ins.tsv`
 (installed as `es/es-cl/stand-ins.tsv` in FreeLing's data folder):
 
 | Form | Tag | Meaning |
@@ -184,6 +184,7 @@ in it. FreeLing es-CL 2027 knows five, listed in its `stand-ins.tsv`
 | XXXNONSPEECHXXX | Flt | a non-speech event: laughter, a cough, a noise |
 | XXXURLXXX | Fz | a web address, removed |
 | XXXEMAILADDRXXX | Fz | an e-mail address, removed |
+| XXXFALSESTARTXXX | Fz | a word cut off and left unfinished (a false start): TextNormalizer makes "quími..." this before tagging |
 
 **How FreeLing treats them.** Every stand-in is sent to FreeLing in lower
 case (`xxxredactedxxx`): FreeLing's name recognizer joins a capitalized one
@@ -193,7 +194,7 @@ above, before any other module, and the original form is written back in
 `FORM`; `LEMMA` keeps the lowercase form. Fz is FreeLing's "other symbol";
 Fla and Flt are its tags for { and }, which plain text rarely holds. In
 070, every stand-in has UPOS X and a feature `StandIn` (Redacted,
-Unintelligible, NonSpeech, Url, EmailAddr); in 080, Perkins reads it as a
+Unintelligible, NonSpeech, Url, EmailAddr, FalseStart); in 080, Perkins reads it as a
 pause.
 
 **Any other form of that shape** (XXX, capital letters, XXX) fails its

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# VERSION 1.1.0
+# VERSION 1.2.0
 #
 # freeling_ud.py -- step 070 of freeling.py (FreeLing es-CL 2027):
 # Universal Dependencies part of speech (UPOS) and features (FEATS) for
@@ -36,7 +36,7 @@ from pathlib import Path
 
 import freeling_common as fc
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 __version__ = VERSION
 
 GENDER = {"F": "Fem", "M": "Masc"}
@@ -63,7 +63,7 @@ PUNCT = {
 # are written as UD writes a value (NonSpeech, not Nonspeech).
 STANDIN_VALUES = {"REDACTED": "Redacted", "UNINTELLIGIBLE": "Unintelligible",
                   "NONSPEECH": "NonSpeech", "URL": "Url",
-                  "EMAILADDR": "EmailAddr"}
+                  "EMAILADDR": "EmailAddr", "FALSESTART": "FalseStart"}
 
 # Evaluative suffixes. Sources: RAE, Glosario de terminos gramaticales,
 # "sufijo apreciativo" and "sufijo diminutivo" (NGLE 9.1 to 9.6); RAE,

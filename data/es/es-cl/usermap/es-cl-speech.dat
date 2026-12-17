@@ -3,6 +3,7 @@
 ^xxxnonspeechxxx$ xxxnonspeechxxx Flt
 ^xxxurlxxx$ xxxurlxxx Fz
 ^xxxemailaddrxxx$ xxxemailaddrxxx Fz
+^xxxfalsestartxxx$ xxxfalsestartxxx Fz
 ^(novela|NOVELA)$ novela NCFS000
 ^(vela|VELA)$ vela NCFS000
 ^(velo|VELO)$ velo NCMS000

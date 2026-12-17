@@ -19,3 +19,4 @@ XXXUNINTELLIGIBLEXXX	Fla	speech that could not be made out
 XXXNONSPEECHXXX	Flt	a non-speech event: laughter, a cough, a noise
 XXXURLXXX	Fz	a web address, removed
 XXXEMAILADDRXXX	Fz	an e-mail address, removed
+XXXFALSESTARTXXX	Fz	a word cut off and left unfinished (a false start)

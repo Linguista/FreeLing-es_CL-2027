@@ -70,7 +70,7 @@ UD lets a corpus add features of its own in the same `Name=Value` form.
 | Evaluative | Dim, Aug, Pej, Approx, Yes | nouns and adjectives FreeLing marks evaluative |
 | MWE | Yes | a FreeLing multiword kept as one token (o_sea, Santiago_de_Chile) |
 | Clitic | Yes | a verb still joined to its clitic (reírme) |
-| StandIn | Redacted, Unintelligible, NonSpeech, Url, EmailAddr | the stand-in tokens of `stand-ins.tsv`, with UPOS X; a new stand-in XXXNAMEXXX gets StandIn=Name |
+| StandIn | Redacted, Unintelligible, NonSpeech, Url, EmailAddr, FalseStart | the stand-in tokens of `stand-ins.tsv`, with UPOS X; a new stand-in XXXNAMEXXX gets StandIn=Name |
 
 **Evaluative.** FreeLing only says "evaluative"; the value comes from the
 word's ending, on the form and its possible singulars, longest suffix
@@ -112,6 +112,7 @@ library only.
 
 ## Changelog
 
+- 1.2.0 (261217): the stand-in XXXFALSESTARTXXX (a word cut off and left unfinished, made so by TextNormalizer before tagging: the owner's rulings of 261217) gets StandIn=FalseStart, written as UD writes a value.
 - 1.1.0 (261215): the progress line of each document gives the share of the input done and the time left, measured by input bytes as in the tagging step (`N/T TOKENS tok R tok/s P% eta H:MM:SS FILE`), so ControlMage shows a percentage and an ETA for this step (the owner's ruling, 261215); before, it gave no percentage and no ETA.
 - 1.0.0 (261119): first version, from the per-corpus UD script of
   261115: the columns found by name in `columns.tsv`; the stand-ins and
