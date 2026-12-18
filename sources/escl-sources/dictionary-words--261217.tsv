@@ -3,10 +3,14 @@ profe	profesor		NCCS000	user, 261217: a word of a speech corpus that the false s
 profes	profesor		NCCP000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
 bici	bicicleta		NCFS000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
 bicis	bicicleta		NCFP000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+fono	teléfono		NCMS000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary; el fono, the phone number (dame tu fono), and the speech therapist; feminine only the speech therapist (user, 261217)
+fono	fonoaudiólogo		NCMS000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+fono	fonoaudiólogo		NCFS000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary; la fono is always the speech therapist, never the phone (user, 261217)
+fonos	teléfono		NCMP000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+fonos	fonoaudiólogo		NCMP000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+fonos	fonoaudiólogo		NCFP000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary; las fonos is always the speech therapists, never phones (user, 261217)
 face	facebook		NP00O00	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary; the readings of facebook
 face	facebook		NPMSO00	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
-fono	fonoaudiólogo		NCCS000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary; el or la fono, the speech therapist (user, 261217)
-fonos	fonoaudiólogo		NCCP000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
 quimio	quimioterapia		NCFS000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
 quimios	quimioterapia		NCFP000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
 info	información		NCFS000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
