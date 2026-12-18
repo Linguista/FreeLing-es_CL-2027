@@ -1,0 +1,3 @@
+form	tag	share	why
+ex	NCCN000	40	user, 261218: "ex" alone is a noun 40% and an adjective 60% ("What if we change the probabilities to 40-60, noun-adj?"); in the tagging of a speech corpus it was an adjective in 295 of 295 tokens, about 100 of them nouns by his rule (after a determiner or possessive with no noun after it: "mi ex dijo", "la ex de")
+ex	AQ0CN00	60	user, 261218: "ex" alone is a noun 40% and an adjective 60%; the adjective before a noun ("ex ministro")
