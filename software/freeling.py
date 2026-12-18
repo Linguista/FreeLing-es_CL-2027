@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# VERSION 1.4.0
+# VERSION 1.5.0
 #
 # freeling.py -- tags a corpus with FreeLing es-CL 2027, step by step, into
 # numbered stage folders: 060 FreeLing, 070 Universal Dependencies, 080
@@ -40,6 +40,7 @@
 from __future__ import annotations
 
 import argparse
+import atexit
 import os
 import queue
 import shutil
@@ -54,10 +55,32 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import freeling_common as fc                                # noqa: E402
 
-VERSION = "1.4.0"
+VERSION = "1.5.0"
 __version__ = VERSION
 PROG = "freeling.py"
 STOP = threading.Event()
+SERVER = {"proc": None}           # the server this run started, stopped at once by a stop signal
+
+
+def _stop_left_server():
+    """At exit, an error included: a server still up is stopped, never left."""
+    if SERVER["proc"] is not None:
+        fc.stop_server(SERVER["proc"])
+        SERVER["proc"] = None
+
+
+atexit.register(_stop_left_server)
+
+
+def on_stop(sig, frm):                                      # noqa: ARG001
+    """Ctrl-C, a stop from ControlMage (SIGTERM), a closed terminal (SIGHUP):
+    the server is stopped at once, since it runs in its own session and no
+    signal reaches it but this; the documents in flight are not written."""
+    if not STOP.is_set():
+        fc.log(fc.orange("\nstopping: the server is stopped now; the documents "
+                         "in flight are not written; the same command resumes."))
+        STOP.set()
+    fc.stop_server_now(SERVER["proc"])
 
 HELP = """usage: freeling.py CORPUS STEP... [options]
        freeling.py --new CORPUS --kind KIND --input DIR [--link-stage NNN=DIR]...
@@ -379,6 +402,9 @@ def worker(q, sender, a, fl, port, stats, lock, failfh, proc):
             ok, n, ntok, note = tag_one(src, dst, sender, a, fl, port)
         except Exception as exc:                            # noqa: BLE001
             ok, n, ntok, note = False, 0, 0, "%s: %s" % (type(exc).__name__, exc)
+        if not ok and STOP.is_set():                        # cut short by the stop: not reached, resumed
+            q.task_done()
+            return
         with lock:
             stats["done"] += 1
             stats["inbytes"] += insize
@@ -586,18 +612,22 @@ def run_passes(ctx, sender, todo, base_cfg):
                           "port %d" % a.port))
             return 2
     elif fc.port_open(a.port):
-        fc.log(fc.red("REFUSED: port %d is already in use (a server left from "
-                      "an earlier run?). Stop it, give --port, or attach to it "
-                      "with --use-running-server." % a.port))
-        return 2
+        # a server of this FreeLing left by a run that was stopped or killed is
+        # stopped; anything else on the port is not touched (the owner's report, 261218)
+        groups, who = fc.leftover_server(a.port, fl)
+        if not groups:
+            fc.log(fc.red("REFUSED: %s. Stop it, give --port, or attach to it "
+                          "with --use-running-server." % who))
+            return 2
+        fc.log(fc.orange("WARNING: %s: stopping it" % who))
+        if not fc.stop_groups(groups, a.port):
+            fc.log(fc.red("REFUSED: port %d is still in use after the leftover "
+                          "server was stopped" % a.port))
+            return 2
+        fc.log("port %d is free" % a.port)
 
-    def _stop(sig, frm):                                    # noqa: ARG001
-        if not STOP.is_set():
-            fc.log(fc.orange("\nstopping after the documents in flight; the "
-                             "same command resumes."))
-            STOP.set()
-    signal.signal(signal.SIGINT, _stop)
-    signal.signal(signal.SIGTERM, _stop)
+    for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+        signal.signal(sig, on_stop)
     records = ctx.stage("060") / fc.RECORDS
     failpath = records / ("freeling-FAILED--%s.tsv" % ctx.stamp)
     failfh = open(failpath, "a", encoding="utf-8")
@@ -617,8 +647,12 @@ def run_passes(ctx, sender, todo, base_cfg):
             fc.log("server : %s" % " ".join(cmd))
             slog = records / ("freeling-server--%s--%s.log"
                               % (ctx.stamp, cfg[:-4]))
-            proc, problem = fc.start_server(cmd, slog, a.port, a.startup_timeout)
+            proc, problem = fc.start_server(cmd, slog, a.port, a.startup_timeout,
+                                            holder=SERVER, stop=STOP)
             if problem:
+                SERVER["proc"] = None
+                if STOP.is_set():                           # stopped while it was loading
+                    break
                 fc.log(fc.red("STOPPED: %s" % problem))
                 stats["server_died"] = True
                 break
@@ -636,6 +670,7 @@ def run_passes(ctx, sender, todo, base_cfg):
             t.join()
         if proc is not None:
             fc.stop_server(proc)
+            SERVER["proc"] = None
             if fc.port_open(a.port):
                 fc.log(fc.red("WARNING: port %d is still in use after the "
                               "server was stopped" % a.port))

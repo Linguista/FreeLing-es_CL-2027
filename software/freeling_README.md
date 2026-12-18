@@ -289,6 +289,26 @@ written for it. After `--max-consecutive-failures` failures in a row the
 server is checked, and a dead server stops the run (exit 3). The same
 command resumes: finished documents are skipped.
 
+The server is never left behind. It runs in its own session, so no signal
+sent to the run reaches it; the run stops it itself:
+
+- **on a stop:** Ctrl-C, a stop from ControlMage (SIGTERM) or a closed
+  terminal (SIGHUP) stops the server at once, also while it is still
+  loading; the documents in flight are not written, and are not listed as
+  failed (the same command does them);
+- **at any end**, an error included.
+
+A run killed outright (SIGKILL) cannot stop it. So, when the port is in use
+at the start of a run, the run looks at what holds it:
+
+- a server of this same FreeLing, started as a server on this port, whose
+  starter (`freeling.py` or `freeling_server.py`) is gone, is a server left by
+  an earlier run: it is stopped, with a WARNING that says so, and the run goes
+  on;
+- a server still in use (its `freeling.py` or `freeling_server.py` still
+  running), a FreeLing of another installation, or any other program is
+  never touched: the run is refused (exit 2), naming it.
+
 Options: `--workers N`, `--dep lstm|treeler|txala` (default lstm),
 `--port N` (default 50005), `--host`, `--use-running-server` (tag through a
 server started with `freeling_server.py`), `--doc-timeout S` (3600),
@@ -389,8 +409,16 @@ READMEs of two stages named in one run, both are named at once; with a
 stage link whose folder does not exist yet, the folder is made where the
 link leads and nothing is made beside the release.
 
+261218, `tests/freeling_test_server_stop.py` (a small program standing in
+for FreeLing's analyzer): SIGTERM, SIGHUP and SIGINT each free the port
+within a second; a stop while the server loads stops it; an error stops it;
+a server left by a starter that is gone is found and stopped; a server whose
+`freeling_server.py` still runs, an analyzer of another installation and
+another program are left alone.
+
 ## Changelog
 
+- 1.5.0 (261218): the server is never left behind (the owner's report, 261218: a stopped job had left one holding port 50005 and its memory, and the next run was refused). A stop signal, SIGHUP included, stops the server at once, also while it loads, and the documents in flight are not counted as failed; any exit stops it; a server of this FreeLing left on the port by a run that is gone is stopped at the next run's start, with a WARNING; anything else on the port is still refused, named. The server's end is no longer waited for 40 seconds (`freeling_common.py` 1.6.0).
 - 1.4.0 (261213): `--perkins-no-defaults` (`freeling_perkins.py` 1.3.0): only the Perkins sets given are made.
 
 - 1.3.0 (261206): `--split-prefixes`: the Chilean intensifying prefixes (re-, requete-, requetecontra-, super-, súper-, hiper-, híper-, mega-) split off unknown adjectives, adverbs and participles, with the affix rules of `es/afixos-chilean-prefixes.dat` (README section 9.7); refused, saying so, when they are not installed; the records name them.

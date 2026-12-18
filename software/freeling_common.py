@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# VERSION 1.5.0
+# VERSION 1.6.0
 #
 # freeling_common.py -- what freeling.py, freeling_server.py,
 # freeling_analyzer.py and the steps of freeling.py share (FreeLing es-CL
@@ -26,7 +26,7 @@ import time
 import unicodedata
 from pathlib import Path
 
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 __version__ = VERSION
 RELEASE = "FreeLing es-CL 2027"
 
@@ -745,17 +745,25 @@ def port_open(port, host="127.0.0.1"):
         return s.connect_ex((host, port)) == 0
 
 
-def start_server(cmd, log_path: Path, port: int, timeout: int):
+def start_server(cmd, log_path: Path, port: int, timeout: int, holder=None, stop=None):
     """Start FreeLing's server in its own process group (analyze is a
     wrapper that starts the real analyzer as a child: the whole group is
     stopped at the end), its stderr to a file (a full pipe blocks the
-    analyzer). Returns (process, problem)."""
+    analyzer). holder: a dict whose "proc" is set as soon as the server is
+    started, so that a signal handler can stop it while it loads; stop: an
+    Event that ends the wait (the server is then stopped). Returns (process,
+    problem)."""
     log_path.parent.mkdir(parents=True, exist_ok=True)
     errf = open(log_path, "wb")
     proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=errf,
                             start_new_session=True)
+    if holder is not None:
+        holder["proc"] = proc
     t0 = time.time()
     while time.time() - t0 < timeout:
+        if stop is not None and stop.is_set():
+            stop_server(proc)
+            return None, "stopped while the server was loading"
         if proc.poll() is not None:
             return None, "the server exited during startup; see %s" % log_path
         if port_open(port):
@@ -775,6 +783,7 @@ def stop_server(proc):
         t0 = time.time()
         gone = False
         while time.time() - t0 < wait:
+            proc.poll()                     # reaped: a dead leader left a zombie, and the group seemed alive for 40 s
             try:
                 os.killpg(proc.pid, 0)
             except ProcessLookupError:
@@ -790,6 +799,114 @@ def stop_server(proc):
 
 
 SS = shutil.which("ss") or "ss"
+
+
+def _ps(pid, field):
+    """One field of ps for a process ("" when it is gone)."""
+    try:
+        r = subprocess.run(["ps", "-o", field + "=", "-p", str(pid)],
+                           capture_output=True, text=True, timeout=15)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def port_listeners(port):
+    """The process ids listening on the TCP port: ss on Linux, lsof where
+    there is no ss (macOS). An empty list when neither can tell."""
+    pids = set()
+    try:
+        r = subprocess.run([SS, "-ltnpH", "sport = :%d" % port],
+                           capture_output=True, text=True, timeout=15)
+        if r.returncode == 0:
+            pids.update(int(x) for x in re.findall(r"pid=(\d+)", r.stdout))
+            return sorted(pids)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    lsof = shutil.which("lsof")
+    if lsof:
+        try:
+            r = subprocess.run([lsof, "-nP", "-iTCP:%d" % port, "-sTCP:LISTEN", "-t"],
+                               capture_output=True, text=True, timeout=15)
+            pids.update(int(x) for x in r.stdout.split() if x.isdigit())
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return sorted(pids)
+
+
+# the programs that start a FreeLing server and keep it while they run: a server
+# whose starter is one of these, still running, is in use, never a leftover
+SERVER_OWNERS = ("freeling.py", "freeling_server.py", "freeling", "freeling_server")   # bin/freeling: the link to freeling.py
+
+
+def leftover_server(port, fl):
+    """Who holds the port, for a run that would start its own server there.
+    Returns (groups, text): groups, the process groups to stop, when every
+    process listening is a FreeLing analyzer of this FreeLing (fl), started
+    as a server on this port, whose starter (freeling.py or
+    freeling_server.py) is gone: a server left by a run that was stopped or
+    killed. Otherwise groups is empty and text says who holds the port."""
+    pids = port_listeners(port)
+    if not pids:
+        return [], "port %d is in use (by what, neither ss nor lsof could tell)" % port
+    ours = Path(fl.analyze).resolve().parent
+    groups = []
+    for pid in pids:
+        words = _ps(pid, "args").split()
+        exe = Path(words[0]) if words else Path("")
+        try:
+            same = exe.resolve().parent == ours
+        except OSError:
+            same = False
+        if not (words and exe.name in ("analyze", "analyzer") and same and "--server" in words
+                and "--port" in words and words.index("--port") + 1 < len(words)
+                and words[words.index("--port") + 1] == str(port)):
+            return [], "port %d is in use by another program (process %d: %s)" % (
+                port, pid, " ".join(words[:6]) or "gone")
+        pgid = _ps(pid, "pgid")
+        if not pgid.isdigit():
+            continue
+        # the starter: the parent of the group's leader (the analyze that started the
+        # analyzer), or of the analyzer itself when the leader is gone
+        head = int(pgid) if _ps(int(pgid), "pid") else pid
+        starter = _ps(head, "ppid")
+        sargs = _ps(int(starter), "args") if starter.isdigit() and int(starter) > 1 else ""
+        if any(Path(w).name in SERVER_OWNERS for w in sargs.split()[:3]):
+            return [], ("port %d is in use by a FreeLing server that is still in use: started by "
+                        "process %s (%s)" % (port, starter, " ".join(sargs.split()[:4])))
+        if int(pgid) not in groups:
+            groups.append(int(pgid))
+    return groups, "a FreeLing server of this FreeLing left on port %d by a run that is gone (process group %s)" % (
+        port, ", ".join(str(g) for g in groups))
+
+
+def stop_groups(groups, port):
+    """SIGTERM to each process group, then SIGKILL to what is left; True when
+    the port is free after."""
+    for sig, wait in ((signal.SIGTERM, 30), (signal.SIGKILL, 10)):
+        for g in groups:
+            try:
+                os.killpg(g, sig)
+            except (ProcessLookupError, PermissionError):
+                pass
+        t0 = time.time()
+        while time.time() - t0 < wait and port_open(port):
+            time.sleep(0.5)
+        if not port_open(port):
+            return True
+    return not port_open(port)
+
+
+def stop_server_now(proc):
+    """SIGTERM to the server's group without waiting: for a signal handler,
+    so that a stopped run frees the port and the memory at once (stop_server
+    follows it, with the wait and the kill)."""
+    if proc is None:
+        return
+    try:
+        os.killpg(proc.pid, signal.SIGTERM)
+    except (ProcessLookupError, PermissionError):
+        pass
 
 
 def reap_orphan_analyzers(port, quiet=False):
