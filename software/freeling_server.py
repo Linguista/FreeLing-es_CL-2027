@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# VERSION 1.1.0
+# VERSION 1.2.0
 #
 # freeling_server.py -- starts FreeLing's analyzer as a server with the
 # FreeLing es-CL 2027 config for a kind of text, and keeps it up until
@@ -21,6 +21,7 @@
 from __future__ import annotations
 
 import argparse
+import atexit
 import os
 import signal
 import subprocess
@@ -33,7 +34,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import freeling_common as fc                                # noqa: E402
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 __version__ = VERSION
 
 
@@ -138,8 +139,20 @@ def main(argv=None):
     if problems or p2:
         return 2
     if fc.port_open(a.port):
-        fc.log(fc.red("REFUSED: port %d is already in use" % a.port))
-        return 2
+        # a server of this FreeLing left by a run that is gone is stopped; anything
+        # else on the port is not touched (the owner's report, 261218)
+        groups, who = fc.leftover_server(a.port, fl)
+        if not groups:
+            fc.log(fc.red("REFUSED: %s" % who))
+            return 2
+        if a.dry_run:
+            fc.log(fc.orange("WARNING: %s: the run would stop it" % who))
+        else:
+            fc.log(fc.orange("WARNING: %s: stopping it" % who))
+            if not fc.stop_groups(groups, a.port):
+                fc.log(fc.red("REFUSED: port %d is still in use after the leftover server was stopped" % a.port))
+                return 2
+            fc.log("port %d is free" % a.port)
     if a.split_prefixes and fc.prefix_problem(fl):
         fc.log(fc.red("REFUSED: %s" % fc.prefix_problem(fl)))
         return 2
@@ -150,20 +163,34 @@ def main(argv=None):
         return 0
     logp = Path(a.log) if a.log else Path.cwd() / ("freeling-server--%d.log" % a.port)
     fc.log("log    : %s" % logp)
-    proc, problem = fc.start_server(cmd, logp, a.port, a.startup_timeout)
+    # a stop (Ctrl-C, SIGTERM, a closed terminal: SIGHUP) stops the server at once, also
+    # while it loads; any exit stops it. It runs in its own session: no signal reaches it but these.
+    done = threading.Event()
+    held = {"proc": None}
+
+    def _stop(sig, frm):                                    # noqa: ARG001
+        done.set()
+        fc.stop_server_now(held["proc"])
+    for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+        signal.signal(sig, _stop)
+
+    def _at_exit():
+        if held["proc"] is not None:
+            fc.stop_server(held["proc"])
+            held["proc"] = None
+    atexit.register(_at_exit)
+    proc, problem = fc.start_server(cmd, logp, a.port, a.startup_timeout, holder=held, stop=done)
     if problem:
+        held["proc"] = None
+        if done.is_set():
+            fc.log("stopped while it was loading")
+            return 0
         fc.log(fc.red("STOPPED: %s" % problem))
         return 3
     fc.log(fc.green("up on port %d with %d worker(s). Send texts with:" % (a.port, a.workers)))
     fc.log("   freeling_analyzer.py --kind %s%s --port %d TEXT.txt"
            % (a.kind, " --informal" if a.informal else "", a.port))
-    fc.log("Ctrl-C stops the server.")
-    done = threading.Event()
-
-    def _stop(sig, frm):                                    # noqa: ARG001
-        done.set()
-    signal.signal(signal.SIGINT, _stop)
-    signal.signal(signal.SIGTERM, _stop)
+    fc.log("Ctrl-C stops the server; so does closing this terminal.")
     while not done.is_set():
         if proc.poll() is not None:
             fc.log(fc.red("STOPPED: the server exited; see %s" % logp))
@@ -171,6 +198,7 @@ def main(argv=None):
         done.wait(2.0)
     fc.log("stopping ...")
     fc.stop_server(proc)
+    held["proc"] = None
     if fc.port_open(a.port):
         fc.log(fc.red("port %d is still in use" % a.port))
         return 1
