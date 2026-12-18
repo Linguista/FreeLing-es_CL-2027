@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# VERSION 1.4.0
+# VERSION 1.5.0
 #
 # freeling_perkins.py -- step 080 of freeling.py (FreeLing es-CL 2027): the
 # phonological transcriptions of Perkins for every token, one column per
@@ -64,7 +64,7 @@ from pathlib import Path
 
 import freeling_common as fc
 
-VERSION = "1.4.0"
+VERSION = "1.5.0"
 __version__ = VERSION
 
 MIN_PERKINS = (2, 0, 41)
@@ -674,12 +674,13 @@ def run(ctx):
             return 0
         fc.log(fc.red("REFUSED: %s" % p))
         return 2
-    cn = [r[0] for r in rows]
+    cn_real = [r[0] for r in rows]
+    cn = [fc.final_name(c) for c in cn_real]        # FREELING_FINAL_TAG is read as TAG (the correction layer)
     for need in ("SPAN_BEGIN", "SPAN_END", "FORM", "TAG"):
         if need not in cn:
             fc.log(fc.red("REFUSED: %s has no %s column" % (src_root, need)))
             return 2
-    clash = [n for n in names if n in cn]
+    clash = [n for n in names if n in cn_real]
     if clash:
         fc.log(fc.red("REFUSED: %s has the column(s) %s already"
                       % (src_root, ", ".join(clash))))

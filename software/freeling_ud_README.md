@@ -1,6 +1,6 @@
 # freeling_ud_README.md
 
-Documents `freeling_ud.py` 1.1.0, step 070 of `freeling.py`.
+Documents `freeling_ud.py` 1.3.0, step 070 of `freeling.py`.
 
 ## Purpose
 
@@ -112,6 +112,7 @@ library only.
 
 ## Changelog
 
+- 1.3.0 (261218): **the correction layer** (TagMage's `tagmage_correct.py`, the owner's rulings of 261218). When 060 has `FREELING_FINAL_TAG` and `FREELING_FINAL_LEMMA`, UD is made from them and 070 gets six columns instead of two: `FREELING_FINAL_UPOS` and `FREELING_FINAL_FEATS`; `FREELING_ORIGINAL_UPOS` and `FREELING_ORIGINAL_FEATS` (UD made from FreeLing's own tag and lemma, only where it differs; `_` elsewhere); `FREELING_CORRECTION_SOURCE_UPOS` and `_FEATS` (the rule that made the difference: the token's own, or its head's when only AUX or VERB changed). A 060 tagged before the layer gives UPOS and FEATS, as before.
 - 1.2.0 (261217): the stand-in XXXFALSESTARTXXX (a word cut off and left unfinished, made so by TextNormalizer before tagging: the owner's rulings of 261217) gets StandIn=FalseStart, written as UD writes a value.
 - 1.1.0 (261215): the progress line of each document gives the share of the input done and the time left, measured by input bytes as in the tagging step (`N/T TOKENS tok R tok/s P% eta H:MM:SS FILE`), so ControlMage shows a percentage and an ETA for this step (the owner's ruling, 261215); before, it gave no percentage and no ETA.
 - 1.0.0 (261119): first version, from the per-corpus UD script of

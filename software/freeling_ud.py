@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# VERSION 1.2.0
+# VERSION 1.3.0
 #
 # freeling_ud.py -- step 070 of freeling.py (FreeLing es-CL 2027):
 # Universal Dependencies part of speech (UPOS) and features (FEATS) for
@@ -24,6 +24,14 @@
 #   Clitic=Yes                            a verb still joined to its clitic
 #   StandIn=<name>                        a stand-in token (UPOS X)
 #
+# THE CORRECTION LAYER (TagMage's tagmage_correct.py, the owner's rulings of
+# 261218). When 060 has FREELING_FINAL_TAG and FREELING_FINAL_LEMMA, UD is
+# made from them, and 070 gets FREELING_FINAL_UPOS and FREELING_FINAL_FEATS,
+# with FREELING_ORIGINAL_UPOS and _FEATS (UD made from FreeLing's own tag and
+# lemma, where it differs; "_" elsewhere) and FREELING_CORRECTION_SOURCE_UPOS
+# and _FEATS (the rule that made the difference). A 060 tagged before the
+# layer (TAG, LEMMA) gives UPOS and FEATS, as before.
+#
 # A module of freeling.py: it does nothing when run on its own.
 
 from __future__ import annotations
@@ -36,7 +44,7 @@ from pathlib import Path
 
 import freeling_common as fc
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 __version__ = VERSION
 
 GENDER = {"F": "Fem", "M": "Masc"}
@@ -294,14 +302,24 @@ def map_tag(tag, form, lemma):
     return None, f
 
 
+UNSET = "_"
+LAYER_OUT = ("FREELING_FINAL_UPOS", "FREELING_FINAL_FEATS", "FREELING_ORIGINAL_UPOS",
+             "FREELING_ORIGINAL_FEATS", "FREELING_CORRECTION_SOURCE_UPOS", "FREELING_CORRECTION_SOURCE_FEATS")
+
+
 class Columns:
     def __init__(self, names):
         self.n = len(names)
         ix = {c: i for i, c in enumerate(names)}
+        self.layer = "FREELING_FINAL_TAG" in ix
         self.id = ix.get("ID")
         self.form = ix["FORM"]
-        self.lemma = ix["LEMMA"]
-        self.tag = ix["TAG"]
+        self.lemma = ix["FREELING_FINAL_LEMMA"] if self.layer else ix["LEMMA"]
+        self.tag = ix["FREELING_FINAL_TAG"] if self.layer else ix["TAG"]
+        self.otag = ix.get("FREELING_ORIGINAL_TAG")
+        self.olemma = ix.get("FREELING_ORIGINAL_LEMMA")
+        self.stag = ix.get("FREELING_CORRECTION_SOURCE_TAG")
+        self.slemma = ix.get("FREELING_CORRECTION_SOURCE_LEMMA")
         self.head = ix.get("DEPHEAD")
         self.rel = ix.get("DEPREL")
 
@@ -372,6 +390,43 @@ def convert_sentence(toks, cols, standins, stats):
     return out
 
 
+def convert_sentence_layer(toks, cols, standins, stats):
+    """UD from the final tag and lemma, and, where the correction layer
+    changed a token, from FreeLing's own: the six columns of LAYER_OUT."""
+    final = convert_sentence(toks, cols, standins, stats)
+    if not cols.layer:
+        return final
+    changed = any(t[cols.otag] != UNSET or t[cols.olemma] != UNSET for t in toks)
+    if not changed:
+        return [r + [UNSET] * 4 for r in final]
+    orig_toks = []
+    for t in toks:
+        o = list(t)
+        if t[cols.otag] != UNSET:
+            o[cols.tag] = t[cols.otag]
+        if t[cols.olemma] != UNSET:
+            o[cols.lemma] = t[cols.olemma]
+        orig_toks.append(o)
+    scratch = {"tokens": 0, "unmapped": Counter(), "evaluative": Counter(), "upos": Counter()}
+    orig = convert_sentence(orig_toks, cols, standins, scratch)
+    src_of = {}
+    if cols.id is not None:
+        for t in toks:
+            s = t[cols.stag] if t[cols.stag] != UNSET else t[cols.slemma]
+            src_of[t[cols.id]] = s
+    out = []
+    for t, f, o in zip(toks, final, orig):
+        fu, ff, ou, of = f[-2], f[-1], o[-2], o[-1]
+        own = t[cols.stag] if t[cols.stag] != UNSET else t[cols.slemma]
+        if own == UNSET and cols.head is not None:
+            own = src_of.get(t[cols.head], UNSET)     # AUX or VERB follows the head's tag
+        if own == UNSET:
+            own = "layer"
+        out.append(f + [ou if ou != fu else UNSET, of if of != ff else UNSET,
+                        own if ou != fu else UNSET, own if of != ff else UNSET])
+    return out
+
+
 def convert_file(src, cols, standins, stats):
     lines_out, sent = [], []
     with open(src, encoding="utf-8", newline="") as fh:
@@ -380,7 +435,7 @@ def convert_file(src, cols, standins, stats):
             if not line:
                 if sent:
                     lines_out.extend("\t".join(x) for x in
-                                     convert_sentence(sent, cols, standins, stats))
+                                     convert_sentence_layer(sent, cols, standins, stats))
                     sent = []
                 lines_out.append("")
                 continue
@@ -392,7 +447,7 @@ def convert_file(src, cols, standins, stats):
             stats["tokens"] += 1
     if sent:
         lines_out.extend("\t".join(x) for x in
-                         convert_sentence(sent, cols, standins, stats))
+                         convert_sentence_layer(sent, cols, standins, stats))
     return "\n".join(lines_out) + "\n"
 
 
@@ -405,7 +460,8 @@ this stage: {docs}.
 ## What is in it
 
 The files of 060-FreeLing-Tagged, with two more TAB-separated columns per
-token (all columns are listed in `columns.tsv`):
+token (six when 060 carries the correction layer's columns: FINAL, ORIGINAL
+and CORRECTION_SOURCE of each; all columns are listed in `columns.tsv`):
 
 - `UPOS`: the Universal Dependencies part of speech;
 - `FEATS`: the UD features, `Name=Value`, sorted by name and joined by
@@ -452,10 +508,10 @@ def run(ctx):
         return 2
     names = [r[0] for r in rows]
     for need in ("FORM", "LEMMA", "TAG"):
-        if need not in names:
+        if need not in [fc.final_name(c) for c in names]:
             fc.log(fc.red("REFUSED: %s has no %s column" % (src_root, need)))
             return 2
-    if "UPOS" in names:
+    if "UPOS" in names or "FREELING_FINAL_UPOS" in names:
         fc.log(fc.red("REFUSED: %s has a UPOS column already" % src_root))
         return 2
     standins, p = fc.load_standins(ctx.fl)
@@ -569,9 +625,18 @@ def run(ctx):
                                                for r, p in failures), fp)
         fc.log(fc.orange("failure list: %s" % fp))
     program = "freeling_ud.py %s (freeling.py %s)" % (VERSION, ctx.version)
-    fc.write_columns(dst_root, list(rows) + [
-        ("UPOS", "--ud", "UD part of speech from TAG", program),
-        ("FEATS", "--ud", "UD features from TAG", program)])
+    if cols.layer:
+        added = [
+            ("FREELING_FINAL_UPOS", "--ud", "UD part of speech from FREELING_FINAL_TAG", program),
+            ("FREELING_FINAL_FEATS", "--ud", "UD features from FREELING_FINAL_TAG", program),
+            ("FREELING_ORIGINAL_UPOS", "--ud", "UD part of speech from FreeLing's own tag, where it differs; _ elsewhere", program),
+            ("FREELING_ORIGINAL_FEATS", "--ud", "UD features from FreeLing's own tag, where they differ; _ elsewhere", program),
+            ("FREELING_CORRECTION_SOURCE_UPOS", "--ud", "the correction that changed the UD part of speech; _ where FreeLing's stands", program),
+            ("FREELING_CORRECTION_SOURCE_FEATS", "--ud", "the correction that changed the UD features; _ where FreeLing's stand", program)]
+    else:
+        added = [("UPOS", "--ud", "UD part of speech from TAG", program),
+                 ("FEATS", "--ud", "UD features from TAG", program)]
+    fc.write_columns(dst_root, list(rows) + added)
     if not ((a.only or a.limit) and (dst_root / "README.md").is_file()):
         docs = len(fc.corpus_files(dst_root, ".conll"))
         fc.write_readme(dst_root, STAGE_README.format(

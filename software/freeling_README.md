@@ -245,8 +245,8 @@ Every stage folder holds `columns.tsv`, one row per column of its files:
 | Field | |
 |---|---|
 | `position` | the column's number, from 1 |
-| `name` | its name (`FORM`, `UPOS`, `PERKINS_NT_OA` ...) |
-| `step` | the step that added it (`--freeling`, `--ud`, `--perkins`, `--parquet`) |
+| `name` | its name (`FORM`, `UPOS`, `PERKINS_NT_OA` ...); after TagMage's correction layer, `TAG` and `LEMMA` are `FREELING_FINAL_TAG` and `FREELING_FINAL_LEMMA`, and UD's `FREELING_FINAL_UPOS` and `_FEATS` |
+| `step` | the step that added it (`--freeling`, `--correct` for TagMage's correction layer, `--ud`, `--perkins`, `--parquet`) |
 | `option` | what it holds: the FreeLing column, the UD rule, the Perkins options |
 | `program` | the program and script, with their versions |
 

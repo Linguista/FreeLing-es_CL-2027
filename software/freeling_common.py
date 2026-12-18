@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# VERSION 1.4.0
+# VERSION 1.5.0
 #
 # freeling_common.py -- what freeling.py, freeling_server.py,
 # freeling_analyzer.py and the steps of freeling.py share (FreeLing es-CL
@@ -26,7 +26,7 @@ import time
 import unicodedata
 from pathlib import Path
 
-VERSION = "1.4.0"
+VERSION = "1.5.0"
 __version__ = VERSION
 RELEASE = "FreeLing es-CL 2027"
 
@@ -78,6 +78,20 @@ INPUT = "input"
 INFORMAL_LIST = "informal.txt"
 RECORDS = "_processing-records"
 COLUMNS_TSV = "columns.tsv"
+# The correction layer (TagMage's tagmage_correct.py, the owner's rulings of
+# 261218): FreeLing's tag and lemma live in FREELING_FINAL_TAG and
+# FREELING_FINAL_LEMMA, corrected where a rule applies, with FreeLing's own
+# values in FREELING_ORIGINAL_* where they were changed ("_" elsewhere); UD's
+# columns follow the same pattern. Every step reads the FINAL columns under
+# their plain names through final_name().
+FINAL_ALIAS = {"FREELING_FINAL_TAG": "TAG", "FREELING_FINAL_LEMMA": "LEMMA",
+               "FREELING_FINAL_UPOS": "UPOS", "FREELING_FINAL_FEATS": "FEATS"}
+
+
+def final_name(name):
+    """The plain name a step reads a column by: FREELING_FINAL_TAG is TAG, and
+    so on; every other name is itself."""
+    return FINAL_ALIAS.get(name, name)
 SIDECAR = ".times.tsv"
 
 # The stages: number, folder, the option of freeling.py that makes it, what

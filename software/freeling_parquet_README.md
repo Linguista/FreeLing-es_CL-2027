@@ -50,6 +50,18 @@ WHERE TAG LIKE 'N%'
 GROUP BY LEMMA ORDER BY n DESC LIMIT 50;
 ```
 
+With TagMage's correction layer (`tagmage_correct.py`), the corrected
+values are `FREELING_FINAL_LEMMA`, `FREELING_FINAL_TAG` and the like, and
+FreeLing's own, where the layer changed them, `FREELING_ORIGINAL_TAG` and the
+like (`_` elsewhere):
+
+```sql
+SELECT FREELING_FINAL_LEMMA AS lemma, COUNT(*) AS n
+FROM read_parquet('/path/to/FreeLing-es_CL-2027/corpora/CORPUS/400-Parquet/**/tokens.parquet')
+WHERE FREELING_FINAL_TAG LIKE 'N%'
+GROUP BY lemma ORDER BY n DESC LIMIT 50;
+```
+
 Your own tables (frequency lists, analyses, metadata) go in
 `500-Database`, beside `400-Parquet`.
 

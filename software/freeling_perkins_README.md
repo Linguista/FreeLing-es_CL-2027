@@ -1,6 +1,6 @@
 # freeling_perkins_README.md
 
-Documents `freeling_perkins.py` 1.4.0, step 080 of `freeling.py`.
+Documents `freeling_perkins.py` 1.5.0, step 080 of `freeling.py`.
 
 ## Purpose
 
@@ -148,6 +148,7 @@ Linux and macOS. Python 3.9 or later and the `perkins` program.
 
 ## Changelog
 
+- 1.5.0 (261218): the correction layer's `FREELING_FINAL_TAG` (TagMage's `tagmage_correct.py`, the owner's rulings of 261218) is read as TAG; a stage without the layer is read as before.
 - 1.4.0 (261215): the progress line of each document gives the share of the input done and the time left, measured by input bytes as in the tagging step (`N/T TOKENS tok R tok/s P% eta H:MM:SS FILE`), so ControlMage shows a percentage and an ETA for this step (the owner's ruling, 261215); before, it gave no percentage and no ETA.
 
 - 1.3.0 (261213): `--perkins-no-defaults`: only the sets given are made, never the default sets (ControlMage passes it, so the columns are exactly the ones checked on its page); without it, nothing changes.
