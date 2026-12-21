@@ -1,6 +1,6 @@
 # freeling_escl_build_README.md
 
-Documents `freeling_escl_build.py` 2.30.0.
+Documents `freeling_escl_build.py` 2.31.0.
 
 Real file: `/path/to/project/derived-software/FreeLing_es-CL_2027/tools/freeling_escl_build.py`
 
@@ -419,17 +419,17 @@ tab-separated, one header line, every round read, later rounds winning:
 | `sentence-start-classes--*.tsv` | form, reading, keep own readings, share, files, ruling | at the start of a sentence the one-word form gets the reading (name: the classifier decides; place, person, organization, other), whatever the other rules say. Keep own readings: no, they are dropped; yes, they stay beside it; or word classes (verbs, nouns, adjectives, adverbs, pronouns, determiners, interjections, prepositions, conjunctions, numerals, separated by commas): only those stay. With readings kept, share is the new reading's percentage among the readings the word has there (above 0, below 100); with no, share is empty. Files: written (`np.dat`), speech (`np-speech.dat`) or both. A form may have one row for written and another for speech (decided 261110g: Pinto); a later file's row replaces the earlier rule for the files it names, and two rows of one file for the same form and file refuse the build. A form with no dictionary reading to keep, with no reading of the classes named, or that already has a proper-noun reading or a probability line of its own refuses the build; so does a form that keeps its own readings in both files with a different reading, share or word classes, as `probabilitats.dat` holds one line for both |
 | `name-class-shares--*.tsv` | name, class, share, ruling | when the classifier classifies the name, it takes one of the classes of its rows, by its own weight plus half the log odds of the share (percent). The rows of a name in one file must add up to 100; a later file's rows for the name replace the earlier ones. A name with shares must not also have a fixed class |
 
-## The Chilean prefixes split off (afixos-chilean-prefixes.dat, decided 261206 and 261217)
+## The Chilean prefixes split off (afixos-chilean-prefixes.dat, decided 261206, 261217 and 261221)
 
-The build also writes `data/es/afixos-chilean-prefixes.dat`: the `afixos.dat` above with nine rules first among its prefixes, read only when `freeling.py` is given `--split-prefixes` (through the analyzer's `--fafx`). Each splits a word the dictionary does not have, made of the prefix and a word the dictionary has, into two tokens, the prefix and the word, which keeps its own lemma and tag:
+The build also writes `data/es/afixos-chilean-prefixes.dat`: the `afixos.dat` above with ten rules first among its prefixes, read only when `freeling.py` is given `--split-prefixes` (through the analyzer's `--fafx`). Each splits a word the dictionary does not have, made of the prefix and a word the dictionary has, into two tokens, the prefix and the word, which keeps its own lemma and tag:
 
 | Prefix | Before | The prefix is |
 |---|---|---|
-| requetecontra-, requete-, super-, súper-, hiper-, híper-, mega- | an adjective, an adverb or a participle | an adverb, `RG` ("superbuena": super + buena) |
+| requetecontra-, recontra- (decided 261221), requete-, super-, súper-, hiper-, híper-, mega- | an adjective, an adverb or a participle | an adverb, `RG` ("superbuena": super + buena; "recontrabueno": recontra + bueno) |
 | re- | an adjective or an adverb | an adverb, `RG` ("relindo": re + lindo; "reescaneado" stays whole) |
 | ex- (decided 261217) | a noun or an adjective | an adjective, `AQ0CN00`, as "ex" is in the dictionary ("exsenador": ex + senador) |
 
-A word the dictionary has is never split ("supermercado", "rehice", "examen", "extenso"). FreeLing's own rules for mega- and super- are narrowed to nouns (and, for super-, verbs other than participles), so that they do not give the same word a second reading; FreeLing has no rule of its own for "ex" without a hyphen. The rules are `CHILEAN_PREFIX_RULES` in the script. `freeling_escl_deploy.py` installs the file beside `afixos.dat`.
+A word the dictionary has is never split ("supermercado", "rehice", "examen", "extenso"). FreeLing's own rules for mega- and super- are narrowed to nouns (and, for super-, verbs other than participles), so that they do not give the same word a second reading; FreeLing has no rule of its own for "ex" without a hyphen, nor for recontra-, requete- or requetecontra-. contra- on its own is not split (decided 261221). A longer prefix is tried before a shorter one, so "requetecontralindo" is requetecontra + lindo and "recontrabueno" is not re + "contrabueno". The rules are `CHILEAN_PREFIX_RULES` in the script. `freeling_escl_deploy.py` installs the file beside `afixos.dat`.
 
 ## The attached pronouns (afixos.dat, decided 261116)
 
@@ -645,6 +645,7 @@ Linux (the FreeLing paths are Linux paths). Standard library only.
 
 ## Changelog
 
+- 2.31.0 (261221): recontra- split off as an intensifier, like requete- (`CHILEAN_PREFIX_RULES`, decided 261221; contra- alone is not).
 - 2.30.0 (261221): the step run on every file of the release before it is written is a module beside this script, `freeling_escl_release_local.py`, not part of the release (see "A local step"); a problem it reports is listed as `PROBLEM:`.
 - 2.29.0 (261221): a stricter check of the release's files before they are written.
 - 2.28.0 (261220): **the link check can no longer be skipped without a word** (decided 261220). The default linked folder is a speech corpus's spelling decisions, `000-Corpus-Info/a speech corpus/decisions/spelling`: it still named a speech corpus's folder of before the rename of 261213, which no longer exists, so every build since then printed "links: not checked" and went on, and an ordinary copy of `text-correction-removals--261217.tsv` and a missing link to `dictionary-addition-removals--261206.tsv` in the spelling folder went unseen. A linked folder that is not there now refuses the build; `--no-link-check` builds without the check and says so.

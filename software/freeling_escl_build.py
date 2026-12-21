@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# VERSION 2.30.0
+# VERSION 2.31.0
 #
 # freeling_escl_build.py -- build FreeLing es-CL 2027, the Chilean Spanish
 # data for FreeLing 4.2, from FreeLing's own Spanish source files, the
@@ -39,8 +39,9 @@
 #                                   rules are restricted (decided 261116)
 #       data/es/afixos-chilean-prefixes.dat  afixos.dat with the Chilean
 #                                   intensifying prefixes split off (re-,
-#                                   requete-, requetecontra-, super-, súper-,
-#                                   hiper-, híper-, mega-) and ex- (former),
+#                                   recontra-, requete-, requetecontra-,
+#                                   super-, súper-, hiper-, híper-, mega-)
+#                                   and ex- (former),
 #                                   read only when freeling.py is given
 #                                   --split-prefixes
 #       data/es/locucions.dat       FreeLing's general Spanish multiwords,
@@ -251,7 +252,7 @@ import unicodedata
 import zipfile
 from pathlib import Path
 
-VERSION = "2.30.0"
+VERSION = "2.31.0"
 RELEASE = "FreeLing es-CL 2027"
 
 # The product folder (the folder above this script's tools/ folder),
@@ -3396,11 +3397,12 @@ def process_names(srcb, gazper_p_text, cities_rows, dicc_text, loc_text,
     return files, fixed_rows, counts
 
 
-# The Chilean intensifying prefixes split off (decided 261206), and ex-,
-# "former" (decided 261217): a word the dictionary does not have, made of one
+# The Chilean intensifying prefixes split off (decided 261206; recontra-
+# decided 261221, contra- alone not), and ex-, "former" (decided 261217): a word the dictionary does not have, made of one
 # of these prefixes and a word the dictionary has of the classes its rule
 # names, becomes two tokens, the prefix and the word ("rebueno" re + bueno,
-# "requetecontralindo" requetecontra + lindo, "superbuena" super + buena,
+# "requetecontralindo" requetecontra + lindo, "recontrabueno" recontra +
+# bueno, "superbuena" super + buena,
 # "exsenador" ex + senador). An intensifier is an adverb (RG) before an
 # adjective, an adverb or (except re-) a participle; ex- is an adjective
 # (AQ0CN00, as "ex" is in the dictionary) before a noun or an adjective. A
@@ -3411,7 +3413,8 @@ def process_names(srcb, gazper_p_text, cities_rows, dicc_text, loc_text,
 # the default affix rules (afixos.dat) are not changed. The longest prefix
 # first.
 CHILEAN_PREFIX_RULES = [
-    ("requetecontra", "^(AQ|RG|VMP)", "RG"), ("requete", "^(AQ|RG|VMP)", "RG"),
+    ("requetecontra", "^(AQ|RG|VMP)", "RG"), ("recontra", "^(AQ|RG|VMP)", "RG"),
+    ("requete", "^(AQ|RG|VMP)", "RG"),
     ("super", "^(AQ|RG|VMP)", "RG"), ("s\u00faper", "^(AQ|RG|VMP)", "RG"),
     ("hiper", "^(AQ|RG|VMP)", "RG"), ("h\u00edper", "^(AQ|RG|VMP)", "RG"),
     ("mega", "^(AQ|RG|VMP)", "RG"), ("re", "^(AQ|RG)", "RG"),
@@ -3441,7 +3444,7 @@ def chilean_prefixes(afixos_text: str, problems) -> str:
         problems.append("afixos.dat: FreeLing has a rule of its own for ex-, which the Chilean ex- rule would duplicate")
     head = ("# FreeLing es-CL 2027: afixos.dat with the Chilean intensifying "
             "prefixes and ex- split off\n# (freeling.py --split-prefixes, "
-            "decided 261206 and 261217). The rules are the first\n# ones of "
+            "decided 261206, 261217 and 261221). The rules are the first\n# ones of "
             "<Prefixes>.\n")
     return head + afixos_text.replace("<Prefixes>\n", "<Prefixes>\n" + rows, 1)
 

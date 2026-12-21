@@ -1,5 +1,5 @@
 # FreeLing es-CL 2027: afixos.dat with the Chilean intensifying prefixes and ex- split off
-# (freeling.py --split-prefixes, decided 261206 and 261217). The rules are the first
+# (freeling.py --split-prefixes, decided 261206, 261217 and 261221). The rules are the first
 # ones of <Prefixes>.
 # ===============================================
 #            Affixation rules file
@@ -26,6 +26,7 @@
 
 <Prefixes>
 requetecontra	*	^(AQ|RG|VMP)	*	0	0	0	L	0	requetecontra+$$:!RG+$$
+recontra	*	^(AQ|RG|VMP)	*	0	0	0	L	0	recontra+$$:!RG+$$
 requete	*	^(AQ|RG|VMP)	*	0	0	0	L	0	requete+$$:!RG+$$
 super	*	^(AQ|RG|VMP)	*	0	0	0	L	0	super+$$:!RG+$$
 súper	*	^(AQ|RG|VMP)	*	0	0	0	L	0	súper+$$:!RG+$$

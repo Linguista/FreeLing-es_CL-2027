@@ -1,6 +1,6 @@
 # freeling_common_README.md
 
-Documents `freeling_common.py` 1.5.0.
+Documents `freeling_common.py` 1.6.0.
 
 ## Purpose
 

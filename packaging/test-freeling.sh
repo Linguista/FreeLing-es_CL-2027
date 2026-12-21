@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VERSION 1.9.1
+# VERSION 1.10.0
 #
 # test-freeling.sh -- checks an installed FreeLing es-CL 2027 package: the
 # library has the name-class change, the probability columns and the
@@ -10,7 +10,10 @@
 # Chilean multiwords), lowercases a capital that is not A to Z (Él is él,
 # Ñuñoa ñuñoa), splits reírme into reír + me (the known-roots change of the
 # affix analysis), does not read sáltetelo as sal + te + te + lo (the clitic
-# rules of afixos.dat), cansá as the participle of cansar with the informal
+# rules of afixos.dat), splits recontrabuena into recontra + buena and
+# exsenador into ex + senador with the affix rules of the Chilean prefixes
+# (--fafx es/afixos-chilean-prefixes.dat) and leaves them whole without
+# them, reads cansá as the participle of cansar with the informal
 # dictionary and never with the default one, a 19th-century one with the
 # 19th-century dictionary (jente is gente, i is y), and an Old Spanish one
 # with FreeLing Old (dixo is decir), which also parses it (its config names
@@ -77,7 +80,7 @@ for f in es/es-cl/dicc.src es/es-cl/informal/dicc.src es/es-cl/19th-century/dicc
          es/es-cl/locucions.dat es/es-cl/tagset.dat es/es-cl/np.dat es/es-cl/np-speech.dat \
          es/es-cl/quantities.dat es/es-cl/stand-ins.tsv common/nec/cities.dat es/nerc/data/gazLOC-c.dat \
          es/nerc/data/gazPER-c.dat es/nerc/data/gazPER-p.dat es/nerc/nec/nec-ab-poor1.dat \
-         es/afixos.dat es/es-cl/usermap/es-cl.dat es/es-cl/usermap/es-cl-informal.dat \
+         es/afixos.dat es/afixos-chilean-prefixes.dat es/es-cl/usermap/es-cl.dat es/es-cl/usermap/es-cl-informal.dat \
          es/es-cl/usermap/es-cl-speech.dat es/es-cl/usermap/es-cl-19th-century.dat \
          config/es-cl.cfg config/es-cl-informal.cfg config/es-cl-speech.cfg config/es-cl-19th-century.cfg \
          config/es-cl-conll-columns.cfg; do
@@ -94,7 +97,7 @@ fi
 for d in en pt es/es-ar; do
     [ ! -e "$share/$d" ] || { echo "FAIL  $share/$d is installed"; exit 1; }
 done
-echo "ok    the 27 Chilean files are the release's; only Spanish is installed"
+echo "ok    the 28 Chilean files are the release's; only Spanish is installed"
 
 if [ "$windows" = no ]; then
     bdir="$prefix/lib/freeling-es-cl"
@@ -142,6 +145,17 @@ echo "$out"
 echo "$out" | grep -q "salir" \
     && { echo "FAIL  sáltetelo was read as sal + te + te + lo (the clitic rules of afixos.dat)"; exit 1; }
 echo "ok    FreeLing does not read sáltetelo as sal + te + te + lo (the clitic rules of afixos.dat)"
+
+fafx="$share/es/afixos-chilean-prefixes.dat"
+[ "$windows" = yes ] && fafx="$(cygpath -m "$fafx")"
+out="$(echo "Estaba recontrabuena y llegó el exsenador." | analyze es-cl.cfg --fafx "$fafx" --outlv tagged --output freeling --nonec --sense none 2>&1)" || { echo "$out"; echo "FAIL  analyze with es-cl.cfg and --fafx"; exit 1; }
+echo "$out"
+for want in "^recontra recontra RG" "^buena bueno AQ" "^ex ex AQ0CN00" "^senador senador NC"; do
+    echo "$out" | grep -q "$want" || { echo "FAIL  the Chilean prefixes (--fafx es/afixos-chilean-prefixes.dat): no line matching $want"; exit 1; }
+done
+out="$(echo "Estaba recontrabuena y llegó el exsenador." | analyze es-cl.cfg --outlv tagged --output freeling --nonec --sense none 2>&1)" || { echo "$out"; echo "FAIL  analyze with es-cl.cfg"; exit 1; }
+echo "$out" | grep -q "^recontra " && { echo "$out"; echo "FAIL  recontra- split off without the Chilean prefixes' affix rules"; exit 1; }
+echo "ok    with the Chilean prefixes' affix rules, recontrabuena is recontra + buena and exsenador ex + senador; without them, nothing is split"
 
 out="$(echo "Estoy cansá." | analyze es-cl-informal.cfg --outlv tagged --output freeling --nonec --sense none 2>&1)" || { echo "$out"; echo "FAIL  analyze with es-cl-informal.cfg"; exit 1; }
 echo "$out"

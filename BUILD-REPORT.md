@@ -1,6 +1,6 @@
 # FreeLing es-CL 2027 -- build report
 
-Built by freeling_escl_build.py 2.30.0 on 261221.
+Built by freeling_escl_build.py 2.31.0 on 261221.
 
 | item | count |
 |---|---|

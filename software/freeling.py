@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# VERSION 1.5.0
+# VERSION 1.5.1
 #
 # freeling.py -- tags a corpus with FreeLing es-CL 2027, step by step, into
 # numbered stage folders: 060 FreeLing, 070 Universal Dependencies, 080
@@ -55,7 +55,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import freeling_common as fc                                # noqa: E402
 
-VERSION = "1.5.0"
+VERSION = "1.5.1"
 __version__ = VERSION
 PROG = "freeling.py"
 STOP = threading.Event()
@@ -125,9 +125,10 @@ THE OPTIONS
        --use-running-server --doc-timeout S --startup-timeout S
        --max-consecutive-failures N --allow-shrink --redo-before YYMMDD_HHMM
        --require-sidecars
-       --split-prefixes (re-, requete-, requetecontra-, super-, súper-,
-       hiper-, híper-, mega- split off unknown adjectives, adverbs and
-       participles: "rebueno" is re + bueno; see freeling_README.md)
+       --split-prefixes (re-, recontra-, requete-, requetecontra-, super-,
+       súper-, hiper-, híper-, mega- split off unknown adjectives, adverbs
+       and participles, "rebueno" is re + bueno; ex- off unknown nouns and
+       adjectives, "exsenador" is ex + senador; see freeling_README.md)
   080: --perkins-columns="[NAME:]OPTIONS" (repeat: one column each, named
        NAME or after its options; write the =,
        as options that begin with - are otherwise read as freeling.py's own)

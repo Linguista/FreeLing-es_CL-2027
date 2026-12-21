@@ -1,6 +1,6 @@
 # freeling_README.md
 
-Documents `freeling.py` 1.4.0, the tagging command of FreeLing es-CL 2027.
+Documents `freeling.py` 1.5.1, the tagging command of FreeLing es-CL 2027.
 
 ## Purpose
 
@@ -112,7 +112,7 @@ The texts are never changed.
 
 ## The Chilean prefixes split off (`--split-prefixes`)
 
-With `--split-prefixes`, step 060 gives FreeLing's analyzer the affix rules of `es/afixos-chilean-prefixes.dat` (`--fafx`) in place of the config's: re-, requete-, requetecontra-, super-, súper-, hiper-, híper- and mega- are split off a word the dictionary does not have when the rest is an adjective, an adverb or (except after re-) a participle it has: "rebueno" is re + bueno, "superbuena" super + buena. Words the dictionary has ("supermercado") are never split. The release's README, section 9.7, has the details and the tests. Texts tagged without it are not retagged by giving it: give `--redo` too.
+With `--split-prefixes`, step 060 gives FreeLing's analyzer the affix rules of `es/afixos-chilean-prefixes.dat` (`--fafx`) in place of the config's: re-, recontra-, requete-, requetecontra-, super-, súper-, hiper-, híper- and mega- are split off a word the dictionary does not have when the rest is an adjective, an adverb or (except after re-) a participle it has: "rebueno" is re + bueno, "recontrabuena" recontra + buena, "superbuena" super + buena; and ex- off a noun or an adjective: "exsenador" is ex + senador. contra- on its own is not split. Words the dictionary has ("supermercado", "examen") are never split. The release's README, section 9.7, has the details and the tests. Texts tagged without it are not retagged by giving it: give `--redo` too.
 
 ## The kinds of text and their configs
 
@@ -418,6 +418,7 @@ another program are left alone.
 
 ## Changelog
 
+- 1.5.1 (261221): the help's list of prefixes of `--split-prefixes` names recontra- (decided 261221) and ex- (decided 261217); this README's section too.
 - 1.5.0 (261218): the server is never left behind (reported 261218: a stopped job had left one holding port 50005 and its memory, and the next run was refused). A stop signal, SIGHUP included, stops the server at once, also while it loads, and the documents in flight are not counted as failed; any exit stops it; a server of this FreeLing left on the port by a run that is gone is stopped at the next run's start, with a WARNING; anything else on the port is still refused, named. The server's end is no longer waited for 40 seconds (`freeling_common.py` 1.6.0).
 - 1.4.0 (261213): `--perkins-no-defaults` (`freeling_perkins.py` 1.3.0): only the Perkins sets given are made.
 
