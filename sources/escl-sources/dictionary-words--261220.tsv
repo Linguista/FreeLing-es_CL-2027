@@ -1,0 +1,21 @@
+form	lemma	category	tag	notes
+hip-hop	hip_hop		NCMN000	user, 261220: the lemma of hip-hop is hip_hop (in place of hip-hop hip-hop, reading-removals--261220.tsv)
+dibox	dibox		NCMS000	user, 261220: dibox, a masculine noun
+cidi	CD		NCMS000	user, 261220: cidi is a CD, lemma CD (in place of cidi cidi, reading-removals--261220.tsv)
+cidis	CD		NCMP000	user, 261220: the plural, CDs, lemma CD
+sidi	CD		NCMS000	user, 261220: sidi is a CD, lemma CD
+sidis	CD		NCMP000	user, 261220: the plural, CDs, lemma CD
+cd	CD		NCMS000	user, 261220: CD, lemma CD
+cds	CD		NCMP000	user, 261220: CDs, the plural of CD
+devede	DVD		NCMS000	user, 261220: devede is a DVD, lemma DVD
+devedes	DVD		NCMP000	user, 261220: the plural, DVDs, lemma DVD
+dvd	DVD		NCMS000	user, 261220: DVD, lemma DVD
+dvds	DVD		NCMP000	user, 261220: DVDs, the plural of DVD
+acamionada	acamionada		AQ0FS00	user, 261220: acamionada has only feminine forms and is its own lemma: a feminine adjective
+acamionada	acamionada		NCFS000	user, 261220: acamionada is also a feminine noun, its own lemma
+acamionadas	acamionada		AQ0FP00	user, 261220: the plural of the feminine adjective acamionada
+acamionadas	acamionada		NCFP000	user, 261220: the plural of the feminine noun acamionada
+amachada	amachada		AQ0FS00	user, 261220: amachada has only feminine forms and is its own lemma: a feminine adjective
+amachada	amachada		NCFS000	user, 261220: amachada is also a feminine noun, its own lemma
+amachadas	amachada		AQ0FP00	user, 261220: the plural of the feminine adjective amachada
+amachadas	amachada		NCFP000	user, 261220: the plural of the feminine noun amachada

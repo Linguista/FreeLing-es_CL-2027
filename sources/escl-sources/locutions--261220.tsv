@@ -1,0 +1,12 @@
+form	lemma	tag	flag	notes
+hip_hop	hip_hop	NCMN000	I	user, 261220: hip hop, written as two words, is one masculine noun, lemma hip_hop
+di_box	dibox	NCMS000	I	user, 261220: di box is dibox, a masculine noun
+ci_di	CD	NCMS000	I	user, 261220: ci di is a CD, lemma CD
+ci_dis	CD	NCMP000	I	user, 261220: the plural, CDs, lemma CD
+di_vi_di	DVD	NCMS000	I	user, 261220: di vi di is a DVD, lemma DVD
+di_vi_dí	DVD	NCMS000	I	user, 261220: di vi di, with the accent on the last vowel, lemma DVD
+di_vi_dis	DVD	NCMP000	I	user, 261220: the plural, DVDs, lemma DVD
+di_bi_di	DVD	NCMS000	I	user, 261220: di bi di is a DVD, lemma DVD
+di_bi_dí	DVD	NCMS000	I	user, 261220: di bi di, with the accent on the last vowel, lemma DVD
+di_bi_dis	DVD	NCMP000	I	user, 261220: the plural, DVDs, lemma DVD
+di_trevi	Di_Trevi	NP00SP0	I	user, 261220: di Trevi is one proper noun, a person, Di_Trevi

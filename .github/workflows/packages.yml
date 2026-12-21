@@ -1,0 +1,646 @@
+name: Build FreeLing es-CL packages
+
+# FreeLing 4.2 with FreeLing es-CL 2027, built from FreeLing's source on each
+# distribution, in that distribution's own container, against its own Boost
+# and ICU, which the package then carries in /usr/local/lib/freeling-es-cl
+# (packaging/bundle-libraries.sh), so that an upgrade of the system cannot
+# break it. Each package is then installed in a fresh container of the same
+# distribution, whose own ICU and Boost are removed, and checked
+# (packaging/test-freeling.sh); only checked packages are attached to a
+# release. The package release is the release's tag, which must be a date,
+# YYMMDD, with an optional letter for a second release that day (261112,
+# 261112b); a run started by hand makes test packages, 0.<run number>, which
+# sort before every release. macOS (Apple silicon and Intel) gets a
+# tarball instead of a package: FreeLing built against Homebrew's Boost and
+# ICU, which it then carries, installed in /usr/local/freeling-es-cl-2027,
+# checked on the machine that built it with Homebrew's ICU and Boost
+# removed, and attached to the release. Windows (x86-64) gets a zip:
+# FreeLing built with MSYS2's UCRT64 toolchain, with the libraries it needs
+# beside its programs, checked where it was built and again unpacked
+# elsewhere through analyze.bat. Alpine Linux (x86-64 and 64-bit ARM) gets
+# an apk package made with Alpine's own abuild (packaging/make-apk.sh):
+# FreeLing in /opt/freeling-es-cl-2027 with its own ICU and Boost, checked
+# in a fresh Alpine container. Run by hand with "only" set to alpine, only
+# the Alpine package is built. Run by hand with
+# "test only" set to the number of an earlier run, only the checks are run,
+# on that run's packages.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      test_only:
+        description: "Test only: the run whose packages to check (empty: build them)"
+        required: false
+        default: ""
+      only:
+        description: "Build only these (empty: everything; alpine: Alpine Linux alone)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  build:
+    if: inputs.test_only == '' && inputs.only == ''
+    strategy:
+      fail-fast: false
+      matrix:
+        # id: the distribution's part of the artifact's name; arch and
+        # debarch: the machine, as uname and as nfpm and Debian name it;
+        # runner: GitHub's machine of that kind; image: the distribution's
+        # container; family: how its tools are installed (dnf; el, the Red
+        # Hat family, built on AlmaLinux, with EPEL and CodeReady Builder;
+        # apt, zypper, pacman; or generic: the generic Linux tarball, built
+        # on AlmaLinux 9, whose C library is old enough for most current
+        # systems); packager: nfpm's package format; suffix: the
+        # distribution's part of the package release; extra: the package of
+        # the en_US.UTF-8 locale, FreeLing's default. el9 and el10 serve Red
+        # Hat Enterprise Linux, AlmaLinux, Rocky Linux and Oracle Linux; the
+        # Ubuntu packages serve Linux Mint, Pop!_OS and the other systems
+        # built on Ubuntu. Arch Linux has no official container for ARM.
+        include:
+          - {image: "fedora:45", id: fedora45, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: dnf, packager: "rpm", suffix: ".fc45", extra: "glibc-langpack-en"}
+          - {image: "fedora:45", id: fedora45, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: dnf, packager: "rpm", suffix: ".fc45", extra: "glibc-langpack-en"}
+          - {image: "fedora:44", id: fedora44, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: dnf, packager: "rpm", suffix: ".fc44", extra: "glibc-langpack-en"}
+          - {image: "fedora:44", id: fedora44, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: dnf, packager: "rpm", suffix: ".fc44", extra: "glibc-langpack-en"}
+          - {image: "fedora:43", id: fedora43, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: dnf, packager: "rpm", suffix: ".fc43", extra: "glibc-langpack-en"}
+          - {image: "fedora:43", id: fedora43, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: dnf, packager: "rpm", suffix: ".fc43", extra: "glibc-langpack-en"}
+          - {image: "almalinux:10", id: el10, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: el, packager: "rpm", suffix: ".el10", extra: "glibc-langpack-en"}
+          - {image: "almalinux:10", id: el10, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: el, packager: "rpm", suffix: ".el10", extra: "glibc-langpack-en"}
+          - {image: "almalinux:9", id: el9, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: el, packager: "rpm", suffix: ".el9", extra: "glibc-langpack-en"}
+          - {image: "almalinux:9", id: el9, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: el, packager: "rpm", suffix: ".el9", extra: "glibc-langpack-en"}
+          - {image: "opensuse/tumbleweed", id: opensuse-tumbleweed, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: zypper, packager: "rpm", suffix: ".tw", extra: "glibc-locale"}
+          - {image: "opensuse/tumbleweed", id: opensuse-tumbleweed, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: zypper, packager: "rpm", suffix: ".tw", extra: "glibc-locale"}
+          - {image: "opensuse/leap:16.0", id: opensuse-leap16, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: zypper, packager: "rpm", suffix: ".leap16", extra: "glibc-locale"}
+          - {image: "opensuse/leap:16.0", id: opensuse-leap16, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: zypper, packager: "rpm", suffix: ".leap16", extra: "glibc-locale"}
+          - {image: "debian:13", id: debian13, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: apt, packager: "deb", suffix: "~debian13", extra: "locales"}
+          - {image: "debian:13", id: debian13, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: apt, packager: "deb", suffix: "~debian13", extra: "locales"}
+          - {image: "debian:12", id: debian12, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: apt, packager: "deb", suffix: "~debian12", extra: "locales"}
+          - {image: "debian:12", id: debian12, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: apt, packager: "deb", suffix: "~debian12", extra: "locales"}
+          - {image: "ubuntu:26.04", id: ubuntu2604, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: apt, packager: "deb", suffix: "~ubuntu26.04", extra: "locales"}
+          - {image: "ubuntu:26.04", id: ubuntu2604, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: apt, packager: "deb", suffix: "~ubuntu26.04", extra: "locales"}
+          - {image: "ubuntu:24.04", id: ubuntu2404, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: apt, packager: "deb", suffix: "~ubuntu24.04", extra: "locales"}
+          - {image: "ubuntu:24.04", id: ubuntu2404, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: apt, packager: "deb", suffix: "~ubuntu24.04", extra: "locales"}
+          - {image: "ubuntu:22.04", id: ubuntu2204, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: apt, packager: "deb", suffix: "~ubuntu22.04", extra: "locales"}
+          - {image: "ubuntu:22.04", id: ubuntu2204, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: apt, packager: "deb", suffix: "~ubuntu22.04", extra: "locales"}
+          - {image: "archlinux:latest", id: archlinux, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: pacman, packager: "archlinux", suffix: "", extra: ""}
+          - {image: "almalinux:9", id: linux-generic, arch: x86_64, debarch: amd64, runner: ubuntu-latest, family: generic, packager: "", suffix: "", extra: ""}
+          - {image: "almalinux:9", id: linux-generic, arch: aarch64, debarch: arm64, runner: ubuntu-24.04-arm, family: generic, packager: "", suffix: "", extra: ""}
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.image }}
+    steps:
+      - name: Install the build tools
+        run: |
+          case "${{ matrix.family }}" in
+            dnf|el|generic)
+              # AlmaLinux: patchelf is in EPEL, some headers in CodeReady
+              # Builder, and its curl-minimal gives way to curl
+              allow=""
+              if [ "${{ matrix.family }}" != dnf ]; then
+                dnf -y -q install epel-release dnf-plugins-core
+                dnf config-manager --set-enabled crb
+                allow=--allowerasing
+              fi
+              dnf -y -q install $allow git gcc-c++ make cmake zlib-devel libicu-devel boost-devel \
+                patch patchelf file binutils findutils curl tar gzip which diffutils python3 rpm \
+                glibc-langpack-en glibc-langpack-es glibc-langpack-pt ;;
+            zypper)
+              zypper -n refresh
+              # Tumbleweed names Python by its version
+              for py in python3 python314 python313 python312; do zypper -n install "$py" > /dev/null 2>&1 && break; done
+              command -v python3 > /dev/null || { echo "no Python 3 package found"; exit 1; }
+              zypper -n install git gcc-c++ make cmake zlib-devel libicu-devel \
+                libboost_regex-devel libboost_filesystem-devel libboost_thread-devel \
+                libboost_program_options-devel patch patchelf file binutils findutils curl tar gzip \
+                which diffutils rpm glibc-locale ;;
+            apt)
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get -qq update
+              apt-get -y -qq install git build-essential cmake zlib1g-dev libicu-dev \
+                libboost-regex-dev libboost-filesystem-dev libboost-thread-dev \
+                libboost-program-options-dev patch patchelf file binutils curl ca-certificates \
+                python3 locales > /dev/null
+              # FreeLing runs in en_US.UTF-8 (its "default" locale), also
+              # while its install builds the phonetic dictionaries.
+              for l in en_US es_ES pt_PT; do localedef -i $l -f UTF-8 $l.UTF-8; done ;;
+            pacman)
+              pacman -Syu --noconfirm --needed base-devel git cmake zlib icu boost patch patchelf \
+                file binutils curl python which diffutils
+              sed -i 's/^#\(en_US\.UTF-8 UTF-8\|es_ES\.UTF-8 UTF-8\|pt_PT\.UTF-8 UTF-8\)/\1/' /etc/locale.gen
+              locale-gen ;;
+          esac
+
+      - uses: actions/checkout@v5
+
+      - name: Get FreeLing 4.2's source
+        run: curl -fsSL -o FreeLing-src-4.2.tar.gz https://github.com/TALP-UPC/FreeLing/releases/download/4.2/FreeLing-src-4.2.tar.gz
+
+      - name: Build FreeLing 4.2 with FreeLing es-CL 2027
+        run: |
+          # The generic tarball: installed into /opt/freeling-es-cl-2027, with
+          # run paths relative to each file, so it can be unpacked anywhere.
+          if [ "${{ matrix.family }}" = generic ]; then export PREFIX=/opt/freeling-es-cl-2027 RELOCATABLE=yes; fi
+          REMOVE_TARBALL=yes packaging/build-freeling.sh FreeLing-src-4.2.tar.gz
+
+      - name: Make the package
+        run: |
+          tag="${{ github.event.release.tag_name }}"
+          if [ -z "$tag" ]; then
+            rel="0.${{ github.run_number }}"
+          elif printf '%s' "$tag" | grep -qE '^[0-9]{6}[a-z]?$'; then
+            rel="$tag"
+          else
+            echo "The release tag must be a date, YYMMDD, with an optional letter (261112, 261112b): $tag"
+            exit 1
+          fi
+          mkdir -p dist
+          if [ "${{ matrix.family }}" = generic ]; then
+            tar -C pkgroot/opt -czf "dist/freeling-es-cl-2027-$rel-linux-${{ matrix.arch }}.tar.gz" freeling-es-cl-2027
+          else
+            base=https://github.com/goreleaser/nfpm/releases/download/v2.47.0
+            tarball=nfpm_2.47.0_Linux_$([ "${{ matrix.arch }}" = aarch64 ] && echo arm64 || echo x86_64).tar.gz
+            curl -fsSL -o "$tarball" "$base/$tarball"
+            curl -fsSL -o nfpm-checksums.txt "$base/checksums.txt" || curl -fsSL -o nfpm-checksums.txt "$base/nfpm_2.47.0_checksums.txt"
+            grep " $tarball\$" nfpm-checksums.txt | sha256sum -c
+            tar xzf "$tarball" nfpm
+            NFPM_ARCH="${{ matrix.debarch }}" EXTRA_DEPENDS="${{ matrix.extra }}" packaging/make-nfpm-config.py "$rel${{ matrix.suffix }}" > nfpm-run.yaml
+            ./nfpm package --config nfpm-run.yaml --packager ${{ matrix.packager }} --target dist/
+          fi
+          rm -rf pkgroot
+          ls -l dist
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: package-${{ matrix.id }}-${{ matrix.arch }}
+          path: dist/*
+          compression-level: 0
+
+  test:
+    needs: build
+    # Every package that was built is tested, even when another one failed.
+    if: always() && inputs.only == '' && (needs.build.result == 'success' || needs.build.result == 'failure' || (needs.build.result == 'skipped' && inputs.test_only != ''))
+    strategy:
+      fail-fast: false
+      matrix:
+        # stable: the name the file is also attached under, the same in every
+        # release, so that .../releases/latest/download/NAME always gives the
+        # latest one. The generic tarball is tested on Ubuntu 22.04: its C
+        # library (2.35) is the oldest it is meant for after AlmaLinux 9's
+        # (2.34).
+        include:
+          - {image: "fedora:45", id: fedora45, arch: x86_64, runner: ubuntu-latest, family: dnf, stable: freeling-es-cl.fc45.x86_64.rpm}
+          - {image: "fedora:45", id: fedora45, arch: aarch64, runner: ubuntu-24.04-arm, family: dnf, stable: freeling-es-cl.fc45.aarch64.rpm}
+          - {image: "fedora:44", id: fedora44, arch: x86_64, runner: ubuntu-latest, family: dnf, stable: freeling-es-cl.fc44.x86_64.rpm}
+          - {image: "fedora:44", id: fedora44, arch: aarch64, runner: ubuntu-24.04-arm, family: dnf, stable: freeling-es-cl.fc44.aarch64.rpm}
+          - {image: "fedora:43", id: fedora43, arch: x86_64, runner: ubuntu-latest, family: dnf, stable: freeling-es-cl.fc43.x86_64.rpm}
+          - {image: "fedora:43", id: fedora43, arch: aarch64, runner: ubuntu-24.04-arm, family: dnf, stable: freeling-es-cl.fc43.aarch64.rpm}
+          - {image: "almalinux:10", id: el10, arch: x86_64, runner: ubuntu-latest, family: el, stable: freeling-es-cl.el10.x86_64.rpm}
+          - {image: "almalinux:10", id: el10, arch: aarch64, runner: ubuntu-24.04-arm, family: el, stable: freeling-es-cl.el10.aarch64.rpm}
+          - {image: "almalinux:9", id: el9, arch: x86_64, runner: ubuntu-latest, family: el, stable: freeling-es-cl.el9.x86_64.rpm}
+          - {image: "almalinux:9", id: el9, arch: aarch64, runner: ubuntu-24.04-arm, family: el, stable: freeling-es-cl.el9.aarch64.rpm}
+          - {image: "opensuse/tumbleweed", id: opensuse-tumbleweed, arch: x86_64, runner: ubuntu-latest, family: zypper, stable: freeling-es-cl.opensuse-tumbleweed.x86_64.rpm}
+          - {image: "opensuse/tumbleweed", id: opensuse-tumbleweed, arch: aarch64, runner: ubuntu-24.04-arm, family: zypper, stable: freeling-es-cl.opensuse-tumbleweed.aarch64.rpm}
+          - {image: "opensuse/leap:16.0", id: opensuse-leap16, arch: x86_64, runner: ubuntu-latest, family: zypper, stable: freeling-es-cl.opensuse-leap16.x86_64.rpm}
+          - {image: "opensuse/leap:16.0", id: opensuse-leap16, arch: aarch64, runner: ubuntu-24.04-arm, family: zypper, stable: freeling-es-cl.opensuse-leap16.aarch64.rpm}
+          - {image: "debian:13", id: debian13, arch: x86_64, runner: ubuntu-latest, family: apt, stable: freeling-es-cl_debian13_amd64.deb}
+          - {image: "debian:13", id: debian13, arch: aarch64, runner: ubuntu-24.04-arm, family: apt, stable: freeling-es-cl_debian13_arm64.deb}
+          - {image: "debian:12", id: debian12, arch: x86_64, runner: ubuntu-latest, family: apt, stable: freeling-es-cl_debian12_amd64.deb}
+          - {image: "debian:12", id: debian12, arch: aarch64, runner: ubuntu-24.04-arm, family: apt, stable: freeling-es-cl_debian12_arm64.deb}
+          - {image: "ubuntu:26.04", id: ubuntu2604, arch: x86_64, runner: ubuntu-latest, family: apt, stable: freeling-es-cl_ubuntu26.04_amd64.deb}
+          - {image: "ubuntu:26.04", id: ubuntu2604, arch: aarch64, runner: ubuntu-24.04-arm, family: apt, stable: freeling-es-cl_ubuntu26.04_arm64.deb}
+          - {image: "ubuntu:24.04", id: ubuntu2404, arch: x86_64, runner: ubuntu-latest, family: apt, stable: freeling-es-cl_ubuntu24.04_amd64.deb}
+          - {image: "ubuntu:24.04", id: ubuntu2404, arch: aarch64, runner: ubuntu-24.04-arm, family: apt, stable: freeling-es-cl_ubuntu24.04_arm64.deb}
+          - {image: "ubuntu:22.04", id: ubuntu2204, arch: x86_64, runner: ubuntu-latest, family: apt, stable: freeling-es-cl_ubuntu22.04_amd64.deb}
+          - {image: "ubuntu:22.04", id: ubuntu2204, arch: aarch64, runner: ubuntu-24.04-arm, family: apt, stable: freeling-es-cl_ubuntu22.04_arm64.deb}
+          - {image: "archlinux:latest", id: archlinux, arch: x86_64, runner: ubuntu-latest, family: pacman, stable: freeling-es-cl-x86_64.pkg.tar.zst}
+          - {image: "ubuntu:22.04", id: linux-generic, arch: x86_64, runner: ubuntu-latest, family: generic, stable: freeling-es-cl-2027-linux-x86_64.tar.gz}
+          - {image: "ubuntu:22.04", id: linux-generic, arch: aarch64, runner: ubuntu-24.04-arm, family: generic, stable: freeling-es-cl-2027-linux-aarch64.tar.gz}
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.image }}
+    steps:
+      - name: Install git
+        run: |
+          case "${{ matrix.family }}" in
+            dnf|el) dnf -y -q install git binutils ;;
+            zypper) zypper -n install git binutils ;;
+            pacman) pacman -Sy --noconfirm --needed git binutils ;;
+            apt|generic)
+              apt-get -qq update
+              DEBIAN_FRONTEND=noninteractive apt-get -y -qq install git binutils ca-certificates locales > /dev/null ;;
+          esac
+
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v6
+        with:
+          name: package-${{ matrix.id }}-${{ matrix.arch }}
+          path: dist
+          run-id: ${{ inputs.test_only || github.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Install the package
+        run: |
+          ls -l dist
+          case "${{ matrix.family }}" in
+            dnf|el) dnf -y -q install ./dist/*.rpm ;;
+            zypper) zypper -n --no-gpg-checks install --allow-unsigned-rpm ./dist/*.rpm ;;
+            apt) apt-get -y -qq install ./dist/*.deb > /dev/null ;;
+            pacman) pacman -U --noconfirm ./dist/*.pkg.tar.zst ;;
+            generic)
+              # Unpacked somewhere else than where it was built, to show it
+              # can be moved; the system needs the en_US.UTF-8 locale.
+              localedef -i en_US -f UTF-8 en_US.UTF-8
+              mkdir -p /srv/fl
+              tar -xzf dist/*.tar.gz -C /srv/fl ;;
+          esac
+
+      - name: Remove the system's ICU and Boost (FreeLing must use its own)
+        run: |
+          case "${{ matrix.family }}" in
+            dnf|el|zypper)
+              pkgs="$(rpm -qa --qf '%{NAME}\n' | grep -E '^(libicu|libboost|boost)' || true)"
+              [ -z "$pkgs" ] || rpm -e --nodeps $pkgs ;;
+            apt|generic)
+              pkgs="$(dpkg-query -W -f '${Package}\n' | grep -E '^(libicu[0-9]|libboost)' || true)"
+              [ -z "$pkgs" ] || dpkg -r --force-depends $pkgs ;;
+            pacman)
+              pkgs="$(pacman -Qq | grep -xE 'icu|boost|boost-libs' || true)"
+              [ -z "$pkgs" ] || pacman -Rdd --noconfirm $pkgs ;;
+          esac
+          echo "removed: ${pkgs:-none}"
+
+      - name: Check it
+        run: |
+          [ "${{ matrix.family }}" = generic ] && export PREFIX=/srv/fl/freeling-es-cl-2027
+          packaging/test-freeling.sh
+
+      - name: The stable name
+        if: github.event_name == 'release'
+        run: cp "dist/$(ls dist | head -1)" "dist/${{ matrix.stable }}"
+
+      - name: Attach it to the release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+
+  # Alpine Linux, built on the musl C library, for x86-64 and 64-bit ARM: an
+  # apk package made with Alpine's own abuild (packaging/make-apk.sh), of
+  # FreeLing built with PREFIX=/opt/freeling-es-cl-2027 and RELOCATABLE=yes
+  # (its own ICU and Boost found relative to each file: musl has no ldconfig
+  # cache). FreeLing 4.2 builds and runs on musl with change 18 of
+  # patch-freeling.sh. GitHub's JavaScript actions cannot run inside an
+  # Alpine container on ARM, so the build and its check run in Alpine
+  # containers started from the runner: the build in one, the check in a
+  # fresh one with nothing but the package installed and no system ICU or
+  # Boost. apk's package release is a number, so the release tag becomes one:
+  # 261203 is 2612030, 261203b 2612032; a run started by hand uses the run's
+  # number. Signed with the repository secret APK_PRIVATE_KEY when it is set,
+  # otherwise with a key made for the build.
+  alpine:
+    if: inputs.test_only == '' && (inputs.only == '' || inputs.only == 'alpine')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {arch: x86_64, runner: ubuntu-latest, stable: freeling-es-cl-alpine-x86_64.apk}
+          - {arch: aarch64, runner: ubuntu-24.04-arm, stable: freeling-es-cl-alpine-aarch64.apk}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: The package release
+        id: rel
+        run: |
+          tag="${{ github.event.release.tag_name }}"
+          if [ -z "$tag" ]; then
+            rel="${{ github.run_number }}"
+          elif printf '%s' "$tag" | grep -qE '^[0-9]{6}[a-z]?$'; then
+            letter="${tag:6:1}"
+            n=0; [ -n "$letter" ] && n=$(( $(printf '%d' "'$letter") - 96 ))
+            rel="${tag:0:6}$n"
+          else
+            echo "The release tag must be a date, YYMMDD, with an optional letter (261203, 261203b): $tag"
+            exit 1
+          fi
+          echo "rel=$rel" >> "$GITHUB_OUTPUT"
+          echo "apk release: $rel"
+
+      - name: Get FreeLing 4.2's source
+        run: |
+          sudo mkdir -p /mnt/alpine && sudo chown "$(id -u):$(id -g)" /mnt/alpine
+          curl -fsSL -o /mnt/alpine/FreeLing-src-4.2.tar.gz https://github.com/TALP-UPC/FreeLing/releases/download/4.2/FreeLing-src-4.2.tar.gz
+
+      - name: Build FreeLing 4.2 with FreeLing es-CL 2027, and its package, on Alpine
+        env:
+          APK_PRIVATE_KEY: ${{ secrets.APK_PRIVATE_KEY }}
+        run: |
+          docker run --rm -v "$PWD:/src" -v /mnt/alpine:/mnt -w /src \
+            -e REL="${{ steps.rel.outputs.rel }}" -e ARCH="${{ matrix.arch }}" -e APK_PRIVATE_KEY \
+            alpine:3.22 sh -euc '
+              apk add -q bash git build-base cmake zlib-dev icu-dev boost-dev patch patchelf file binutils \
+                coreutils findutils grep sed tar gzip curl python3 diffutils perl
+              git config --global --add safe.directory /src
+              PREFIX=/opt/freeling-es-cl-2027 RELOCATABLE=yes WORK=/mnt/freeling-build REMOVE_TARBALL=yes \
+                bash packaging/build-freeling.sh /mnt/FreeLing-src-4.2.tar.gz
+              APK_WORK=/mnt bash packaging/make-apk.sh "$REL" "$ARCH" /mnt/apk
+              mkdir -p /mnt/dist
+              mv /mnt/apk/freeling-es-cl-alpine-*.apk /mnt/apk/*.rsa.pub /mnt/dist/
+              rm -rf pkgroot pkgetc pkgdeps.txt
+              ls -l /mnt/dist
+            '
+
+      - name: Check it in a fresh Alpine container
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -v /mnt/alpine:/mnt -w /src alpine:3.22 sh -euc '
+            apk add -q bash binutils file coreutils
+            cp /mnt/dist/*.rsa.pub /etc/apk/keys/
+            apk add -q /mnt/dist/freeling-es-cl-alpine-*.apk
+            # FreeLing must use its own ICU and Boost: none may be on the system
+            if apk info -e icu-libs >/dev/null 2>&1 || apk info 2>/dev/null | grep -q "^boost"; then
+              echo "the system has ICU or Boost installed"; exit 1
+            fi
+            PREFIX=/opt/freeling-es-cl-2027 bash packaging/test-freeling.sh
+            # the programs are on the PATH, through /usr/local/bin
+            [ "$(command -v analyze)" = /usr/local/bin/analyze ] || { echo "FAIL  analyze is not on the PATH through /usr/local/bin"; exit 1; }
+            out="$(echo "Vos tenís que venir." | analyze -f es-cl.cfg --outlv tagged --output freeling 2>&1)"
+            echo "$out" | grep -q "^tenís tener V" || { echo "$out"; echo "FAIL  analyze run from the PATH"; exit 1; }
+            echo "ok    analyze runs from the PATH (/usr/local/bin/analyze)"
+          '
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: package-alpine-${{ matrix.arch }}
+          path: /mnt/alpine/dist/*
+          compression-level: 0
+
+      - name: The stable name
+        if: github.event_name == 'release'
+        run: |
+          mkdir -p dist
+          cp /mnt/alpine/dist/freeling-es-cl-alpine-*.apk dist/
+          cp /mnt/alpine/dist/freeling-es-cl-alpine-*.apk "dist/${{ matrix.stable }}"
+          # the public key: the permanent one is the same in both jobs, so one attaches it
+          for k in /mnt/alpine/dist/*.rsa.pub; do
+            case "$(basename "$k")" in
+              builder-*) cp "$k" dist/ ;;                    # a key made for this build: its own name, which apk looks for
+              *) [ "${{ matrix.arch }}" = x86_64 ] && cp "$k" dist/ || true ;;
+            esac
+          done
+
+      - name: Attach it to the release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+
+  # macOS: FreeLing 4.2 with FreeLing es-CL 2027, built on GitHub's macOS 15
+  # machines (Apple silicon and Intel) against Homebrew's Boost and ICU,
+  # installed in /usr/local/freeling-es-cl-2027 with its own copies of them
+  # (packaging/bundle-libraries.sh) and checked there with Homebrew's removed;
+  # the tarball of that folder is attached to the release. Installing it
+  # needs nothing from Homebrew.
+  macos:
+    if: inputs.test_only == '' && inputs.only == ''
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            id: macos-arm64
+          - runner: macos-15-intel
+            id: macos-x86_64
+    runs-on: ${{ matrix.runner }}
+    env:
+      PREFIX: /usr/local/freeling-es-cl-2027
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Tools and libraries from Homebrew
+        run: |
+          brew update >/dev/null || true
+          brew install boost icu4c cmake gnu-sed coreutils binutils
+          echo "$(brew --prefix gnu-sed)/libexec/gnubin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix coreutils)/libexec/gnubin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix binutils)/bin" >> "$GITHUB_PATH"
+          brew list --versions boost icu4c
+
+      - name: Get FreeLing 4.2's source
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/FreeLing-src-4.2.tar.gz" https://github.com/TALP-UPC/FreeLing/releases/download/4.2/FreeLing-src-4.2.tar.gz
+          echo "f96afbdb000d7375426644fb2f25baff9a63136dddce6551ea0fd20059bfce3b  $RUNNER_TEMP/FreeLing-src-4.2.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/FreeLing-src-4.2.tar.gz" -C "$RUNNER_TEMP"
+
+      - name: The changes of FreeLing es-CL 2027
+        run: packaging/patch-freeling.sh "$RUNNER_TEMP/FreeLing-4.2" "$GITHUB_WORKSPACE/software/patches/freeling-4.2-np-classes.patch" "$GITHUB_WORKSPACE/software/patches/freeling-4.2-known-roots.patch" "$GITHUB_WORKSPACE/software/patches/freeling-4.2-tag-probabilities.patch" "$GITHUB_WORKSPACE/software/patches/freeling-4.2-ambiguous-multiwords.patch" "$GITHUB_WORKSPACE/software/patches/freeling-4.2-numbers-lemma.patch"
+
+      - name: Build and install FreeLing 4.2
+        run: |
+          sudo mkdir -p "$PREFIX"
+          sudo chown "$(id -u):$(id -g)" "$PREFIX"
+          cmake -S "$RUNNER_TEMP/FreeLing-4.2" -B "$RUNNER_TEMP/build" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$PREFIX" \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -DPORTABLE=ON \
+            -DICU_ROOT="$(brew --prefix icu4c)" \
+            -DBOOST_ROOT="$(brew --prefix boost)" \
+            -DCMAKE_CXX_FLAGS="-Wno-unknown-warning-option -Wno-template-body" \
+            -DCMAKE_C_FLAGS="-std=gnu17"
+          make -C "$RUNNER_TEMP/build" -j"$(sysctl -n hw.ncpu)" > "$RUNNER_TEMP/build.log" 2>&1 || { tail -200 "$RUNNER_TEMP/build.log"; exit 1; }
+          make -C "$RUNNER_TEMP/build" install > "$RUNNER_TEMP/install.log" 2>&1 || { tail -100 "$RUNNER_TEMP/install.log"; exit 1; }
+
+      - name: The Chilean data
+        run: packaging/install-data.sh "$PREFIX/share/freeling"
+
+      - name: FreeLing's own ICU and Boost
+        run: packaging/bundle-libraries.sh "$PREFIX"
+
+      - name: Remove Homebrew's ICU and Boost (FreeLing must use its own)
+        run: |
+          pkgs="$(brew list --formula | grep -E '^(boost|icu4c)' || true)"
+          [ -z "$pkgs" ] || brew uninstall --ignore-dependencies $pkgs
+          echo "removed: ${pkgs:-none}"
+
+      - name: Check it
+        run: packaging/test-freeling.sh
+
+      - name: Make the tarball
+        run: |
+          tag="${{ github.event.release.tag_name }}"
+          [ -n "$tag" ] || tag="0.${{ github.run_number }}"
+          mkdir -p "$PREFIX/share/doc/freeling-es-cl"
+          cp README.md LICENSE BUILD-REPORT.md CHANGELOG.tsv "$PREFIX/share/doc/freeling-es-cl/"
+          mkdir -p dist
+          tar -C / -czf "dist/freeling-es-cl-2027-$tag-${{ matrix.id }}.tar.gz" "${PREFIX#/}"
+          # the stable name, the same in every release (releases/latest/download/...)
+          [ "${{ github.event_name }}" = release ] && cp "dist/freeling-es-cl-2027-$tag-${{ matrix.id }}.tar.gz" "dist/freeling-es-cl-2027-${{ matrix.id }}.tar.gz"
+          ls -l dist
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: package-${{ matrix.id }}
+          path: dist/*
+          compression-level: 0
+
+      - name: Attach it to the release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+
+  # Windows: FreeLing 4.2 with FreeLing es-CL 2027, built on GitHub's Windows
+  # machine with MSYS2's UCRT64 toolchain (GCC, Boost, ICU; the Windows fixes
+  # of patch-freeling.sh and two build options: Boost linked dynamically,
+  # every symbol of each DLL exported), installed into a folder and checked
+  # there; the libraries it needs from MSYS2 are copied beside its programs,
+  # and the zip of that folder is unpacked elsewhere and checked again
+  # through analyze.bat from Windows' own shell, with nothing of MSYS2 on the
+  # path, before it is attached to the release.
+  windows:
+    if: inputs.test_only == '' && inputs.only == ''
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      # Git on Windows turns LF into CRLF at checkout, which changes every data file and fails the release's sha256 sums
+      - name: Keep the files' own line endings
+        shell: pwsh
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v5
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-boost
+            mingw-w64-ucrt-x86_64-icu
+            mingw-w64-ucrt-x86_64-zlib
+            patch curl tar gzip coreutils sed grep diffutils binutils zip
+
+      - name: Get FreeLing 4.2's source
+        run: |
+          # RUNNER_TEMP is a Windows path (D:\a\_temp), which MSYS2's tar takes for a remote host, so the tarball goes in the workspace
+          curl -fsSL -o FreeLing-src-4.2.tar.gz https://github.com/TALP-UPC/FreeLing/releases/download/4.2/FreeLing-src-4.2.tar.gz
+          echo "f96afbdb000d7375426644fb2f25baff9a63136dddce6551ea0fd20059bfce3b  FreeLing-src-4.2.tar.gz" | sha256sum -c -
+          mkdir -p src
+          tar -xzf FreeLing-src-4.2.tar.gz -C src
+
+      - name: The changes of FreeLing es-CL 2027
+        run: packaging/patch-freeling.sh "$PWD/src/FreeLing-4.2" "$PWD/software/patches/freeling-4.2-np-classes.patch" "$PWD/software/patches/freeling-4.2-known-roots.patch" "$PWD/software/patches/freeling-4.2-tag-probabilities.patch" "$PWD/software/patches/freeling-4.2-ambiguous-multiwords.patch" "$PWD/software/patches/freeling-4.2-numbers-lemma.patch"
+
+      - name: Build and install FreeLing 4.2
+        run: |
+          cmake -S src/FreeLing-4.2 -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$PWD/stage/freeling-es-cl-2027" \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -DPORTABLE=ON \
+            -DBoost_USE_STATIC_LIBS=OFF \
+            -DCMAKE_SHARED_LINKER_FLAGS="-Wl,--export-all-symbols" \
+            -DCMAKE_CXX_FLAGS="-Wno-template-body" \
+            -DCMAKE_C_FLAGS="-std=gnu17"
+          ninja -C build > build.log 2>&1 || { grep -E "^FAILED|error:|undefined reference" build.log | head -100 || true; tail -40 build.log; exit 1; }
+          ninja -C build install > install.log 2>&1 || { tail -60 install.log; exit 1; }
+
+      - name: The Chilean data
+        run: packaging/install-data.sh "$PWD/stage/freeling-es-cl-2027/share/freeling"
+
+      - name: Check it
+        run: PREFIX="$PWD/stage/freeling-es-cl-2027" packaging/test-freeling.sh
+
+      - name: The libraries from MSYS2, beside the programs
+        run: |
+          p="$PWD/stage/freeling-es-cl-2027"
+          export PATH="$p/lib:$PATH"
+          ldd "$p"/bin/*.exe "$p"/lib/*.dll | awk '$3 ~ /^\/ucrt64\/bin\// {print $3}' | sort -u > msys2-dlls.txt
+          cat msys2-dlls.txt
+          [ -s msys2-dlls.txt ] || { echo "no library of MSYS2 found"; exit 1; }
+          xargs -a msys2-dlls.txt cp -t "$p/bin/"
+
+      - name: Make the zip
+        run: |
+          tag="${{ github.event.release.tag_name }}"
+          [ -n "$tag" ] || tag="0.${{ github.run_number }}"
+          p=stage/freeling-es-cl-2027
+          mkdir -p "$p/share/doc/freeling-es-cl"
+          cp README.md LICENSE BUILD-REPORT.md CHANGELOG.tsv "$p/share/doc/freeling-es-cl/"
+          mkdir -p dist
+          (cd stage && zip -qr "../dist/freeling-es-cl-2027-$tag-windows-x86_64.zip" freeling-es-cl-2027)
+          ls -l dist
+
+      - name: Check the zip from Windows' own shell, without MSYS2
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = Get-ChildItem dist/*.zip | Select-Object -First 1
+          Expand-Archive $zip.FullName -DestinationPath "$env:RUNNER_TEMP\fl"
+          $bat = "$env:RUNNER_TEMP\fl\freeling-es-cl-2027\bin\analyze.bat"
+          $env:PATH = "C:\Windows\system32;C:\Windows"
+          $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+          [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+          # -cmatch, not -match: PowerShell's -match ignores case, and the lemma's case is what is checked
+          $out = "Cachái que mi vecina, la Javi, no está ni ahí con voh, conchetumare. Dice que soi cuartero y que no te bañai nunca." | & $bat -f es-cl.cfg --outlv tagged --output freeling --nonec --sense none
+          $out
+          foreach ($want in @('^Cachái cachar VMIP2SV ', '^no_está_ni_ahí no_estar_ni_ahí VMIP3S0 ', '^voh vos PP2CS0V ', '^conchetumare concha_de_tu_madre I ', '^soi ser VSIP2SV ', '^bañai bañar VMIP2SV ')) {
+            if (-not ($out -cmatch $want)) { throw "the Chilean sentences: no line matching $want" }
+          }
+          $out = "Él llegó a Ñuñoa." | & $bat -f es-cl.cfg --outlv tagged --output freeling --nonec --sense none
+          $out
+          if (-not ($out -cmatch '^Él él P')) { throw "Él was not lowercased to él" }
+          if (-not ($out -cmatch '^Ñuñoa ñuñoa NP')) { throw "Ñuñoa was not read as the name ñuñoa" }
+          $out = "La jente i el rei." | & $bat -f es-cl-19th-century.cfg --outlv tagged --output freeling --nonec --sense none
+          $out
+          if (-not ($out -cmatch '^jente gente NCFS000')) { throw "the 19th-century dictionary did not read jente as gente" }
+          # The folder loop of the README's Quick start: two folders, a name with a space
+          $src = "$env:RUNNER_TEMP\corpus"
+          $dst = "$env:RUNNER_TEMP\corpus-tagged"
+          New-Item -ItemType Directory -Force -Path "$src\entrevistas\2024", "$src\prensa" | Out-Null
+          Set-Content -Encoding utf8 -Path "$src\entrevistas\2024\una entrevista.txt" -Value "Vos tenís que venir."
+          Set-Content -Encoding utf8 -Path "$src\prensa\nota.txt" -Value "El ministro llegó a Ñuñoa."
+          $src = (Resolve-Path $src).Path
+          Get-ChildItem -Path $src -Recurse -File -Filter *.txt | ForEach-Object {
+            $out = Join-Path $dst ($_.FullName.Substring($src.Length) -replace '\.txt$', '.conll')
+            New-Item -ItemType Directory -Force -Path (Split-Path $out) | Out-Null
+            Get-Content -Raw -Encoding utf8 $_.FullName | & $bat -f es-cl.cfg --outlv tagged | Set-Content -Encoding utf8 $out
+          }
+          $t = Get-Content -Raw -Encoding utf8 "$dst\entrevistas\2024\una entrevista.conll"
+          $t
+          if (-not ($t -cmatch 'tenís +tener +VMIP2SV')) { throw "the folder loop: tenís not tagged in una entrevista.conll" }
+          $t = Get-Content -Raw -Encoding utf8 "$dst\prensa\nota.conll"
+          $t
+          if (-not ($t -cmatch 'Ñuñoa +ñuñoa +NP')) { throw "the folder loop: Ñuñoa not tagged in nota.conll" }
+          "ok    the folder loop of the Quick start"
+          # The parser on Windows: reported, not required
+          $d = "Vos tenís que venir." | & $bat -f es-cl.cfg --outlv dep
+          $d
+          if ($d -cmatch 'tenís +tener +VMIP2SV .* sentence') { "ok    the parser" } else { "NOTE  the parser gave no dependency labels on Windows" }
+          "ok    the zip works from analyze.bat with nothing of MSYS2 on the path"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: package-windows-x86_64
+          path: dist/*
+          compression-level: 0
+
+      - name: The stable name
+        if: github.event_name == 'release'
+        run: cp "$(ls dist/*.zip | head -1)" dist/freeling-es-cl-2027-windows-x86_64.zip
+
+      - name: Attach it to the release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*

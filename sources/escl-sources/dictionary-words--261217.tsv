@@ -1,0 +1,36 @@
+form	lemma	category	tag	notes
+profe	profesor		NCCS000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary; the clipped form, lemma the full word (user, 261217)
+profes	profesor		NCCP000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+bici	bicicleta		NCFS000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+bicis	bicicleta		NCFP000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+fono	teléfono		NCMS000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary; el fono, the phone number (dame tu fono), and the speech therapist; feminine only the speech therapist (user, 261217)
+fono	fonoaudiólogo		NCMS000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+fono	fonoaudiólogo		NCFS000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary; la fono is always the speech therapist, never the phone (user, 261217)
+fonos	teléfono		NCMP000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+fonos	fonoaudiólogo		NCMP000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+fonos	fonoaudiólogo		NCFP000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary; las fonos is always the speech therapists, never phones (user, 261217)
+face	facebook		NP00O00	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary; the readings of facebook
+face	facebook		NPMSO00	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+quimio	quimioterapia		NCFS000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+quimios	quimioterapia		NCFP000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+info	información		NCFS000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+psu	PSU		NCFN000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary; an acronym, like cesfam and cosam
+medioambiente	medioambiente		NCMS000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+medioambientes	medioambiente		NCMP000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+afrodescendiente	afrodescendiente		AQ0CS00	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+afrodescendiente	afrodescendiente		NCCS000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+afrodescendientes	afrodescendiente		AQ0CP00	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+afrodescendientes	afrodescendiente		NCCP000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+autosustentable	autosustentable		AQ0CS00	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+autosustentables	autosustentable		AQ0CP00	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+porciento	por_ciento		NCMN000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary; por ciento written as one word
+sushi	sushi		NCMS000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+sushis	sushi		NCMP000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+chat	chat		NCMS000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+chats	chat		NCMP000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+click	clic		NCMS000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary; read as clic, which the dictionary has
+clicks	clic		NCMP000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+rap	rap		NCMS000	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary
+raps	rap		NCMP000	user, 261217: the plural of rap, in place of the reading raps raps (reading-removals--261217.tsv)
+titanic	titanic		NP00V00	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary; other name (the ship, the film)
+skrillex	skrillex		NP00SP0	user, 261217: a word of a speech corpus that the false starts showed missing from the dictionary; person

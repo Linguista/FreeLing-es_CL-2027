@@ -1,0 +1,10 @@
+form	lemma	tag	why
+hip-hop	hip-hop	NCMN000	user, 261220: the lemma of hip-hop is hip_hop (dictionary-words--261220.tsv)
+cidi	cidi	NCMS000	user, 261220: cidi is a CD, lemma CD (dictionary-words--261220.tsv)
+cidis	cidi	NCMP000	user, 261220: the plural of cidi, a CD, lemma CD (dictionary-words--261220.tsv)
+acamionada	acamionada	AQ0CS00	user, 261220: acamionada has only feminine forms; the adjective of common gender becomes feminine (dictionary-words--261220.tsv)
+acamionadas	acamionada	AQ0CP00	user, 261220: as acamionada
+amachada	amachada	AQ0CS00	user, 261220: amachada has only feminine forms; the adjective of common gender becomes feminine (dictionary-words--261220.tsv); the participle of amachar stays
+amachadas	amachada	AQ0CP00	user, 261220: as amachada
+volada	volada	NCCS000	user, 261220: volada is a feminine adjective and noun, lemma volado, and a separate feminine noun, lemma volada; no noun of common gender
+voladas	volada	NCCP000	user, 261220: as volada
